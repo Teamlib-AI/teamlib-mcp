@@ -51,3 +51,27 @@ export const toolPhases = ['mvp', 'next', 'later'] as const;
 
 /** The folders whose texts may name tools: the shared sources and every platform package. */
 export const toolTextRoots = ['shared', 'platforms'];
+
+/** The folders members install from: the marketplace file, the shared sources and every platform package. */
+export const installedRoots = ['.claude-plugin', 'shared', 'platforms'];
+
+/**
+ * Text that is a secret or carries one, in any installed file: an Authorization header or field, a bearer token,
+ * and the token shapes of the services near Teamlib (GitHub, Anthropic, AWS, Slack, Neon, JSON web tokens, private
+ * keys). Prose such as "no `Authorization` header" does not match; a header value does.
+ */
+export const secretPatterns = [
+  /\bauthorization["']?\s*[:=]/i,
+  /\bbearer\s+[A-Za-z0-9._~+/-]{8,}/i,
+  /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}/,
+  /\bgithub_pat_[A-Za-z0-9_]{30,}/,
+  /\bsk-(?:ant-)?[A-Za-z0-9_-]{20,}/,
+  /\bAKIA[0-9A-Z]{16}\b/,
+  /\bxox[abposr]-[A-Za-z0-9-]{10,}/,
+  /\bnapi_[A-Za-z0-9]{40,}/,
+  /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+];
+
+/** JSON keys that carry credentials. A plugin's MCP config has no `headers` at all: one would switch OAuth off. */
+export const secretJsonKeys = /^(?:headers|authorization|api[-_]?key|x-api-key|access[-_]?token|token|secret|password)$/i;

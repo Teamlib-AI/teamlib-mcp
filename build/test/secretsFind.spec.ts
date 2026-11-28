@@ -17,7 +17,7 @@ describe('secrets check', () => {
    * @see build/test/TESTING.md#flow-1-install-claude
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#fixed-decisions
    */
-  it.fails('finds no secret in the repo', async () => {
+  it('finds no secret in the repo', async () => {
     const { secretsFind } = await stepLoad<SecretsFindModule>('secretsFind');
 
     expect(await secretsFind(repoRoot)).toEqual([]);
@@ -29,7 +29,7 @@ describe('secrets check', () => {
    * @see build/test/TESTING.md#flow-1-install-claude
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#fixed-decisions
    */
-  it.fails('finds an Authorization header in the MCP config', async () => {
+  it('finds an Authorization header in the MCP config', async () => {
     const { secretsFind } = await stepLoad<SecretsFindModule>('secretsFind');
     const copyRoot = await repoCopy();
     const leaked = { teamlib: { type: 'http', url: mcpUrl, headers: { Authorization: 'Bearer example-not-a-token' } } };
