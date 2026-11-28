@@ -1,5 +1,6 @@
 # Runs on every push to a PR that is ready for review: lint, type check and the tests, which include the build
-# check (committed platform files match shared/) and `claude plugin validate --strict` with the pinned CLI. Draft PRs
+# check (committed platform files match shared/), the tool-name and secrets checks and `claude plugin validate
+# --strict` with the pinned CLI; then the version-bump check against the PR's base. Draft PRs
 # run nothing, as in Teamlib-AI/teamlib, so agent PRs cost no minutes until Vitali marks one ready.
 #
 # GitHub-hosted, not the Mac Pro runners (label teamlib-ci): those are registered for Teamlib-AI/teamlib only, and a
@@ -26,6 +27,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # All history: the version-bump check diffs against the point where the PR left its base.
+          fetch-depth: 0
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -34,3 +37,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - name: Version bumped where built files changed
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node build/src/versionBumpCli.ts "origin/$BASE_REF"

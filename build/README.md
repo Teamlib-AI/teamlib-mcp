@@ -40,6 +40,23 @@ today: the seven tools teamlib main serves, `list_libraries`, `list_entries`, `r
   `mcp__plugin_teamlib_teamlib__`. Fenced code blocks don't count. A snake_case word that is not a tool needs
   rewording or a fenced block.
 
+## Versions and release
+
+- Each platform's version lives only in its manifest (Claude: `platforms/claude/.claude-plugin/plugin.json`); the
+  marketplace entry carries none (`versionSources`).
+- On a ready PR, CI runs `versionBumpCli.ts` against the PR's base: built files of a platform changed without a new
+  version fail (`versionBumpCheck`). A platform's first version, with no manifest at the base, needs no bump.
+- A release is a tag `<platform>-vX.Y.Z` on the merge commit, pushed by Vitali. `.github/workflows/release.yml`
+  runs `releaseCli.ts`: the tag must name a built platform (`releaseTagRead`) and match the manifest version
+  (`releaseTagCheck`), the build must match, and the CHANGELOG needs a `## X.Y.Z` entry, which becomes the notes of
+  the GitHub release "claude X.Y.Z".
+
+## CI
+
+`.github/workflows/pr.yml` runs `pnpm check` and the version-bump check on PRs that are ready for review, never on
+drafts. Both workflows run on GitHub-hosted `ubuntu-latest`, one job each with a 10-minute cap: the Mac Pro runners
+(label `teamlib-ci`) are registered for Teamlib-AI/teamlib only.
+
 ## Lint
 
 Oxlint with type-aware rules (`.oxlintrc.json` at the root): correctness rules plus the size limits from

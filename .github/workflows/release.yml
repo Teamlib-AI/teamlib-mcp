@@ -1,0 +1,45 @@
+# Runs when a release tag is pushed, such as claude-v1.2.0 on the merge commit (only Vitali tags; agents never do).
+# Refuses a tag that names no built platform or whose version is not the platform's manifest's, and committed files
+# that differ from the build; then creates the GitHub release "claude 1.2.0" with that version's CHANGELOG entry.
+# Members' installs see the new version on their next marketplace refresh. Nothing is published anywhere else, and
+# the repo stays private.
+#
+# GitHub-hosted for the same reason as pr.yml: the teamlib-ci runners serve Teamlib-AI/teamlib only.
+name: Release
+
+on:
+  push:
+    tags: ['*-v[0-9]*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Check the tag and write the release notes
+        id: release
+        env:
+          TAG: ${{ github.ref_name }}
+        run: echo "title=$(node build/src/releaseCli.ts "$TAG" "$RUNNER_TEMP/notes.md")" >> "$GITHUB_OUTPUT"
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          TITLE: ${{ steps.release.outputs.title }}
+        run: gh release create "$TAG" --verify-tag --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
