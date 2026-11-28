@@ -15,7 +15,7 @@ describe('Claude marketplace', () => {
    * @see build/test/TESTING.md#flow-1-install-claude
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#1-names
    */
-  it.fails('is named teamlib', async () => {
+  it('is named teamlib', async () => {
     const marketplace = await jsonRead<Marketplace>(marketplacePath);
 
     expect(marketplace.name).toBe('teamlib');
@@ -27,7 +27,7 @@ describe('Claude marketplace', () => {
    * @see build/test/TESTING.md#flow-1-install-claude
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#2-repo-layout
    */
-  it.fails('lists one plugin, teamlib, from platforms/claude', async () => {
+  it('lists one plugin, teamlib, from platforms/claude', async () => {
     const marketplace = await jsonRead<Marketplace>(marketplacePath);
     const entries = marketplace.plugins.map(({ name, source }) => ({ name, source }));
 
@@ -40,7 +40,7 @@ describe('Claude marketplace', () => {
    * @see build/test/TESTING.md#flow-1-install-claude
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#5-versioning-and-release-per-platform
    */
-  it.fails('passes claude plugin validate --strict', async () => {
+  it('passes claude plugin validate --strict', async () => {
     const result = await claudeValidate('.');
 
     expect(result.exitCode, result.output).toBe(0);
