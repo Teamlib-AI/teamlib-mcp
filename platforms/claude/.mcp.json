@@ -1,0 +1,6 @@
+{
+  "teamlib": {
+    "type": "http",
+    "url": "https://api.teamlib.ai/mcp"
+  }
+}

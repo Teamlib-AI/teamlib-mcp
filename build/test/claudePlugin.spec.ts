@@ -16,7 +16,7 @@ describe('Claude plugin', () => {
    * @see build/test/TESTING.md#flow-1-install-claude
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#5-versioning-and-release-per-platform
    */
-  it.fails('passes claude plugin validate --strict', async () => {
+  it('passes claude plugin validate --strict', async () => {
     const result = await claudeValidate(claudePluginPath);
 
     expect(result.exitCode, result.output).toBe(0);
@@ -29,7 +29,7 @@ describe('Claude plugin', () => {
    * @see build/test/TESTING.md#flow-1-install-claude
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#4-install-and-update-flow-claude
    */
-  it.fails('connects to https://api.teamlib.ai/mcp over http, with no headers', async () => {
+  it('connects to https://api.teamlib.ai/mcp over http, with no headers', async () => {
     const mcpConfig = await jsonRead<Record<string, unknown>>(claudeMcpConfigPath);
 
     expect(mcpConfig).toEqual({ teamlib: { type: 'http', url: mcpUrl } });
@@ -41,7 +41,7 @@ describe('Claude plugin', () => {
    * @see build/test/TESTING.md#flow-1-install-claude
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#1-names
    */
-  it.fails('ships the setup skill', async () => {
+  it('ships the setup skill', async () => {
     const skills = await readdir(join(repoRoot, claudePluginPath, 'skills'));
 
     expect(skills).toContain('setup');

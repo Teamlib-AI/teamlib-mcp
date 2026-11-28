@@ -20,7 +20,7 @@ describe('build check', () => {
    * @see build/test/TESTING.md#flow-2-build-check
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#2-repo-layout
    */
-  it.fails('finds the committed platform files equal to the build', async () => {
+  it('finds the committed platform files equal to the build', async () => {
     const { buildCheck } = await stepLoad<BuildCheckModule>('buildCheck');
 
     expect(await buildCheck(repoRoot)).toEqual([]);
@@ -32,7 +32,7 @@ describe('build check', () => {
    * @see build/test/TESTING.md#flow-2-build-check
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#2-repo-layout
    */
-  it.fails('reports a hand-edited generated file', async () => {
+  it('reports a hand-edited generated file', async () => {
     const { buildCheck } = await stepLoad<BuildCheckModule>('buildCheck');
     const copyRoot = await repoCopy();
     await mkdir(dirname(join(copyRoot, generatedSkillPath)), { recursive: true });

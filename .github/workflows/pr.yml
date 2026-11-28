@@ -1,0 +1,36 @@
+# Runs on every push to a PR that is ready for review: lint, type check and the tests, which include the build
+# check (committed platform files match shared/) and `claude plugin validate --strict` with the pinned CLI. Draft PRs
+# run nothing, as in Teamlib-AI/teamlib, so agent PRs cost no minutes until Vitali marks one ready.
+#
+# GitHub-hosted, not the Mac Pro runners (label teamlib-ci): those are registered for Teamlib-AI/teamlib only, and a
+# job asking for them here would wait forever. One small job, a 10-minute cap, no secrets, no model calls.
+name: PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# A new run for the same PR cancels the older one.
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
