@@ -20,7 +20,7 @@ The process is Teamlib's own: Teamlib-AI/teamlib `CLAUDE.md`, `docs/2026-11-26-e
 - MCP tool names are only the canonical ones from the API surface plan (Teamlib-AI/teamlib PR 43, "Canonical tool
   names"), verb-first, such as `list_libraries`, `read_entry`, `write_entry`, `search_catalog`. Never the old
   `knowledge_base_*` or `memory_item_*` names.
-- pnpm workspace on Node 26 or later. Use the newest stable version of any tool you add.
+- pnpm workspace on Node 26 or later. Versions: see "Always use the latest version of tools and packages".
 - Work items are `TMLIB-nnn`; name them in the branch and the PR, not in code comments.
 
 ## Safety
@@ -54,6 +54,18 @@ Never change a test to fit the code: stop, fix the doc or ask.
   mocking as possible. `build/test/TESTING.md` holds the ASCII flows and which test covers which step.
 - Every function and test gets a short TSDoc: expected behaviour, flow and step, `@see` the doc. Inline comments say
   why, not what.
+
+## Always use the latest version of tools and packages
+
+- Before you install, pin or upgrade any CLI tool, package, base image, runtime, GitHub Action or dev dependency
+  (including the Claude Code CLI), look up its newest stable release at the source (the package registry, official
+  releases or the image registry) and use that.
+- Never pick the oldest version that works. Never copy a version from existing config, from the sibling teamlib repo
+  or from memory without checking it first.
+- If there is a real reason not to use the newest version, such as a known breaking bug or an incompatible peer, write
+  the reason and the version you chose in the PR, next to the pin.
+- When you see an existing pin that is out of date, point it out in the PR or thread.
+- Why: Vitali set this on 2026-11-19, after the CI runners were pinned to an outdated Claude Code CLI.
 
 ## Checks
 
