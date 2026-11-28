@@ -1,4 +1,4 @@
-# Flows and tests: phase 1, repo and Claude connector
+# Flows and tests: phase 1 (repo and Claude connector) and phase 2 (behaviour)
 
 The expected behaviour of phase 1 of the
 [TMLIB-80 plan](https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md)
@@ -6,8 +6,8 @@ The expected behaviour of phase 1 of the
 the checks CI runs on every PR and tag. Every test is `it.fails` until a solution PR builds what it asks for and
 flips it to `it`. Process: Teamlib-AI/teamlib `docs/2026-11-26-engineering-process.md`.
 
-Phase 2 (the `librarian` skill, the session, prompt and checkpoint hooks, the eval suite) gets its own expected
-behaviour PR after this one is reviewed.
+Phase 2 (the `librarian` skill, the session, prompt and checkpoint hooks, the eval suite) is below, from
+[Phase 2 behaviour](#phase-2-behaviour) on: flows 5 to 8, all `it.fails` until its solution PRs.
 
 ## Flow 1: install (Claude)
 
@@ -167,3 +167,162 @@ The Claude plugin validate test passes from PR 3 on, before the manifest exists:
    the Next tools (`search_catalog`, `archive_entry`, `create_library`) next to the MVP four. Built in the build
    (`pluginTargetPhase`, PR 5), because the mirror is the API's list and the target is the plugin's decision. Open
    until Vitali confirms.
+
+## Phase 2 behaviour
+
+The expected behaviour of phase 2 of the plan
+([section 6](https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#6-fixing-tmlib-72-making-the-agent-actually-use-teamlib),
+TMLIB-72): the Claude plugin makes the agent use Teamlib. It names the tools in every session, it nudges when a
+member states a rule, it can ask for a checkpoint, and the `librarian` skill fires on natural phrasing. Every test
+here is `it.fails` until a phase 2 solution PR builds what it asks for.
+
+- **Hook tests:** they run the plugin's real `hooks/hooks.json` through `hookRun.ts`, the way Claude Code runs it,
+  without Claude: the event's JSON on stdin and the plugin's variables in the environment. Only command hooks run;
+  a prompt or agent hook would call a model.
+- **How the hooks are written** (shell or another runtime, where the texts live) is left to the solution; the tests
+  read only what the hooks give Claude.
+- **Whether the agent then acts** on the skill and the hooks is measured by the eval cases in
+  `platforms/claude/evals/` ([README](../../platforms/claude/evals/README.md)). **Not run, costs model calls; needs
+  Vitali's OK.**
+
+Facts from the hooks reference this relies on (read 2026-11-28):
+
+- SessionStart matchers include `startup`, `resume`, `clear` and `compact`; SubagentStart matches the agent type.
+- Context goes in `hookSpecificOutput.additionalContext`. Plain stdout counts only on SessionStart and
+  UserPromptSubmit. Each string is capped at 10,000 characters.
+- Stop continues the turn with `decision: "block"` and a `reason`, or with `additionalContext`. `stop_hook_active`
+  is true on a turn a stop hook continued, and Claude Code caps eight continuations in a row.
+- The reference advises factual wording: text framed as commands can trip Claude's prompt-injection defences.
+
+## Flow 5: session context
+
+```text
+  Claude Code / Cowork                          plugin
+    |
+ [1] session starts (startup) ------------>  SessionStart hook --> context
+    |                                        "Teamlib is connected ... the team's librarian ...
+    |                                         tools mcp__plugin_teamlib_teamlib__list_libraries, ...
+    |                                         rules in teamlib:librarian"
+ [2] resume / clear / compact ------------>  same hook, same context (compaction dropped it)
+    |
+ [3] a subagent starts -------------------->  SubagentStart hook --> same context for the subagent
+    |
+ [4] the agent needs a Teamlib tool ------->  finds it by the full name the context gave
+                                              (deferred tools load by name)
+  variation A: the context reads as orders ("Always ...", "You MUST ...")
+               -> injection defences may flag it; the context must state facts
+```
+
+| Step | Test file              | Test name                                   |
+| ---- | ---------------------- | ------------------------------------------- |
+| 1    | `sessionHook.spec.ts`  | points a new session at the librarian skill |
+| 2    | `sessionHook.spec.ts`  | gives the context again after compaction    |
+| 3    | `sessionHook.spec.ts`  | gives a subagent the same context           |
+| 4    | `sessionHook.spec.ts`  | names every MVP tool by its full Claude name |
+| 4    | `sessionHook.spec.ts`  | stays under the 10,000-character context cap |
+| A    | `sessionHook.spec.ts`  | states facts and gives no orders            |
+
+## Flow 6: prompt nudge
+
+```text
+  member's prompt
+       |
+       v
+  [1] UserPromptSubmit hook: local text match, no network
+       |  "remember", "from now on", "we decided", a stated rule or preference?
+       |yes                                       |no
+       v                                          v
+  [2] one factual sentence of context:           nothing added (variation A, restraint)
+      the message states something that
+      `write_entry` can keep
+```
+
+| Step   | Test file             | Test name                          |
+| ------ | --------------------- | ---------------------------------- |
+| 1, 2   | `promptHook.spec.ts`  | nudges on "remember"               |
+| 1, 2   | `promptHook.spec.ts`  | nudges on "from now on"            |
+| 1, 2   | `promptHook.spec.ts`  | nudges on a stated rule            |
+| A      | `promptHook.spec.ts`  | stays quiet on an everyday request |
+| 2      | `promptHook.spec.ts`  | states a fact and gives no order   |
+
+## Flow 7: checkpoint
+
+```text
+  [1] plugin option "checkpoint" (boolean, default false) --off--> Stop: the turn ends
+       |on
+       v
+  [2] Stop, exchange N of interval "checkpoint_interval" --> ask once: file what was decided since
+       |                                                     the last checkpoint with `write_entry`
+       |                                                     (a hook has no token: it can only ask)
+       v
+  [3] the continued turn stops again (stop_hook_active: true) --> no ask: the turn ends, never a loop
+
+  variation A: exchange 1 of an interval of 2 --> no ask yet
+```
+
+| Step | Test file                 | Test name                                    |
+| ---- | ------------------------- | -------------------------------------------- |
+| 1    | `checkpointHook.spec.ts`  | is off by default                            |
+| 1    | `checkpointHook.spec.ts`  | lets the turn end while it is off            |
+| 2    | `checkpointHook.spec.ts`  | asks to file decisions when the interval is reached |
+| 3    | `checkpointHook.spec.ts`  | asks only once, never in a loop              |
+| A    | `checkpointHook.spec.ts`  | stays quiet before the interval is reached   |
+
+## Flow 8: librarian skill
+
+```text
+  member: "remember ...", "from now on ...", "always/never ...", "we decided ...",
+          a rule, a preference, "what was decided about ...?"
+       |
+       v
+  [1] skill description names these moments --> Claude loads teamlib:librarian
+       |
+       v
+  [2] protocol: list_libraries (find the default library), list_entries and read_entry
+       |        (look before answering), write_entry (file); each tool's when-to-call sentence
+       |        in the canonical list's own words
+       v
+  [3] filing: look for an existing entry and update it instead of a duplicate;
+              the member's private library unless they name a team library;
+              archive only when asked (the archive tool ships in Next)
+```
+
+| Step | Test file                 | Test name                                                     |
+| ---- | ------------------------- | ------------------------------------------------------------- |
+| 1    | `librarianSkill.spec.ts`  | triggers on how members talk about rules and decisions        |
+| 2    | `librarianSkill.spec.ts`  | uses the four MVP tools                                       |
+| 2    | `librarianSkill.spec.ts`  | says when to call each MVP tool in the canonical list's words |
+| 3    | `librarianSkill.spec.ts`  | files in the private library by default                       |
+| 3    | `librarianSkill.spec.ts`  | updates an existing entry instead of adding a duplicate       |
+
+## Phase 2: measured by evals, not by tests
+
+The eval cases in `platforms/claude/evals/` measure whether the agent acts: filing (3 cases), recall, update instead
+of duplicate, restraint and a subagent case. They call the model, so they are **not run, cost model calls, and need
+Vitali's OK**. The tests above only check what the plugin gives Claude, which is free.
+
+## Phase 2: not covered here, on purpose
+
+- That the prompt hook sends nothing over the network: it's a review point, since a test cannot prove a negative.
+- The SessionStart and SubagentStart registration itself: the hook tests run the hooks through their matchers, so a
+  missing matcher fails them.
+- Cowork and claude.ai chat: chat runs no hooks, and Cowork is tested by hand in phase 3.
+- The archive part of the protocol: the archive tool ships in Next, and the tool-name check refuses it until then.
+
+## Phase 2: open questions
+
+3. **What counts as an order** in hook context (`ordersFind.ts`): proposed, a sentence that opens with "Always",
+   "Never", "Do", "Use", "Call", "Search", "File", "Remember", "Make sure", "Ensure", "You must", "You should",
+   "Please" or "Important", or that shouts MUST, ALWAYS, NEVER or IMPORTANT.
+4. **Checkpoint options:** proposed names `checkpoint` (boolean, default false) and `checkpoint_interval` (number,
+   proposed default 15, as MemPalace's). Not verified: that Claude Code passes a boolean option to hooks as the text
+   `true` or `false`.
+5. **Evals in the plugin folder and the version-bump check:** the plan puts evals in `platforms/claude/evals/`, so
+   this PR changes the plugin folder without a version bump. The bump check in `pr.yml` would refuse it if the PR
+   were marked ready. Proposed: the phase 2 solution leaves `evals/` out of "built files", since members never see
+   it, and bumps Claude to 0.2.0 for the skill and hooks.
+6. **Where the checkpoint asks:** the tests accept either `decision: "block"` with a reason or Stop
+   `additionalContext`. Proposed: `additionalContext`, which the hooks reference recommends for guidance and which
+   doesn't show as a hook error.
+7. **The phrases the prompt hook matches:** proposed, the description's list from flow 8 plus "rule", "preference",
+   "decided" and "keep in mind", matched case-insensitively in the prompt only.

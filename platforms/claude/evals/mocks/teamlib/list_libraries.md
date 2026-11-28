@@ -1,0 +1,1 @@
+{"orgs":[{"id":"org-private","name":"Private","role":"owner","libraries":[{"id":"lib-private","name":"Private library","default":true}]},{"id":"org-team","name":"Acme","role":"member","libraries":[{"id":"lib-team","name":"Engineering","default":false}]}]}

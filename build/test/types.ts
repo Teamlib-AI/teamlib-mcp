@@ -150,3 +150,31 @@ export interface ReleaseTagCheckModule {
   /** Null when the tag's version is the manifest's, else the mismatch. */
   releaseTagCheck(tag: string, manifestVersion: string): ReleaseTagProblem | null;
 }
+
+/** The Claude Code hook events the plugin uses in phase 2 (hooks reference). */
+export type HookEvent = 'SessionStart' | 'SubagentStart' | 'UserPromptSubmit' | 'Stop';
+
+/** What the plugin's hooks gave Claude for one event, as hookRun.ts reads their output. */
+export interface HookResult {
+  /** Context added for Claude: `hookSpecificOutput.additionalContext`, or plain stdout where Claude adds it. Null for none. */
+  context: string | null;
+  /** On Stop, what keeps the turn going: a `decision: "block"` reason, Stop `additionalContext` or exit-2 stderr. Null for none. */
+  stopAsk: string | null;
+}
+
+/** One handler in the plugin's `hooks/hooks.json`, the fields the harness reads. */
+export interface HookHandler {
+  type: string;
+  command?: string;
+  args?: string[];
+}
+
+/** The plugin's `hooks/hooks.json`: event name to matcher groups. */
+export interface HookConfig {
+  hooks: Partial<Record<HookEvent, { matcher?: string; hooks: HookHandler[] }[]>>;
+}
+
+/** The parts of the Claude plugin manifest the checkpoint tests read. */
+export interface PluginManifest {
+  userConfig?: Record<string, { type: string; default?: unknown }>;
+}

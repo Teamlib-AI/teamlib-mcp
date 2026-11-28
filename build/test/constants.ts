@@ -34,3 +34,21 @@ export const liveToolNames = [
   'archive_entry',
   'create_library',
 ];
+
+/** The Claude plugin's hook configuration, where Claude reads it. */
+export const claudeHooksPath = 'platforms/claude/hooks/hooks.json';
+
+/** The generated Claude librarian skill. */
+export const librarianSkillPath = 'platforms/claude/skills/librarian/SKILL.md';
+
+/** The canonical tool list mirrored in shared/ (phase 1). */
+export const toolMirrorPath = 'shared/tools.json';
+
+/** Claude names the plugin's MCP tools `mcp__plugin_<plugin>_<server>__<tool>`; plugin and server are `teamlib`. */
+export const claudeToolPrefix = 'mcp__plugin_teamlib_teamlib__';
+
+/** The librarian skill as Claude shows it, namespaced under the plugin. */
+export const librarianSkillName = 'teamlib:librarian';
+
+/** Claude Code's cap on one hook's added context; longer text is cut to a preview (hooks reference). */
+export const hookContextLimit = 10_000;
