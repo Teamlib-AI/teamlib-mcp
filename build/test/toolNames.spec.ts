@@ -9,8 +9,8 @@ import type { CanonicalTool, ToolMirrorBuildModule, ToolMirrorReadModule, ToolNa
 
 // Flow 3 (tool names): TESTING.md#flow-3-tool-names. The mirror holds the API surface plan's canonical list joined
 // with what Teamlib-AI/teamlib main's MCP server serves; skills and hook texts name only canonical tools that exist in
-// the phase the plugin targets (Next today: the seven live tools). `it.fails` until the mirror and `toolNamesCheck`
-// exist.
+// the phase the plugin targets (Next today: the seven live tools). `it.fails` until the mirror and
+// `toolNamesCheck` exist.
 
 /** A text added under shared/ by the variation tests. */
 const extraTextPath = 'shared/extra.md';
@@ -70,7 +70,7 @@ describe('tool names', () => {
    * @see build/test/TESTING.md#flow-3-tool-names
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#5-versioning-and-release-per-platform
    */
-  it.fails('finds only canonical tools in the committed texts', async () => {
+  it('finds only canonical tools in the committed texts', async () => {
     const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
 
     expect(await toolNamesCheck(repoRoot)).toEqual([]);
@@ -82,7 +82,7 @@ describe('tool names', () => {
    * @see build/test/TESTING.md#flow-3-tool-names
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#fixed-decisions
    */
-  it.fails('refuses an old tool name', async () => {
+  it('refuses an old tool name', async () => {
     const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
     const copyRoot = await repoCopy();
     await writeFile(join(copyRoot, extraTextPath), 'File it with `memory_item_write`.\n');
@@ -96,7 +96,7 @@ describe('tool names', () => {
    * @see build/test/TESTING.md#flow-3-tool-names
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#6-fixing-tmlib-72-making-the-agent-actually-use-teamlib
    */
-  it.fails('refuses a tool from a later phase', async () => {
+  it('refuses a tool from a later phase', async () => {
     const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
     const copyRoot = await repoCopy();
     await writeFile(join(copyRoot, extraTextPath), 'File them all at once with `write_entries`.\n');

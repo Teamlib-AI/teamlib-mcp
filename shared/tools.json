@@ -1,0 +1,111 @@
+{
+  "about": "Mirror of the canonical tool names. Never edit by hand: run `pnpm tools:sync`.",
+  "source": "https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-api-surface/PLAN.md#canonical-tool-names",
+  "tools": [
+    {
+      "name": "list_libraries",
+      "phase": "mvp",
+      "when": "Call this first in a session, and whenever you need a libraryId: it shows the member's orgs, their libraries, and which one is the default."
+    },
+    {
+      "name": "list_entries",
+      "phase": "mvp",
+      "when": "Call this to browse one library when you have no search words, for example to see what a team keeps on a project."
+    },
+    {
+      "name": "read_entry",
+      "phase": "mvp",
+      "when": "Call this when a catalog or list result looks relevant and you need its full text before you answer or change it."
+    },
+    {
+      "name": "write_entry",
+      "phase": "mvp",
+      "when": "Call this when the member states a decision, rule, preference or fact worth keeping ('remember', 'from now on', 'we decided'), or when you finish work others will need. Search the catalog first and update the entry you find instead of adding a duplicate."
+    },
+    {
+      "name": "search_catalog",
+      "phase": "next",
+      "when": "Call this before you answer anything about past work, decisions, rules, people or projects, and before you write, to find what the team already knows."
+    },
+    {
+      "name": "archive_entry",
+      "phase": "next",
+      "when": "Call this only when the member asks to retire an entry, or confirms that one is wrong or replaced. The entry moves to the archive and can be restored; nothing is deleted."
+    },
+    {
+      "name": "create_library",
+      "phase": "next",
+      "when": "Call this when the member wants a separate library for a project, customer or topic and none from list_libraries fits."
+    },
+    {
+      "name": "list_entry_versions",
+      "phase": "later",
+      "when": "Call this when the member asks what an entry said before, or who changed it and when."
+    },
+    {
+      "name": "write_entries",
+      "phase": "later",
+      "when": "Call this at the end of a session or before your context is compacted, to file several entries in one call."
+    },
+    {
+      "name": "read_reading_list",
+      "phase": "later",
+      "when": "Call this at the start of a session, to load the entries the member pinned as always relevant."
+    },
+    {
+      "name": "add_to_reading_list",
+      "phase": "later",
+      "when": "Call this when the member asks you to pin or save an entry for later."
+    },
+    {
+      "name": "remove_from_reading_list",
+      "phase": "later",
+      "when": "Call this when the member asks to unpin an entry; the entry itself stays."
+    },
+    {
+      "name": "link_entries",
+      "phase": "later",
+      "when": "Call this when one entry depends on, replaces or explains another, so the next librarian finds both."
+    },
+    {
+      "name": "list_entry_links",
+      "phase": "later",
+      "when": "Call this after reading an entry, to find the entries linked to it."
+    },
+    {
+      "name": "unlink_entries",
+      "phase": "later",
+      "when": "Call this when the member says two entries are not related after all; the link is ended, both entries stay."
+    },
+    {
+      "name": "read_guidelines",
+      "phase": "later",
+      "when": "Call this at the start of a session and before filing an entry, to follow the org's rules on what to keep and in which library (TMLIB-31)."
+    },
+    {
+      "name": "list_notices",
+      "phase": "later",
+      "when": "Call this at the start of a session, to pick up messages the team left for librarians."
+    },
+    {
+      "name": "acknowledge_notice",
+      "phase": "later",
+      "when": "Call this after you have acted on a notice, so it is not shown again."
+    },
+    {
+      "name": "add_fact",
+      "phase": "later",
+      "when": "Call this when the member states a fact about a person, project or system that can change over time, such as an owner or a version."
+    },
+    {
+      "name": "invalidate_fact",
+      "phase": "later",
+      "when": "Call this when a fact you stored has stopped being true."
+    },
+    {
+      "name": "query_facts",
+      "phase": "later",
+      "when": "Call this when you need the current, or past, facts about one entity."
+    }
+  ]
+}

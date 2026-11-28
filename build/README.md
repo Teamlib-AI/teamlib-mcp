@@ -20,6 +20,20 @@ them with the change to `shared/`.
 - The build check (`buildCheck`) builds in memory and names each generated file that differs from the committed one,
   including files left over in a generated folder.
 
+## Tool names
+
+Texts in `shared/` and `platforms/` may name only canonical tools that ship in the phase the plugin targets (MVP
+today: `list_libraries`, `list_entries`, `read_entry`, `write_entry`).
+
+- `pnpm tools:sync` refreshes `shared/tools.json` from the API surface plan's "Canonical tool names" table
+  (Teamlib-AI/teamlib, read with `gh`; pass a local copy of the plan as an argument instead if you have one). Never
+  edit the mirror by hand.
+- The target phase is a build constant (`pluginTargetPhase`), not part of the mirror: the mirror is the API's list,
+  the target is this plugin's decision. Raise it in the release that starts using the next phase's tools.
+- The check counts as naming a tool: an inline code span in snake_case, and anything after
+  `mcp__plugin_teamlib_teamlib__`. Fenced code blocks don't count. A snake_case word that is not a tool needs
+  rewording or a fenced block.
+
 ## Lint
 
 Oxlint with type-aware rules (`.oxlintrc.json` at the root): correctness rules plus the size limits from

@@ -19,6 +19,7 @@
   "scripts": {
     "build": "node build/src/buildCli.ts",
     "lint": "oxlint",
+    "tools:sync": "node build/src/toolMirrorSyncCli.ts",
     "typecheck": "pnpm --recursive --if-present run compile",
     "test": "pnpm --recursive --if-present run test",
     "check": "pnpm lint && pnpm typecheck && pnpm test"

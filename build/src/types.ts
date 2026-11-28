@@ -19,3 +19,23 @@ export interface PlatformBuild {
 
 /** Placeholder name to the text it stands for, such as `connector.url`. */
 export type TemplateValues = Record<string, string>;
+
+/** The phase in which a canonical tool ships (API surface plan, section 2). */
+export type ToolPhase = 'mvp' | 'next' | 'later';
+
+/** One tool of the canonical list, as mirrored in `shared/tools.json`. */
+export interface CanonicalTool {
+  name: string;
+  phase: ToolPhase;
+  /** The description's first sentence: when to call the tool. */
+  when: string;
+}
+
+/** A tool named in a shared or platform text that the plugin may not use. */
+export interface ToolNameProblem {
+  /** Repo-relative path of the text. */
+  file: string;
+  tool: string;
+  /** `unknown`: not in the canonical list. `phase-not-reached`: in it, but after the phase the plugin targets. */
+  problem: 'unknown' | 'phase-not-reached';
+}
