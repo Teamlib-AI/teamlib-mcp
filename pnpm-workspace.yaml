@@ -1,0 +1,7 @@
+packages:
+  - build
+allowBuilds:
+  # Its postinstall only links the platform binary that comes as an optional dependency.
+  '@anthropic-ai/claude-code': true
+  # Its postinstall only checks the binary, which comes as a platform package anyway.
+  esbuild: false
