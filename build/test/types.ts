@@ -11,8 +11,36 @@ export type ToolPhase = 'mvp' | 'next' | 'later';
 export interface CanonicalTool {
   name: string;
   phase: ToolPhase;
-  /** The description's first sentence: when to call the tool. */
+  /** The description's first sentence: when to call the tool. The server's own words once the tool is live. */
   when: string;
+  /** Live tools only, as the server lists them in `tools/list`: its title, full description and schemas. */
+  title?: string;
+  description?: string;
+  inputSchema?: JsonSchema;
+  outputSchema?: JsonSchema;
+  annotations?: Record<string, unknown>;
+}
+
+/** A JSON Schema as MCP's `tools/list` carries it; the root of a tool's schema is always an object. */
+export interface JsonSchema {
+  type: string;
+  [keyword: string]: unknown;
+}
+
+/** One tool as Teamlib-AI/teamlib main's MCP server lists it in `tools/list`. */
+export interface ServedTool {
+  name: string;
+  title?: string;
+  description: string;
+  inputSchema: JsonSchema;
+  outputSchema?: JsonSchema;
+  annotations?: Record<string, unknown>;
+}
+
+/** What the sync step reads from Teamlib-AI/teamlib main's MCP server: its instructions and its `tools/list`. */
+export interface ServedToolList {
+  instructions: string;
+  tools: ServedTool[];
 }
 
 /** A tool named in a shared or platform text that the plugin may not use. */
@@ -70,6 +98,16 @@ export interface Marketplace {
 export interface ToolMirrorReadModule {
   /** Reads the canonical tool list mirrored in `shared/`. */
   toolMirrorRead(repoRoot: string): Promise<CanonicalTool[]>;
+}
+
+/** `build/src/toolMirrorBuild.ts` */
+export interface ToolMirrorBuildModule {
+  /**
+   * Joins the plan's canonical list with what the server serves: a served tool keeps its canonical name and phase and
+   * takes its description, schemas and when-to-call sentence from the server. Throws on a served tool that is not
+   * canonical.
+   */
+  toolMirrorBuild(canonical: CanonicalTool[], served: ServedToolList): CanonicalTool[];
 }
 
 /** `build/src/toolNamesCheck.ts` */

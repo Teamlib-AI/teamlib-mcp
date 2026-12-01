@@ -21,5 +21,16 @@ export const claudeMcpConfigPath = 'platforms/claude/.mcp.json';
 /** The public MCP endpoint from the API surface plan (not live yet). */
 export const mcpUrl = 'https://api.teamlib.ai/mcp';
 
-/** The four MVP tools, by their canonical names (API surface plan, section 2). */
-export const mvpToolNames = ['list_libraries', 'list_entries', 'read_entry', 'write_entry'];
+/**
+ * The seven tools Teamlib-AI/teamlib main serves at `/mcp`, by their canonical names, in the order of the API surface
+ * plan's list (section 2): the MVP four and the Next three. `docs/api/2026-11-28-mcp-tools.md` on main.
+ */
+export const liveToolNames = [
+  'list_libraries',
+  'list_entries',
+  'read_entry',
+  'write_entry',
+  'search_catalog',
+  'archive_entry',
+  'create_library',
+];

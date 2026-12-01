@@ -72,30 +72,36 @@ behaviour PR after this one is reviewed.
 ## Flow 3: tool names
 
 ```text
-  API surface plan, canonical tool names
-       |  sync step (by hand or in CI; never edited in place)
-       v
-  [1] shared/ tool mirror: name, phase, when-to-call sentence
-       |
+  Teamlib-AI/teamlib main
+    API surface plan, canonical tool names         MCP server (packages/mcp), tools/list
+       |  name, phase                                 |  title, description, input and output schemas
+       +---------------------+------------------------+
+                             |  sync step (by hand; never edited in place)
+                             v
+  [1] shared/ tool mirror: every canonical tool with its name and phase; each live tool also with the
+       |  server's description and schemas, its when-to-call sentence the one the description starts with
        v
   [2] every tool named in shared/ and platforms/ texts
        |
        v
-  [3] in the mirror, and its phase reached by the plugin (today: MVP)? --yes--> pass
+  [3] in the mirror, and its phase reached by the plugin (today: Next, the seven live tools)? --yes--> pass
        |no
        v
   [F] fail: file, tool, "unknown" or "phase-not-reached"
 
-  variation A: an old name, `memory_item_write`            -> unknown
-  variation B: a canonical tool of phase Next, `search_catalog` -> phase-not-reached
+  variation A: an old name, `memory_item_write`                   -> unknown
+  variation B: a canonical tool of phase Later, `write_entries`   -> phase-not-reached
+  variation C: the server lists a tool the plan does not name     -> the sync stops, the mirror stays as it was
 ```
 
-| Step | Test file            | Test name                                         |
-| ---- | -------------------- | ------------------------------------------------- |
-| 1    | `toolNames.spec.ts`  | mirrors the four MVP tools by their canonical names |
-| 2, 3 | `toolNames.spec.ts`  | finds only canonical tools in the committed texts |
-| A    | `toolNames.spec.ts`  | refuses an old tool name                          |
-| B    | `toolNames.spec.ts`  | refuses a tool from a later phase                 |
+| Step | Test file            | Test name                                                        |
+| ---- | -------------------- | ---------------------------------------------------------------- |
+| 1    | `toolNames.spec.ts`  | mirrors the seven live tools by their canonical names            |
+| 1    | `toolNames.spec.ts`  | takes each live tool's description and input schema from the server |
+| 2, 3 | `toolNames.spec.ts`  | finds only canonical tools in the committed texts                |
+| A    | `toolNames.spec.ts`  | refuses an old tool name                                         |
+| B    | `toolNames.spec.ts`  | refuses a tool from a later phase                                |
+| C    | `toolNames.spec.ts`  | refuses a served tool that is not canonical                      |
 
 ## Flow 4: version and release
 
@@ -136,8 +142,8 @@ behaviour PR after this one is reviewed.
 
 ## Not covered here, on purpose
 
-- The sync step that mirrors the tool list from Teamlib-AI/teamlib: it reads another repo; its output is covered
-  by flow 3, step 1.
+- The sync step's reading of Teamlib-AI/teamlib (clone, install, `tools/list`): it reads another repo; its output
+  is covered by flow 3, step 1, and its join of plan and server by variation C.
 - The GitHub workflows that run these checks on PRs and tags: they arrive with the solution, as cheap jobs.
 - Install in Cowork and claude.ai chat, and auto-update: phase 3, tested by hand.
 - Placeholder platform folders (Codex, Cursor, ChatGPT, Gemini): a README each, nothing to test.
@@ -146,5 +152,5 @@ behaviour PR after this one is reviewed.
 
 1. **What counts as naming a tool** in a text, for flow 3: proposed, any code span in snake_case and anything after
    the `mcp__plugin_teamlib_teamlib__` prefix. A snake_case word that is not a tool would then need rewording.
-2. **Which phase the plugin targets** is stored with the mirror or in the build; either way MVP until the API
-   ships the Next tools.
+2. **Which phase the plugin targets** is stored with the mirror or in the build; Next since teamlib main serves
+   the Next tools (`search_catalog`, `archive_entry`, `create_library`) next to the MVP four.
