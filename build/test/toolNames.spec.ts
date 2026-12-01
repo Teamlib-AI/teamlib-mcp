@@ -9,8 +9,7 @@ import type { CanonicalTool, ToolMirrorBuildModule, ToolMirrorReadModule, ToolNa
 
 // Flow 3 (tool names): TESTING.md#flow-3-tool-names. The mirror holds the API surface plan's canonical list joined
 // with what Teamlib-AI/teamlib main's MCP server serves; skills and hook texts name only canonical tools that exist in
-// the phase the plugin targets (Next today: the seven live tools). `it.fails` until the mirror and
-// `toolNamesCheck` exist.
+// the phase the plugin targets (Next today: the seven live tools).
 
 /** A text added under shared/ by the variation tests. */
 const extraTextPath = 'shared/extra.md';
@@ -22,7 +21,7 @@ describe('tool names', () => {
    * @see build/test/TESTING.md#flow-3-tool-names
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/api/2026-11-28-mcp-tools.md#the-seven-tools
    */
-  it.fails('mirrors the seven live tools by their canonical names', async () => {
+  it('mirrors the seven live tools by their canonical names', async () => {
     const { toolMirrorRead } = await stepLoad<ToolMirrorReadModule>('toolMirrorRead');
     const tools = await toolMirrorRead(repoRoot);
 
@@ -36,7 +35,7 @@ describe('tool names', () => {
    * @see build/test/TESTING.md#flow-3-tool-names
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#21-where-the-tool-list-comes-from
    */
-  it.fails("takes each live tool's description and input schema from the server", async () => {
+  it("takes each live tool's description and input schema from the server", async () => {
     const { toolMirrorRead } = await stepLoad<ToolMirrorReadModule>('toolMirrorRead');
     const live = (await toolMirrorRead(repoRoot)).filter((tool) => liveToolNames.includes(tool.name));
     const incomplete = live.filter(
@@ -53,7 +52,7 @@ describe('tool names', () => {
    * @see build/test/TESTING.md#flow-3-tool-names
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-api-surface/PLAN.md#canonical-tool-names
    */
-  it.fails('refuses a served tool that is not canonical', async () => {
+  it('refuses a served tool that is not canonical', async () => {
     const { toolMirrorBuild } = await stepLoad<ToolMirrorBuildModule>('toolMirrorBuild');
     const canonical: CanonicalTool[] = [{ name: 'read_entry', phase: 'mvp', when: 'Call this to read an entry.' }];
     const served = {

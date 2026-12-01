@@ -1,34 +1,44 @@
 import { execFile } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 
 import { toolListSource, toolMirrorPath } from './constants.ts';
+import { servedToolsList } from './servedToolsList.ts';
+import { teamlibCheckout } from './teamlibCheckout.ts';
+import { toolMirrorBuild } from './toolMirrorBuild.ts';
 import { toolTableParse } from './toolTableParse.ts';
+import type { TeamlibCheckout } from './types.ts';
 
-// `pnpm tools:sync [plan.md]`: refreshes shared/tools.json from the API surface plan's canonical tool names, the only
-// way that file changes. With no argument it reads the plan from GitHub with `gh` (the member's own sign-in; the plan
-// is in a private repo); with a path it reads a local copy. Commit the result with a version bump if texts change.
+// `pnpm tools:sync [teamlib checkout]`: refreshes shared/tools.json from Teamlib-AI/teamlib main, the only way that
+// file changes. It joins the API surface plan's canonical tool names with the public MCP server's own tools/list
+// (descriptions and schemas exactly as served). With no argument it clones main with `gh` into a temporary folder and
+// installs the server's dependencies; with a path it reads that checkout, which needs `pnpm install` done. The mirror
+// records the commit it was read from. Commit the result with a version bump if texts change.
 const repoRoot = join(import.meta.dirname, '..', '..');
-const { repo, ref, path, heading } = toolListSource;
-const localPlan = process.argv[2];
+const { repo, ref, planPath, heading, serverModulePath } = toolListSource;
+const localCheckout = process.argv[2];
 
-const markdown =
-  localPlan === undefined
-    ? (
-        await promisify(execFile)('gh', [
-          'api',
-          '-H',
-          'Accept: application/vnd.github.raw',
-          `repos/${repo}/contents/${path}?ref=${encodeURIComponent(ref)}`,
-        ])
-      ).stdout
-    : await readFile(localPlan, 'utf8');
-
-const mirror = {
-  about: 'Mirror of the canonical tool names. Never edit by hand: run `pnpm tools:sync`.',
-  source: `https://github.com/${repo}/blob/${ref}/${path}#canonical-tool-names`,
-  tools: toolTableParse(markdown, heading),
-};
-await writeFile(join(repoRoot, toolMirrorPath), `${JSON.stringify(mirror, null, 2)}\n`);
-console.log(`${toolMirrorPath}: ${mirror.tools.length} tools`);
+const checkout: TeamlibCheckout =
+  localCheckout === undefined ? await teamlibCheckout() : { root: resolve(localCheckout), remove: async () => {} };
+try {
+  const commit = (await promisify(execFile)('git', ['-C', checkout.root, 'rev-parse', 'HEAD'])).stdout.trim();
+  const canonical = toolTableParse(await readFile(join(checkout.root, planPath), 'utf8'), heading);
+  const served = await servedToolsList(checkout.root);
+  const mirror = {
+    about: 'Mirror of the canonical tools and the live server\'s tools/list. Never edit by hand: run `pnpm tools:sync`.',
+    source: {
+      repo,
+      ref,
+      commit,
+      plan: `https://github.com/${repo}/blob/${commit}/${planPath}#canonical-tool-names`,
+      server: `https://github.com/${repo}/blob/${commit}/${serverModulePath}`,
+    },
+    instructions: served.instructions,
+    tools: toolMirrorBuild(canonical, served),
+  };
+  await writeFile(join(repoRoot, toolMirrorPath), `${JSON.stringify(mirror, null, 2)}\n`);
+  console.log(`${toolMirrorPath}: ${mirror.tools.length} tools, ${served.tools.length} live, from ${repo}@${commit}`);
+} finally {
+  await checkout.remove();
+}

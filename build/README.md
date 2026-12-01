@@ -22,12 +22,18 @@ them with the change to `shared/`.
 
 ## Tool names
 
-Texts in `shared/` and `platforms/` may name only canonical tools that ship in the phase the plugin targets (MVP
-today: `list_libraries`, `list_entries`, `read_entry`, `write_entry`).
+Texts in `shared/` and `platforms/` may name only canonical tools that ship in the phase the plugin targets (Next
+today: the seven tools teamlib main serves, `list_libraries`, `list_entries`, `read_entry`, `write_entry`,
+`search_catalog`, `archive_entry` and `create_library`).
 
-- `pnpm tools:sync` refreshes `shared/tools.json` from the API surface plan's "Canonical tool names" table
-  (Teamlib-AI/teamlib, read with `gh`; pass a local copy of the plan as an argument instead if you have one). Never
-  edit the mirror by hand.
+- `pnpm tools:sync` refreshes `shared/tools.json` from Teamlib-AI/teamlib main: each tool's name and phase from the
+  API surface plan's "Canonical tool names" table, and each live tool's title, description, schemas and annotations
+  exactly as the public MCP server lists them in `tools/list`. The when-to-call sentence of a live tool is the first
+  sentence of its served description. With no argument it clones main with `gh` (your own sign-in; the repo is
+  private) into a temporary folder and installs the server's dependencies with `pnpm install --frozen-lockfile
+  --ignore-scripts`; or pass a checkout of main that has `pnpm install` done. No database, network call to the API or
+  sign-in: the server is created from its module and listed in memory. The mirror records the commit it read. A tool
+  the server serves but the plan does not name stops the sync. Never edit the mirror by hand.
 - The target phase is a build constant (`pluginTargetPhase`), not part of the mirror: the mirror is the API's list,
   the target is this plugin's decision. Raise it in the release that starts using the next phase's tools.
 - The check counts as naming a tool: an inline code span in snake_case, and anything after

@@ -10,7 +10,7 @@ import type { ToolNameProblem } from './types.ts';
 /**
  * Checks every Markdown text in `shared/` and `platforms/` against the mirrored canonical list: a named tool must be
  * in the list (else `unknown`, such as an old `memory_item_*` name) and ship no later than the phase the plugin
- * targets (else `phase-not-reached`, such as `search_catalog` while the plugin targets MVP). Returns the problems,
+ * targets (else `phase-not-reached`, such as `write_entries` while the plugin targets Next). Returns the problems,
  * sorted by file and tool; empty means every text names only tools the plugin can call.
  * Used by: CI on every PR, through `pnpm test` (flow 3, steps 2 and 3).
  * @see build/test/TESTING.md#flow-3-tool-names

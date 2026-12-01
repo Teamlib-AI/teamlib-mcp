@@ -24,22 +24,27 @@ export const claudeToolPrefix = 'mcp__plugin_teamlib_teamlib__';
 /** File names a directory walk never reports: operating-system clutter, not repo content. */
 export const ignoredFileNames = ['.DS_Store'];
 
-/** The canonical tool list mirrored from the API surface plan; written only by `pnpm tools:sync`. */
+/** The tool mirror: the canonical list joined with the live server's tools; written only by `pnpm tools:sync`. */
 export const toolMirrorPath = 'shared/tools.json';
 
 /**
- * Where the sync step reads the canonical tool list: the API surface plan, section "Canonical tool names". The
- * plan is still on its PR branch; move `ref` to `main` once that PR is merged.
+ * Where the sync step reads the tools, all on Teamlib-AI/teamlib main: the API surface plan's section "Canonical tool
+ * names" gives every tool's name and phase; the public API's MCP server gives the live tools' titles, descriptions
+ * and schemas, from its own `tools/list`. The server is created from its module with no database or sign-in, which
+ * listing tools never touches.
  */
 export const toolListSource = {
   repo: 'Teamlib-AI/teamlib',
-  ref: 'tmlib-79/1-plan',
-  path: 'docs/plans/2026-11-27-api-surface/PLAN.md',
+  ref: 'main',
+  planPath: 'docs/plans/2026-11-27-api-surface/PLAN.md',
   heading: '## 2. Canonical tool names',
+  mcpPackage: '@teamlib/mcp',
+  mcpPackagePath: 'packages/mcp',
+  serverModulePath: 'packages/mcp/src/apiServer/apiServerCreate.ts',
 };
 
-/** The latest API phase whose tools the plugin may name. MVP until the API ships the Next tools. */
-export const pluginTargetPhase = 'mvp';
+/** The latest API phase whose tools the plugin may name: Next, since teamlib main serves the Next tools. */
+export const pluginTargetPhase = 'next';
 
 /** API phases in shipping order, so a tool's phase can be compared with the plugin's target. */
 export const toolPhases = ['mvp', 'next', 'later'] as const;
