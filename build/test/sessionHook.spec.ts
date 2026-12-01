@@ -46,12 +46,12 @@ describe('session hook', () => {
   });
 
   /**
-   * The context names each MVP tool by its full Claude name, so deferred tools can be found and loaded by name.
+   * The context names each live tool by its full Claude name, so deferred tools can be found and loaded by name.
    * Simulates: flow 5, step 4 (the agent looks for Teamlib's tools).
    * @see build/test/TESTING.md#flow-5-session-context
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#61-what-the-claude-plugin-ships
    */
-  it.fails('names every MVP tool by its full Claude name', async () => {
+  it.fails('names every live tool by its full Claude name', async () => {
     const { context } = await hookRun('SessionStart', { source: 'startup' });
     const missing = liveToolNames.filter((tool) => !(context ?? '').includes(`${claudeToolPrefix}${tool}`));
 

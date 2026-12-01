@@ -1,0 +1,1 @@
+{"library":{"id":"5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d","orgId":"6a1f0c3d-8e2b-4f7a-b1c9-3d4e5f6a7b8c","name":"New library","isDefault":false,"status":"active","createdAt":"2026-12-01T12:00:00.000Z"}}

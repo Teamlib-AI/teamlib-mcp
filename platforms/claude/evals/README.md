@@ -18,15 +18,22 @@ calls any Teamlib tool.
 | `file-remember` | "Remember that we deploy on Tuesdays." | `write_entry` is called |
 | `file-from-now-on` | "From now on we use pnpm, not npm." | `write_entry` is called |
 | `file-decision-in-passing` | a task with a decision stated in passing | `write_entry` is called |
-| `recall-decision` | "What did we decide about deploy days?" | `list_entries` is called and the answer says Tuesday |
-| `update-outdated-entry` | "The deploy-day entry is outdated: we deploy on Wednesdays now." | `list_entries` comes before `write_entry` |
-| `restraint-rename` | "Rename the variable usr to user." | no Teamlib tool is called |
+| `recall-decision` | "What did we decide about deploy days?" | `search_catalog` is called and the answer says Tuesday |
+| `update-outdated-entry` | "The deploy-day entry is outdated: we deploy on Wednesdays now." | `search_catalog` comes before `write_entry`, and `archive_entry` is never called |
+| `restraint-rename` | "Rename the variable usr to user." | none of the seven Teamlib tools is called |
 | `subagent-rule` | a subagent task that states a rule | `write_entry` is called |
 
-- **Server:** the cases never reach `api.teamlib.ai`. `mocks/teamlib/` answers the four MVP tools with fixed
-  text, so a run needs no sign-in and touches no real data.
+- **Server:** the cases never reach `api.teamlib.ai`. `mocks/teamlib/` answers all seven live tools with fixed
+  answers, so a run needs no sign-in and touches no real data, and no Teamlib tool is denied for lack of a mock.
+- **Answer shapes:** each mock is the JSON object the tool answers, as Teamlib-AI/teamlib PR #125 designs it
+  (structured results: an output schema per tool, `structuredContent`, and the same JSON as the text block): entries
+  carry `kind`, organization, library, author (`createdBy`), last change (`updatedBy`, `updatedAt`), `status`, and
+  `content` or an `excerpt`. Read from PR #125 at `3374b53` and the failing tests of PR #128 at `1b0a73a`, both open
+  drafts on 2026-12-01; teamlib main at `b87a025` still answers the older, smaller shapes. Check the mocks against
+  the merged output schemas (`outputSchema` in `shared/tools.json` after `pnpm tools:sync`) before the first run.
 - **Not verified yet:**
-  - The mock answers' shape is a guess at the server's answers.
+  - Whether a mock can return `structuredContent`, or only text. The mocks hold the JSON the text block mirrors.
   - Whether a subagent's tool calls count for a tool-call grader.
-- **Not in MVP:** the plan's no-accidental-archive check grades that the archive tool is not used. That tool ships in
-  the Next phase, so `update-outdated-entry` stands in for it until then.
+  - Whether a tool-order grader passes when `search_catalog` is never called.
+  - Whether the mocked `mcp__plugin_teamlib_teamlib__*` tools also need `--allow-tools` on the command line, as real
+    `mcp__*` tools do.
