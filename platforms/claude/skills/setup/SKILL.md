@@ -15,8 +15,8 @@ Teamlib receives only what a tool call sends: the entry being filed, or the libr
 
 ## 1. Look before changing anything
 
-- Check whether the four Teamlib tools are available: `list_libraries`, `list_entries`, `read_entry` and
-  `write_entry`. In Claude their full names are `mcp__plugin_teamlib_teamlib__list_libraries` and so on.
+- Check whether the seven Teamlib tools are available: `list_libraries`, `list_entries`, `read_entry`,
+  `write_entry`, `search_catalog`, `archive_entry` and `create_library`. In Claude their full names are `mcp__plugin_teamlib_teamlib__list_libraries` and so on.
 - Tools can be deferred until they are needed. Search for them by name before deciding they are missing.
 - If the tools are there, go to step 3. Never reinstall or reconfigure a connection that already works.
 
@@ -37,10 +37,12 @@ one into the chat. Teamlib signs members in with OAuth through the server; a hea
 
 ## 3. Check the connection
 
-Call `list_libraries`. It shows the organizations the member belongs to, the libraries in each, and which library is
-the default. A member can belong to several organizations, such as their own private organization and their team's;
-Teamlib keeps them apart, and a member only sees libraries of organizations they belong to. Every member has a
-private library that only they can read. New entries go there unless the member names a team library.
+Call `list_libraries`. Its answer is a JSON object: `ownOrgId`, the member's own organization, and `libraries`,
+every library of the organizations the member belongs to, each with its `orgId`, and `isDefault` marking each
+organization's default library. Archived libraries are left out. A member can belong to several organizations, such
+as their own and their team's; Teamlib keeps them apart, and a member only sees libraries of organizations they belong
+to. Every member has a private library, the default library of `ownOrgId`, that only they can read. New entries go
+there unless the member names a team library.
 
 A working connection is a `list_libraries` answer. Installing the plugin alone does not prove that Teamlib is
 connected.
@@ -53,8 +55,10 @@ connected.
   network allowlist must let it through. Retry once the network is fixed; never switch to another address.
 - **Unknown tool for an older tool name:** the agent is also connected to Teamlib's old address. Keep only this
   connection and remove the old one.
-- **No libraries in the answer:** the first sign-in creates the member's private organization and library; call
-  `list_libraries` again. To see a team's libraries, an admin of that organization adds the member to it.
+- **No libraries in the answer:** the member's first Teamlib call creates their own organization and private
+  library; call `list_libraries` again. To see a team's libraries, an admin of that organization adds the member to it.
+- **A call refused as invalid:** Teamlib refuses fields a tool does not list and ids that are not UUIDs. Use only
+  the fields in the tool's schema, with ids from `list_libraries`, `list_entries` or `search_catalog`.
 - **Two memories:** another memory connector next to Teamlib gives the agent two places to look. The member decides
   which one keeps the team's entries.
 
