@@ -1,7 +1,14 @@
 {
-  "about": "Which Teamlib tools the server lists and how an agent reaches the rest: the one place the plugin names that split. Teamlib lists only its everyday tools; every other tool is hidden from tools/list, still callable by name over tools/call, found with the find tool and run with the run tool. Agents only call listed tools, so skills and hook texts reach hidden tools through the run tool; the capture hooks call only record_turn, which is listed. Status: assumed, from Teamlib-AI/teamlib PR 273 (TMLIB-123 design), pending approval; not served yet.",
+  "about": "Which Teamlib tools the server lists and how an agent reaches the rest: the one place the plugin names that split. Teamlib lists only its everyday tools; every other tool is hidden from tools/list, still callable by name over tools/call, found with the find tool and run with the run tool. Agents only call listed tools, so skills and hook texts reach hidden tools through the run tool; the capture hooks call only save_turn, which is listed. Status: assumed, from Teamlib-AI/teamlib PR 273 (TMLIB-123 design; search_catalog is now search, record_turn now save_turn), pending approval; not served yet.",
   "status": "assumed",
-  "loaded": ["search_catalog", "read_entry", "write_entry", "record_turn", "find_tools", "run_tool"],
+  "loaded": [
+    "search",
+    "read_entry",
+    "write_entry",
+    "save_turn",
+    "find_tools",
+    "run_tool"
+  ],
   "find": "find_tools",
   "run": "run_tool",
   "findArguments": "query: plain words for what the agent wants, such as \"who is in my org\"; returns matching tools with their inputs.",

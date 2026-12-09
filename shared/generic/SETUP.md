@@ -45,15 +45,20 @@ same on both. If your tool has no such hooks, skip this step: Teamlib works with
 
 1. Call `{{tools.status}}`. If it says paused, the person paused capture before: leave it, say so, and skip to
    step 5.
-2. Pick the capture organization: call `list_organizations`; with one, that is it; with more, ask once which one
-   the person's sessions go to. Call `{{tools.resume}}` with its `orgId`.
+2. The capture organization is the person's default organization: call `list_organizations` and name the one with
+   `defaultOrgId`. With more than one organization, say they can make another one their default in the Teamlib web
+   app (there is no tool for it in the agent yet); capture follows from the next new session. If
+   `{{tools.status}}` answered `captureOn` false, owners or admins switched capture off for that organization: say
+   so.
 3. Tell the person plainly, in your own short words, and wait for their answer:
 
    > While capture is on, each message you send and the agent's final answer go to Teamlib word for word, into
    > <capture organization>. Every member of <capture organization> can read them, search them and see that they
    > are yours. The working folder's path is sent too, so the project can be named, and only the last folder name
    > is kept. Tool calls and their output, thinking, in-between text, sub-agents and attachments are not sent.
-   > You can pause it at any time.
+   > Teamlib keeps them as long as the organization's plan says: 12 months on paid plans, 6 months on the free
+   > plan. Owners and admins of <capture organization> can switch capture off for the whole organization. You can
+   > pause it at any time.
 
 4. Unless they say no, add two hooks, each calling the tool `{{capture.tool}}` on the `{{connector.server}}` server
    with the session's existing sign-in:

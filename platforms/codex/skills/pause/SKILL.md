@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 The member asked to pause capture. Do both steps, then report.
 
-Teamlib lists only its everyday tools (`search_catalog`, `read_entry`, `write_entry`). Run any other Teamlib tool named here through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here; call it directly only if it is already in your tool list.
+Teamlib lists only its everyday tools (`search`, `read_entry`, `write_entry`). Run any other Teamlib tool named here through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here; call it directly only if it is already in your tool list.
 
 1. **This machine.** In `~/.codex/config.toml`, set `enabled = false` under `[plugins."teamlib-capture@teamlib"]`, keeping
    everything else in the file as it is. Codex loads no hook of a disabled plugin, so from the next session on nothing

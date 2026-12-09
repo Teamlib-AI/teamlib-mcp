@@ -5,9 +5,11 @@ Claude versions only, in the words members see. Released as `claude-vX.Y.Z` tags
 ## 0.4.0 (not released)
 
 - `/teamlib:setup` does the whole setup and is safe to run again: checks your sign-in by naming you and your
-  organizations, asks once which organization your sessions go to, tells you what capture sends and who can read
+  organizations, names your default organization (where your sessions go) and how to change it, tells you what capture sends and who can read
   it before turning it on, and offers a global instructions block and auto-update, each only on your yes.
-- Reaches Teamlib's tools that are not in the tool list through `find_tools` and `run_tool`.
+- Reaches Teamlib's tools that are not in the tool list through `find_tools` and `run_tool`; searches with `search`.
+- The disclosure says how long turns are kept (12 months on paid plans, 6 on free) and that owners and admins can
+  switch capture off for their organization; status shows when they have.
 - The session-start note names this session as Teamlib knows it (agent tool and session id), so the agent can
   read its turns and link entries to them.
 

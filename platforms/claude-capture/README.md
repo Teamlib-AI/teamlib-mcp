@@ -8,8 +8,8 @@ said and decided. Installing it installs the `teamlib` plugin with it, as its de
 
 | Hook | Event | Sends | To |
 | --- | --- | --- | --- |
-| Capture message | `UserPromptSubmit` | the message you typed, the session id, the turn id, the client | `record_turn` on the `teamlib` server |
-| Capture answer | `Stop` | the agent's final answer of that turn, with the same ids | `record_turn` on the `teamlib` server |
+| Capture message | `UserPromptSubmit` | the message you typed, the session id, the turn id, the client | `save_turn` on the `teamlib` server |
+| Capture answer | `Stop` | the agent's final answer of that turn, with the same ids | `save_turn` on the `teamlib` server |
 | Session notice | `SessionStart` | nothing; shows you one line that capture is on and how to pause it | - |
 
 - Both capture hooks are of the documented MCP-tool kind: they call a tool on the `teamlib` server you are already

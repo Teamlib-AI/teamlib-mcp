@@ -7,20 +7,20 @@ description: Set up Teamlib, or check that it still works. Use when the member a
 
 # Set up Teamlib
 
-Teamlib keeps your team's decisions, rules, preferences and how-tos as entries in shared libraries, so every member's agent can find them and file new ones. This skill signs the member in, checks the sign-in, picks the organization their sessions
+Teamlib keeps your team's decisions, rules, preferences and how-tos as entries in shared libraries, so every member's agent can find them and file new ones. This skill signs the member in, checks the sign-in, names the organization their sessions
 go to, turns capture on after saying what it sends, and offers two small extras. Teamlib itself is a remote MCP
 server at `https://api.teamlib.ai/mcp`.
 
 **Safe to run again.** Every step first looks at what is already there and changes only what is missing. Never
 reinstall, reconfigure or ask again about something that already works or was already answered.
 
-Teamlib lists only its everyday tools (`search_catalog`, `read_entry`, `write_entry`). Run any other Teamlib tool named here through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here; call it directly only if it is already in your tool list.
+Teamlib lists only its everyday tools (`search`, `read_entry`, `write_entry`). Run any other Teamlib tool named here through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here; call it directly only if it is already in your tool list.
 
 Teamlib receives only what is sent to it: the tool calls the agent makes, such as the entry being filed or the search being run, and, while capture is on, each message the member sends and the agent's final answer. Sign-in is OAuth through the server; nothing on the machine holds a Teamlib token, key or header.
 
 ## 1. Look before changing anything
 
-- Check whether the Teamlib tools are available, such as `search_catalog` and `find_tools`.
+- Check whether the Teamlib tools are available, such as `search` and `find_tools`.
   In Codex their full names are `mcp__teamlib__list_libraries` and so on; tool search finds them.
 - Tools can be deferred until they are needed. Search for them by name before deciding they are missing.
 - If they are there, go to step 3.
@@ -49,14 +49,18 @@ If either call fails, go to step 8.
 
 ## 4. The capture organization
 
-Captured sessions go to one organization per member, the same on every machine; Teamlib keeps it.
+Captured sessions go to the member's default organization, the same on every machine; it is the capture
+organization. Nothing here picks another one.
 
-1. Call `read_capture_status`. Note whether capture is paused there; step 5 needs it. If it names a capture
-   organization the member chose, keep it and go to step 5: never ask twice.
-2. With one organization, that one is the capture organization.
-3. With more than one organization, ask the member once which one their sessions go to, naming each with its
-   kind (private or team). Then call `resume_capture` with that organization's `orgId`; Teamlib keeps the choice
-   (without one it uses the member's default organization).
+1. Call `read_capture_status`. Note whether capture is paused there (step 5 needs it) and whether `captureOn` is
+   false.
+2. From step 3's `list_organizations`, name the default organization (`defaultOrgId`) with its kind (private or
+   team): "Your sessions go to <default organization>, your default organization."
+3. With more than one organization, say how to change it: the member makes another organization their default in
+   the Teamlib web app; capture follows from their next new session. There is no tool for it in the agent yet.
+4. If `captureOn` is false, owners or admins of that organization switched capture off for all of it: say so, and
+   that nothing is kept there until they switch it back on or the member makes another organization their
+   default.
 
 ## 5. Capture: say what it sends, then turn it on
 
@@ -66,7 +70,9 @@ Before capture starts, tell the member plainly, in your own short words:
 > <capture organization>. Every member of <capture organization> can read them, search them and see that they
 > are yours. The working folder's path is sent too, so the project can be named, and only the last folder name is
 > kept. Tool calls and their output, thinking, the agent's in-between text, sub-agents and attachments are not
-> sent. You can pause it at any time with $teamlib:pause, and see its state with $teamlib:status.
+> sent. Teamlib keeps them as long as the organization's plan says: 12 months on paid plans, 6 months on the free
+> plan. Owners and admins of <capture organization> can switch capture off for the whole organization. You can
+> pause it at any time with $teamlib:pause, and see its state with $teamlib:status.
 
 Then turn capture on, unless the member says no:
 
