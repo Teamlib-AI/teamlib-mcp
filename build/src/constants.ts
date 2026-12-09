@@ -27,6 +27,9 @@ export const captureGeneratedRoots = ['hooks'];
 /** The capture plugin's manifest, read for the version the capture hooks send as their client. */
 export const captureManifestPath = 'platforms/claude-capture/.claude-plugin/plugin.json';
 
+/** The capture plugin's name: setup installs it as teamlib-capture@teamlib, pause disables it. */
+export const capturePluginName = 'teamlib-capture';
+
 /** The plugin whose MCP server the capture hooks call; hooks name a plugin's server `plugin:<plugin>:<server>`. */
 export const claudePluginName = 'teamlib';
 
