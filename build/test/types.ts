@@ -152,13 +152,15 @@ export interface ReleaseTagCheckModule {
 }
 
 /** The Claude Code hook events the plugin uses in phase 2 (hooks reference). */
-export type HookEvent = 'SessionStart' | 'SubagentStart' | 'UserPromptSubmit' | 'Stop';
+export type HookEvent = 'SessionStart' | 'UserPromptSubmit' | 'Stop' | 'SessionEnd';
 
 /** What the plugin's hooks gave Claude for one event, as hookRun.ts reads their output. */
 export interface HookResult {
-  /** Context added for Claude: `hookSpecificOutput.additionalContext`, or plain stdout where Claude adds it. Null for none. */
+  /** What the model gets: `additionalContext`, or plain stdout where it counts. */
   context: string | null;
-  /** On Stop, what keeps the turn going: a `decision: "block"` reason, Stop `additionalContext` or exit-2 stderr. Null for none. */
+  /** What the member sees: `systemMessage`. */
+  notice: string | null;
+  /** A Stop hook's ask to continue the turn: the `reason` of `decision: "block"`. */
   stopAsk: string | null;
 }
 
@@ -167,6 +169,9 @@ export interface HookHandler {
   type: string;
   command?: string;
   args?: string[];
+  server?: string;
+  tool?: string;
+  input?: Record<string, unknown>;
 }
 
 /** The plugin's `hooks/hooks.json`: event name to matcher groups. */
@@ -176,5 +181,20 @@ export interface HookConfig {
 
 /** The parts of the Claude plugin manifest the checkpoint tests read. */
 export interface PluginManifest {
+  name: string;
+  dependencies?: (string | { name: string })[];
   userConfig?: Record<string, { type: string; default?: unknown }>;
+}
+
+/** The capture contract in shared/capture.json, as far as the tests read it. */
+export interface CaptureContract {
+  tool: string;
+  tools: { pause: string; resume: string; status: string; sessionRead: string; turnRead: string; link: string };
+  searchKinds: string[];
+}
+
+/** One call the Teamlib stand-in received: the tool's name and its arguments. */
+export interface StandInCall {
+  tool: string;
+  arguments: Record<string, unknown>;
 }

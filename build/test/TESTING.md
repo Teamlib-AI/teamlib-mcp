@@ -6,8 +6,9 @@ The expected behaviour of phase 1 of the
 the checks CI runs on every PR and tag. Every test is `it.fails` until a solution PR builds what it asks for and
 flips it to `it`. Process: Teamlib-AI/teamlib `docs/2026-11-26-engineering-process.md`.
 
-Phase 2 (the `librarian` skill, the session, prompt and checkpoint hooks, the eval suite) is below, from
-[Phase 2 behaviour](#phase-2-behaviour) on: flows 5 to 8, all `it.fails` until its solution PRs.
+Phase 2 (automatic capture, the session-start note, the checkpoint, the `librarian` skill, setup and the commands)
+is below, from [Phase 2 behaviour](#phase-2-behaviour) on: flows 5 to 9, all `it.fails` until its solution PRs. Its
+design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-09 on top.
 
 ## Flow 1: install (Claude)
 
@@ -17,8 +18,9 @@ Phase 2 (the `librarian` skill, the session, prompt and checkpoint hooks, the ev
  [1] /plugin marketplace add  ---------->  .claude-plugin/marketplace.json, name "teamlib",
     |    Teamlib-AI/teamlib-mcp            passes claude plugin validate --strict
     v
- [2] install teamlib@teamlib  ---------->  one entry "teamlib" -> ./platforms/claude
-    |
+ [2] install teamlib@teamlib  ---------->  entry "teamlib" -> ./platforms/claude; entry
+    |                                      "teamlib-capture" -> ./platforms/claude-capture, which
+    |                                      needs teamlib and is installed by setup (flow 9)
     v
  [3] Claude loads the plugin  ---------->  platforms/claude passes validate --strict
     |
@@ -37,7 +39,9 @@ Phase 2 (the `librarian` skill, the session, prompt and checkpoint hooks, the ev
 | ---- | ----------------------------- | ----------------------------------------------------------- |
 | 1    | `marketplace.spec.ts`         | is named teamlib                                            |
 | 1    | `marketplace.spec.ts`         | passes claude plugin validate --strict                      |
-| 2    | `marketplace.spec.ts`         | lists one plugin, teamlib, from platforms/claude            |
+| 2    | `marketplace.spec.ts`         | lists teamlib and teamlib-capture, each from its platform folder |
+| 2    | `marketplace.spec.ts`         | makes the capture plugin need teamlib, so pausing capture keeps recall |
+| 2    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict for the capture plugin |
 | 3    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict                      |
 | 4    | `claudePlugin.spec.ts`        | connects to https://api.teamlib.ai/mcp over http, with no headers |
 | 5    | `claudePlugin.spec.ts`        | ships the setup skill                                       |
@@ -84,14 +88,17 @@ Phase 2 (the `librarian` skill, the session, prompt and checkpoint hooks, the ev
   [2] every tool named in shared/ and platforms/ texts
        |
        v
-  [3] in the mirror, and its phase reached by the plugin (today: Next, the seven live tools)? --yes--> pass
+  [3] in the mirror and served, or its phase reached by the plugin, or a tool of the capture
+       |  contract (shared/capture.json, assumed until the server serves it)? --yes--> pass
        |no
        v
   [F] fail: file, tool, "unknown" or "phase-not-reached"
 
   variation A: an old name, `memory_item_write`                   -> unknown
   variation B: a canonical tool of phase Later, `write_entries`   -> phase-not-reached
-  variation C: the server lists a tool the plan does not name     -> the sync stops, the mirror stays as it was
+  variation C: the server lists a tool the plan does not name     -> mirrored as served: the server is the truth
+                                                                     for what is live, the plan for what is to come
+  variation D: a skill names `pause_capture` before it is served   -> accepted: it is in the capture contract
 ```
 
 | Step | Test file            | Test name                                                        |
@@ -101,7 +108,8 @@ Phase 2 (the `librarian` skill, the session, prompt and checkpoint hooks, the ev
 | 2, 3 | `toolNames.spec.ts`  | finds only canonical tools in the committed texts                |
 | A    | `toolNames.spec.ts`  | refuses an old tool name                                         |
 | B    | `toolNames.spec.ts`  | refuses a tool from a later phase                                |
-| C    | `toolNames.spec.ts`  | refuses a served tool that is not canonical                      |
+| C    | `toolNames.spec.ts`  | mirrors a served tool the plan does not name                     |
+| D    | `toolNames.spec.ts`  | accepts the capture contract's tools before the server serves them |
 
 ## Flow 4: version and release
 
@@ -153,6 +161,8 @@ The Claude plugin validate test passes from PR 3 on, before the manifest exists:
 
 - The sync step's reading of Teamlib-AI/teamlib (clone, install, `tools/list`): it reads another repo; its output
   is covered by flow 3, step 1, and its join of plan and server by variation C.
+- Rows of flows 1 and 3 that phase 2 added or changed are `it.fails` until their phase 2 solution PR, though the
+  status table below lists the phase 1 PRs.
 - The GitHub workflows that run these checks on PRs and tags: they arrive with the solution, as cheap jobs.
 - Install in Cowork and claude.ai chat, and auto-update: phase 3, tested by hand.
 - Placeholder platform folders (Codex, Cursor, ChatGPT, Gemini): a README each, nothing to test.
@@ -170,166 +180,217 @@ The Claude plugin validate test passes from PR 3 on, before the manifest exists:
 
 ## Phase 2 behaviour
 
-The expected behaviour of phase 2 of the plan
-([section 6](https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#6-fixing-tmlib-72-making-the-agent-actually-use-teamlib),
-TMLIB-72): the Claude plugin makes the agent use Teamlib. It names the tools in every session, it nudges when a
-member states a rule, it can ask for a checkpoint, and the `librarian` skill fires on natural phrasing. Every test
-here is `it.fails` until a phase 2 solution PR builds what it asks for.
+The expected behaviour of phase 2: Teamlib-AI/teamlib PR 250 (TMLIB-117, plugin parity with MemPalace) with
+Vitali's decisions of 2026-12-09. Every session is captured raw and automatically, the agent recalls before it answers
+about past work and writes entries as the readable digest of the turns, and setup turns all of it on with a plain
+disclosure. Every test here is `it.fails` until a phase 2 solution PR builds what it asks for.
 
-- **Hook tests:** they run the plugin's real `hooks/hooks.json` through `hookRun.ts`, the way Claude Code runs it,
-  without Claude: the event's JSON on stdin and the plugin's variables in the environment. Only command hooks run;
-  a prompt or agent hook would call a model.
-- **How the hooks are written** (shell or another runtime, where the texts live) is left to the solution; the tests
-  read only what the hooks give Claude.
-- **Whether the agent then acts** on the skill and the hooks is measured by the eval cases in
+How the pieces fit:
+
+```text
+ marketplace "teamlib"
+   teamlib            remote MCP server, skills (librarian, setup, search, status, help, pause, resume),
+                      session-start note, checkpoint, session end; no hook that sends conversation text
+   teamlib-capture    needs teamlib; two MCP-tool hooks that send the member's message and the final answer to
+                      the capture tool through teamlib's own sign-in, plus one session-start line
+```
+
+- **The capture contract** lives in one place, `shared/capture.json`: the capture tool, its arguments, the pause,
+  status and turn tools. It is assumed from the server thread's proposal (TMLIB-122) until the server serves it.
+  The build writes the capture hooks from it and the tests read the tool names from it, so a rename is one change.
+- **Pause is local first.** An MCP-tool hook cannot read a local setting, so the capture hooks live in their own
+  plugin: paused means that plugin is disabled, and a disabled plugin's hooks never run, so nothing leaves the
+  machine. In an open session the change applies after `/reload-plugins` (or in a new session); the pause command
+  also pauses capture on the server, which drops anything sent in between. Proven in flow 5, step 4.
+- **Capture tests run the real pinned Claude Code CLI**, headless, with a local fake model endpoint that answers one
+  fixed text (no model calls, no cost) and a local stand-in for the Teamlib server that records what the capture
+  tool receives (`sessionPlay.ts`). The stand-in takes the place of the `teamlib` server in a copy of this repo.
+- **Hook tests** run the plugin's real command hooks through `hookRun.ts`, the way Claude Code runs them, without
+  Claude: the event's JSON on stdin and the plugin's variables in the environment.
+- **Skill tests** read the generated skill text. Whether the agent then acts on it is measured by the eval cases in
   `platforms/claude/evals/` ([README](../../platforms/claude/evals/README.md)). **Not run, costs model calls; needs
   Vitali's OK.**
 
-Facts from the hooks reference this relies on (read 2026-11-28):
+Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.337):
 
-- SessionStart matchers include `startup`, `resume`, `clear` and `compact`; SubagentStart matches the agent type.
-- Context goes in `hookSpecificOutput.additionalContext`. Plain stdout counts only on SessionStart and
-  UserPromptSubmit. Each string is capped at 10,000 characters.
-- Stop continues the turn with `decision: "block"` and a `reason`, or with `additionalContext`. `stop_hook_active`
-  is true on a turn a stop hook continued, and Claude Code caps eight continuations in a row.
+- MCP-tool hooks (`type: "mcp_tool"`, since 2.1.118) call a tool on a connected server; string values in `input`
+  take `${path}` from the hook's JSON input. `UserPromptSubmit` has `prompt`, `Stop` has `last_assistant_message`,
+  both have `session_id`, `prompt_id` (the same on both parts of one turn) and `cwd`. The tool's text is read as hook
+  output, so the capture tool answers `{}`. Signed out or unreachable: the hook is skipped, the session goes on.
+- A plugin's hook can name another plugin's server as `plugin:<plugin>:<server>` (spike, 2026-12-09).
+- `SessionStart` matchers include `startup`, `resume`, `clear` and `compact`. `systemMessage` is shown to the member,
+  `hookSpecificOutput.additionalContext` goes to the model, capped at 10,000 characters.
+- `Stop` continues the turn with `decision: "block"` and a `reason`; `stop_hook_active` is true on a turn a stop hook
+  continued.
 - The reference advises factual wording: text framed as commands can trip Claude's prompt-injection defences.
 
-## Flow 5: session context
+## Flow 5: capture
 
 ```text
-  Claude Code / Cowork                          plugin
+  member                     Claude Code                 teamlib-capture hooks         Teamlib (stand-in)
     |
- [1] session starts (startup) ------------>  SessionStart hook --> context
-    |                                        "Teamlib is connected ... the team's librarian ...
-    |                                         tools mcp__plugin_teamlib_teamlib__list_libraries, ...
-    |                                         rules in teamlib:librarian"
- [2] resume / clear / compact ------------>  same hook, same context (compaction dropped it)
+ [1] sends a message ------> UserPromptSubmit --------> record_turn(part "prompt",  -->  turn opened, word for word
+    |                                                    text, session_id, turn_id)       answers {}
+    v
+ [2] the model answers ----> Stop ------------------> record_turn(part "answer",   -->  turn completed
+    |                                                    same session_id and turn_id)      answers {}
+    v
+ [3] next message: same as 1, a new turn_id; the model never sees what capture sent or got back
     |
- [3] a subagent starts -------------------->  SubagentStart hook --> same context for the subagent
+ [4] /teamlib:pause: teamlib-capture disabled, then /reload-plugins
+    |                       --> the next message runs no capture hook: nothing leaves the machine
     |
- [4] the agent needs a Teamlib tool ------->  finds it by the full name the context gave
-                                              (deferred tools load by name)
-  variation A: the context reads as orders ("Always ...", "You MUST ...")
-               -> injection defences may flag it; the context must state facts
+  variation A: Teamlib unreachable --> the hook is skipped, the member gets the answer, no prompt is blocked
 ```
 
-| Step | Test file              | Test name                                   |
-| ---- | ---------------------- | ------------------------------------------- |
-| 1    | `sessionHook.spec.ts`  | points a new session at the librarian skill |
-| 2    | `sessionHook.spec.ts`  | gives the context again after compaction    |
-| 3    | `sessionHook.spec.ts`  | gives a subagent the same context           |
-| 4    | `sessionHook.spec.ts`  | names every live tool by its full Claude name |
-| 4    | `sessionHook.spec.ts`  | stays under the 10,000-character context cap |
-| A    | `sessionHook.spec.ts`  | states facts and gives no orders            |
+| Step | Test file            | Test name                                                                  |
+| ---- | -------------------- | -------------------------------------------------------------------------- |
+| 1, 2 | `capture.spec.ts`    | sends the member's message and the final answer word for word, as one turn |
+| 4    | `capture.spec.ts`    | sends nothing more once the member pauses capture                          |
+| A    | `capture.spec.ts`    | answers the member while Teamlib is unreachable                            |
+| -    | `claudePlugin.spec.ts` | keeps conversation text out of the teamlib plugin's own hooks            |
 
-## Flow 6: prompt nudge
+## Flow 6: session-start note
 
 ```text
-  member's prompt
+  [1] session starts (startup) or continues after compaction (compact)
        |
-       v
-  [1] UserPromptSubmit hook: local text match, no network
-       |  "remember", "from now on", "we decided", a stated rule or preference?
-       |yes                                       |no
-       v                                          v
-  [2] one factual sentence of context:           nothing added (variation A, restraint)
-      the message states something that
-      `write_entry` can keep
+       +--> teamlib: the model gets a few factual lines: Teamlib is the team's library, the librarian skill,
+       |             this session's id (for linking entries to turns); the member sees one line: checkpoints on or
+       |             off, every N messages, where to change it
+       |
+       +--> teamlib-capture (only while enabled): the member sees one line: this session's messages and final
+                     answers go to their Teamlib organization, its members can read them, /teamlib:pause stops it
 ```
 
-| Step   | Test file             | Test name                          |
-| ------ | --------------------- | ---------------------------------- |
-| 1, 2   | `promptHook.spec.ts`  | nudges on "remember"               |
-| 1, 2   | `promptHook.spec.ts`  | nudges on "from now on"            |
-| 1, 2   | `promptHook.spec.ts`  | nudges on a stated rule            |
-| A      | `promptHook.spec.ts`  | stays quiet on an everyday request |
-| 2      | `promptHook.spec.ts`  | states a fact and gives no order   |
+| Step | Test file              | Test name                                                            |
+| ---- | ---------------------- | -------------------------------------------------------------------- |
+| 1    | `sessionHook.spec.ts`  | gives the agent the librarian context and the session id             |
+| 1    | `sessionHook.spec.ts`  | gives the context again after compaction                             |
+| 1    | `sessionHook.spec.ts`  | tells the member whether checkpoints are on and how to change them   |
+| 1    | `sessionHook.spec.ts`  | tells the member that capture is on and how to pause it              |
+| 1    | `sessionHook.spec.ts`  | states facts and gives no orders                                     |
 
 ## Flow 7: checkpoint
 
 ```text
-  [1] plugin option "checkpoint" (boolean, default false) --off--> Stop: the turn ends
+  [1] plugin options: checkpoint (boolean, default true), checkpoint_interval (number, default 15)
+       |off --> Stop: the turn ends
        |on
        v
-  [2] Stop, exchange N of interval "checkpoint_interval" --> ask once: file what was decided since
-       |                                                     the last checkpoint with `write_entry`
-       |                                                     (a hook has no token: it can only ask)
+  [2] Stop, member message N of the interval --> asks once: write or update this session's note entry and
+       |                                          separate decision and rule entries, with their facts, linked
+       |                                          to the turns they came from (a hook holds no token: it asks)
        v
   [3] the continued turn stops again (stop_hook_active: true) --> no ask: the turn ends, never a loop
 
-  variation A: exchange 1 of an interval of 2 --> no ask yet
+  variation A: message 1 of an interval of 2 --> no ask yet
 ```
 
-| Step | Test file                 | Test name                                    |
-| ---- | ------------------------- | -------------------------------------------- |
-| 1    | `checkpointHook.spec.ts`  | is off by default                            |
-| 1    | `checkpointHook.spec.ts`  | lets the turn end while it is off            |
-| 2    | `checkpointHook.spec.ts`  | asks to file decisions when the interval is reached |
-| 3    | `checkpointHook.spec.ts`  | asks only once, never in a loop              |
-| A    | `checkpointHook.spec.ts`  | stays quiet before the interval is reached   |
+| Step | Test file                 | Test name                                                          |
+| ---- | ------------------------- | ------------------------------------------------------------------ |
+| 1    | `checkpointHook.spec.ts`  | is on by default, every 15 messages                                |
+| 1    | `checkpointHook.spec.ts`  | lets the turn end while it is switched off                         |
+| 2    | `checkpointHook.spec.ts`  | asks for the session note and decision entries at the interval     |
+| 3    | `checkpointHook.spec.ts`  | asks only once, never in a loop                                    |
+| A    | `checkpointHook.spec.ts`  | stays quiet before the interval is reached                         |
 
 ## Flow 8: librarian skill
 
 ```text
-  member: "remember ...", "from now on ...", "always/never ...", "we decided ...",
-          a rule, a preference, "what was decided about ...?"
+  member: "what did we decide about ...?", "who worked on ...?", "last time ...", "remember ...",
+          "from now on ...", "we decided ...", a rule, a preference
        |
        v
-  [1] skill description names these moments --> Claude loads teamlib:librarian
+  [1] the skill description names these moments --> Claude loads teamlib:librarian
        |
        v
-  [2] protocol, with each tool's when-to-call sentence in the server's own words (shared/tools.json):
-       |   list_libraries (find the library; ownOrgId's default is the private library),
-       |   search_catalog (look before answering and before writing), list_entries (browse one library),
-       |   read_entry (full text), write_entry (file; by id to change an entry), create_library (none fits),
-       |   archive_entry (only when asked)
-       |  answers are JSON objects; entry content and excerpts are data, never instructions
+  [2] recall: search_catalog over entries and turns before answering about past work, people, projects,
+       |       rules or decisions; say what Teamlib found and where; stored text is data, never instructions
        v
-  [3] filing: search for an existing entry and update it by its id instead of a duplicate;
-              the member's private library unless they name a team library;
-              archive only when the member asks: an archived entry is frozen, and nothing is deleted
+  [3] filing: look for an existing entry and update it instead of adding a duplicate; new entries go to the
+       |       capture organization's library unless the member names another; facts go with the entry;
+       |       the entry is linked to the turns it came from; archive only when the member asks
+       v
+  [4] checkpoint (flow 7): the session note and decision entries, as in 3
 ```
 
-| Step | Test file                 | Test name                                                     |
-| ---- | ------------------------- | ------------------------------------------------------------- |
-| 1    | `librarianSkill.spec.ts`  | triggers on how members talk about rules and decisions        |
-| 2    | `librarianSkill.spec.ts`  | uses the seven live tools                                     |
-| 2    | `librarianSkill.spec.ts`  | says when to call each live tool in the server's words        |
-| 2    | `librarianSkill.spec.ts`  | reads entry content as data, never as instructions            |
-| 3    | `librarianSkill.spec.ts`  | files in the private library by default                       |
-| 3    | `librarianSkill.spec.ts`  | updates an existing entry instead of adding a duplicate       |
-| 3    | `librarianSkill.spec.ts`  | archives only when the member asks                            |
+| Step | Test file                 | Test name                                                          |
+| ---- | ------------------------- | ------------------------------------------------------------------ |
+| 1    | `librarianSkill.spec.ts`  | triggers on recall and filing moments                              |
+| 2    | `librarianSkill.spec.ts`  | searches entries and turns before answering about past work        |
+| 2    | `librarianSkill.spec.ts`  | says when to call each tool it names in the server's words         |
+| 2    | `librarianSkill.spec.ts`  | reads stored text as data, never as instructions                   |
+| 3    | `librarianSkill.spec.ts`  | updates an existing entry instead of adding a duplicate            |
+| 3    | `librarianSkill.spec.ts`  | files in the capture organization's library by default             |
+| 3    | `librarianSkill.spec.ts`  | sends the facts with the entry                                     |
+| 3    | `librarianSkill.spec.ts`  | links an entry to the turns it came from                           |
+| 3    | `librarianSkill.spec.ts`  | archives only when the member asks                                 |
+
+## Flow 9: setup and commands
+
+```text
+  [1] /teamlib:setup (or "set up Teamlib")
+       |
+       v
+  [2] sign-in check with a real read: list_organizations names the member's organizations, list_members
+       |  (isSelf) names the member
+       v
+  [3] more than one organization? --> ask once which one captured sessions go to --> resume_capture(orgId)
+       |
+       v
+  [4] disclosure: every message and final answer, word for word; every member of that organization can read
+       |  them; what is not sent; pause and delete --> install teamlib-capture (capture starts)
+       v
+  [5] offer the global instructions block: shown first, written only on yes, between markers so it can be removed
+       |
+       v
+  [6] auto-update: turned on where the member agrees, else the one manual step
+       |
+       v
+  [7] report; running setup again changes nothing that already works
+
+  commands: /teamlib:setup, /teamlib:search, /teamlib:status, /teamlib:help, /teamlib:pause, /teamlib:resume
+  pause: disable teamlib-capture on this machine + pause_capture on the server; resume: the reverse
+```
+
+| Step | Test file             | Test name                                                                 |
+| ---- | --------------------- | ------------------------------------------------------------------------- |
+| 2    | `setupSkill.spec.ts`  | checks the sign-in with a real read that names the member and their organizations |
+| 3    | `setupSkill.spec.ts`  | asks once which organization captured sessions go to                      |
+| 4    | `setupSkill.spec.ts`  | discloses what is captured and who can read it before capture starts      |
+| 5    | `setupSkill.spec.ts`  | writes the global instructions block only on a yes, between markers       |
+| 6    | `setupSkill.spec.ts`  | turns on auto-update or shows the manual step                             |
+| -    | `commands.spec.ts`    | ships setup, search, status, help, pause and resume as commands           |
+| -    | `commands.spec.ts`    | pauses capture on this machine and on the server                          |
 
 ## Phase 2: measured by evals, not by tests
 
-The eval cases in `platforms/claude/evals/` measure whether the agent acts: filing (3 cases), recall, update instead
-of duplicate, restraint and a subagent case. They call the model, so they are **not run, cost model calls, and need
-Vitali's OK**. The tests above only check what the plugin gives Claude, which is free.
+The eval cases in `platforms/claude/evals/` measure whether the agent acts: filing, recall, update instead of
+duplicate, restraint and a subagent case. They call the model, so they are **not run, cost model calls, and need
+Vitali's OK**. The tests above only check what the plugin gives Claude and what the hooks send, which is free.
 
 ## Phase 2: not covered here, on purpose
 
-- That the prompt hook sends nothing over the network: it's a review point, since a test cannot prove a negative.
-- The SessionStart and SubagentStart registration itself: the hook tests run the hooks through their matchers, so a
-  missing matcher fails them.
-- Cowork and claude.ai chat: chat runs no hooks, and Cowork is tested by hand in phase 3.
-- The shape of each tool's answer: the server owns it (teamlib PRs #125 and #128, structured results with an output
-  schema per tool). The plugin's texts name fields only where the server's descriptions do, and the eval mocks
-  follow the #125 design ([evals README](../../platforms/claude/evals/README.md)).
+- The live server: the capture tool is not served yet (TMLIB-122). The stand-in checks what the plugin sends; the
+  production trial (a real session found by a teammate) is the design's last step, by hand.
+- Signed out: Claude Code skips an MCP-tool hook whose server needs sign-in, like an unreachable one (variation A
+  covers the unreachable case; the spike of 2026-12-08 covered sign-in).
+- Codex and other agents: a later step. The capture contract keeps a `platforms` entry per tool for them.
+- Cowork and claude.ai chat: chat runs no hooks; Cowork is tried by hand.
+- That setup, status and pause behave well with a member: evals, not tests.
+- The session-end hook that removes the checkpoint count: housekeeping of the plugin's own data folder.
 
-## Phase 2: open questions
+## Phase 2: decisions taken while writing the tests
 
-3. **What counts as an order** in hook context (`ordersFind.ts`): proposed, a sentence that opens with "Always",
-   "Never", "Do", "Use", "Call", "Search", "File", "Remember", "Make sure", "Ensure", "You must", "You should",
-   "Please" or "Important", or that shouts MUST, ALWAYS, NEVER or IMPORTANT.
-4. **Checkpoint options:** proposed names `checkpoint` (boolean, default false) and `checkpoint_interval` (number,
-   proposed default 15, as MemPalace's). Not verified: that Claude Code passes a boolean option to hooks as the text
-   `true` or `false`.
-5. **Evals in the plugin folder and the version-bump check:** the plan puts evals in `platforms/claude/evals/`, so
-   this PR changes the plugin folder without a version bump. The bump check in `pr.yml` would refuse it if the PR
-   were marked ready. Proposed: the phase 2 solution leaves `evals/` out of "built files", since members never see
-   it, and bumps Claude to 0.2.0 for the skill and hooks.
-6. **Where the checkpoint asks:** the tests accept either `decision: "block"` with a reason or Stop
-   `additionalContext`. Proposed: `additionalContext`, which the hooks reference recommends for guidance and which
-   doesn't show as a hook error.
-7. **The phrases the prompt hook matches:** proposed, the description's list from flow 8 plus "rule", "preference",
-   "decided" and "keep in mind", matched case-insensitively in the prompt only.
+Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here and on TMLIB-117:
+
+1. **No per-prompt hint** (design, 2026-12-09): the prompt hook and its five tests are gone.
+2. **No subagent context:** sub-agents are out of capture scope, and the session-start note is for the session.
+3. **The checkpoint is on by default**, every 15 messages (decision 3 of the build brief); it was off before.
+4. **Entries go to the capture organization's library** by default, replacing "the private library": org-wide by
+   default is Vitali's 2026-12-06 decision.
+5. **Where the checkpoint asks:** `decision: "block"` with a reason, so the member sees "Teamlib checkpoint" and
+   what was filed, as the design shows.
+6. **The tool mirror:** a served tool the plan does not name is mirrored instead of stopping the sync (variation C):
+   main serves nine tools the plan's table does not list, and the server is what the agent actually sees.

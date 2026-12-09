@@ -3,7 +3,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { claudeHooksPath, claudePluginPath, repoRoot } from './constants.ts';
+import { claudePluginPath, repoRoot } from './constants.ts';
 import type { HookConfig, HookEvent, HookHandler, HookResult } from './types.ts';
 
 /** Where a run of the hooks keeps its files: the plugin's data folder and the session's transcript. */
@@ -26,11 +26,12 @@ export async function hookPlaceMake(): Promise<HookRunPlace> {
 }
 
 /**
- * Runs the plugin's hooks for one event the way Claude Code does, without Claude: reads
- * `platforms/claude/hooks/hooks.json`, picks the matcher groups that match (SessionStart on `source`, SubagentStart
- * on `agent_type`), runs each command handler with the event's JSON on stdin and the plugin's variables
+ * Runs a plugin's hooks for one event the way Claude Code does, without Claude: reads the plugin's
+ * `hooks/hooks.json` (`platforms/claude` unless another plugin folder is given), picks the matcher groups that match
+ * (SessionStart on `source`), runs each command handler with the event's JSON on stdin and the plugin's variables
  * (`CLAUDE_PLUGIN_ROOT`, `CLAUDE_PLUGIN_DATA`, `CLAUDE_PLUGIN_OPTION_<KEY>`), and reads what the output gives Claude.
- * Only command hooks are run: prompt and agent hooks would call a model, which costs money, so they fail here.
+ * Only command hooks are run: prompt and agent hooks would call a model, which costs money, and MCP-tool hooks need
+ * a connected server (the capture spec runs those through the real CLI), so they fail here.
  * Fails with ENOENT while the hooks are not built.
  * @see build/test/TESTING.md#phase-2-behaviour
  * @see https://code.claude.com/docs/en/hooks
@@ -40,10 +41,11 @@ export async function hookRun(
   input: Record<string, unknown>,
   options: Record<string, string> = {},
   place?: HookRunPlace,
+  pluginPath: string = claudePluginPath,
 ): Promise<HookResult> {
-  const config = JSON.parse(await readFile(join(repoRoot, claudeHooksPath), 'utf8')) as HookConfig;
+  const config = JSON.parse(await readFile(join(repoRoot, pluginPath, 'hooks', 'hooks.json'), 'utf8')) as HookConfig;
   const { dataDir, transcriptPath } = place ?? (await hookPlaceMake());
-  const matchValue = event === 'SessionStart' ? input.source : event === 'SubagentStart' ? input.agent_type : undefined;
+  const matchValue = event === 'SessionStart' ? input.source : undefined;
   const handlers = (config.hooks[event] ?? [])
     .filter((group) => matcherMatches(group.matcher, typeof matchValue === 'string' ? matchValue : ''))
     .flatMap((group) => group.hooks);
@@ -57,11 +59,12 @@ export async function hookRun(
 
   const results: HookResult[] = [];
   for (const handler of handlers) {
-    const output = await handlerRun(handler, stdin, pluginEnv(dataDir, options));
+    const output = await handlerRun(handler, stdin, pluginEnv(dataDir, options, pluginPath));
     results.push(outputRead(event, output));
   }
   return {
     context: textJoin(results.map((result) => result.context)),
+    notice: textJoin(results.map((result) => result.notice)),
     stopAsk: textJoin(results.map((result) => result.stopAsk)),
   };
 }
@@ -83,10 +86,10 @@ function matcherMatches(matcher: string | undefined, value: string): boolean {
  * Used by: hookRun.
  * @see https://code.claude.com/docs/en/plugins-reference
  */
-function pluginEnv(dataDir: string, options: Record<string, string>): NodeJS.ProcessEnv {
+function pluginEnv(dataDir: string, options: Record<string, string>, pluginPath: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    CLAUDE_PLUGIN_ROOT: join(repoRoot, claudePluginPath),
+    CLAUDE_PLUGIN_ROOT: join(repoRoot, pluginPath),
     CLAUDE_PLUGIN_DATA: dataDir,
     CLAUDE_PROJECT_DIR: dataDir,
   };
@@ -118,25 +121,31 @@ async function handlerRun(handler: HookHandler, stdin: string, env: NodeJS.Proce
 }
 
 /**
- * Reads one handler's output as Claude Code does: JSON on stdout (`hookSpecificOutput.additionalContext`, a Stop
- * `decision: "block"` with its `reason`), plain stdout as context on SessionStart and UserPromptSubmit only, and on
+ * Reads one handler's output as Claude Code does: JSON on stdout (`hookSpecificOutput.additionalContext`,
+ * `systemMessage` for the member, a Stop `decision: "block"` with its `reason`), plain stdout as context on SessionStart and UserPromptSubmit only, and on
  * Stop exit code 2 with stderr as the reason.
  * Used by: hookRun.
  * @see https://code.claude.com/docs/en/hooks
  */
 function outputRead(event: HookEvent, output: { exitCode: number; stdout: string; stderr: string }): HookResult {
   const text = output.stdout.trim();
-  if (event === 'Stop' && output.exitCode === 2) return { context: null, stopAsk: output.stderr.trim() || null };
-  if (output.exitCode !== 0 || text === '') return { context: null, stopAsk: null };
+  if (event === 'Stop' && output.exitCode === 2) return { context: null, notice: null, stopAsk: output.stderr.trim() || null };
+  if (output.exitCode !== 0 || text === '') return { context: null, notice: null, stopAsk: null };
   if (!text.startsWith('{')) {
     const plainCounts = event === 'SessionStart' || event === 'UserPromptSubmit';
-    return { context: plainCounts ? text : null, stopAsk: null };
+    return { context: plainCounts ? text : null, notice: null, stopAsk: null };
   }
 
-  const json = JSON.parse(text) as { decision?: string; reason?: string; hookSpecificOutput?: { additionalContext?: string } };
+  const json = JSON.parse(text) as {
+    decision?: string;
+    reason?: string;
+    systemMessage?: string;
+    hookSpecificOutput?: { additionalContext?: string };
+  };
   const added = json.hookSpecificOutput?.additionalContext ?? null;
-  if (event !== 'Stop') return { context: added, stopAsk: null };
-  return { context: null, stopAsk: json.decision === 'block' ? (json.reason ?? '') : added };
+  const notice = json.systemMessage ?? null;
+  if (event !== 'Stop') return { context: added, notice, stopAsk: null };
+  return { context: null, notice, stopAsk: json.decision === 'block' ? (json.reason ?? '') : added };
 }
 
 /**

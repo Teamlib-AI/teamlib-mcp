@@ -1,52 +1,53 @@
 import { describe, expect, it } from 'vitest';
 
-import { claudeManifestPath } from './constants.ts';
+import { captureContractPath, claudeManifestPath } from './constants.ts';
 import { hookPlaceMake, hookRun } from './hookRun.ts';
 import { jsonRead } from './jsonRead.ts';
-import type { PluginManifest } from './types.ts';
+import type { CaptureContract, PluginManifest } from './types.ts';
 
-// Flow 7 (checkpoint): TESTING.md#flow-7-checkpoint. A plugin option, off by default. When on, every N exchanges
-// the Stop hook asks once to file what was decided, then lets the turn end; it never loops. A hook holds no Teamlib
-// token, so it can only ask. `it.fails` until the checkpoint hook and its options are built.
+// Flow 7 (checkpoint): TESTING.md#flow-7-checkpoint. On by default: every 15 member messages the Stop hook asks once
+// for this session's note entry and the decision and rule entries, with facts and links to the turns, then lets the
+// turn end; it never loops. A hook holds no Teamlib token, so it can only ask. `it.fails` until it is built.
 
 /** The Stop input of a turn that a stop hook did not continue. */
 const firstStop = { stop_hook_active: false, last_assistant_message: 'Done: the deploy script now runs on Tuesdays.' };
 
 describe('checkpoint hook', () => {
   /**
-   * The checkpoint is a plugin option that starts off, so nobody gets asks they did not choose.
+   * The checkpoint is a plugin option that starts on, every 15 messages, so entries keep up with the turns without
+   * the member doing anything; both values show in /config.
    * Simulates: flow 7, step 1 (a member installs the plugin and changes nothing).
    * @see build/test/TESTING.md#flow-7-checkpoint
-   * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#8-open-questions-for-vitali
    */
-  it.fails('is off by default', async () => {
-    const manifest = await jsonRead<PluginManifest>(claudeManifestPath);
+  it.fails('is on by default, every 15 messages', async () => {
+    const { userConfig } = await jsonRead<PluginManifest>(claudeManifestPath);
 
-    expect(manifest.userConfig?.checkpoint).toEqual(expect.objectContaining({ type: 'boolean', default: false }));
+    expect([userConfig?.checkpoint?.default, userConfig?.checkpoint_interval?.default]).toEqual([true, 15]);
   });
 
   /**
-   * With the option off, a finished turn just ends.
+   * With the option switched off, a finished turn just ends.
    * Simulates: flow 7, step 1 (Stop with the checkpoint off).
    * @see build/test/TESTING.md#flow-7-checkpoint
-   * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#61-what-the-claude-plugin-ships
    */
-  it.fails('lets the turn end while it is off', async () => {
+  it.fails('lets the turn end while it is switched off', async () => {
     const { stopAsk } = await hookRun('Stop', firstStop, { checkpoint: 'false', checkpoint_interval: '1' });
 
     expect(stopAsk).toBeNull();
   });
 
   /**
-   * With the option on and the interval reached, the hook asks to file what was decided, naming the tool for it.
+   * At the interval the hook asks for this session's note and the decision and rule entries, written with
+   * `write_entry` and linked to the turns they came from with the contract's link tool.
    * Simulates: flow 7, step 2 (the Nth Stop with the checkpoint on).
    * @see build/test/TESTING.md#flow-7-checkpoint
-   * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#61-what-the-claude-plugin-ships
    */
-  it.fails('asks to file decisions when the interval is reached', async () => {
+  it.fails('asks for the session note and decision entries at the interval', async () => {
+    const contract = await jsonRead<CaptureContract>(captureContractPath);
     const { stopAsk } = await hookRun('Stop', firstStop, { checkpoint: 'true', checkpoint_interval: '1' });
+    const asked = ['session note', 'write_entry', contract.tools.link].filter((part) => stopAsk?.includes(part));
 
-    expect(stopAsk).toContain('write_entry');
+    expect(asked).toEqual(['session note', 'write_entry', contract.tools.link]);
   });
 
   /**
@@ -63,10 +64,9 @@ describe('checkpoint hook', () => {
   });
 
   /**
-   * Before the interval is reached the hook stays quiet: one ask per N exchanges, not one per turn.
-   * Simulates: flow 7, variation A (the first of two exchanges with an interval of 2).
+   * Before the interval is reached the hook stays quiet: one ask per N messages, not one per turn.
+   * Simulates: flow 7, variation A (the first of two messages with an interval of 2).
    * @see build/test/TESTING.md#flow-7-checkpoint
-   * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#3-what-we-take-from-mempalace
    */
   it.fails('stays quiet before the interval is reached', async () => {
     const place = await hookPlaceMake();

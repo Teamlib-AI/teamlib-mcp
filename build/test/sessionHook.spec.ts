@@ -1,31 +1,34 @@
 import { describe, expect, it } from 'vitest';
 
-import { claudeToolPrefix, hookContextLimit, librarianSkillName, liveToolNames } from './constants.ts';
+import { capturePluginPath, librarianSkillName } from './constants.ts';
 import { hookRun } from './hookRun.ts';
 import { ordersFind } from './ordersFind.ts';
 
-// Flow 5 (session context): TESTING.md#flow-5-session-context. Every session start, resume, clear, compaction and
-// subagent gets a few factual sentences: Teamlib is connected, the agent is the team's librarian, the tools' names,
-// and where the rules are. `it.fails` until the session hook is built.
+// Flow 6 (session-start note): TESTING.md#flow-6-session-start-note. At the start of a session and after compaction
+// the agent gets a few factual lines (the librarian, this session's id) and the member sees one line per plugin:
+// checkpoints and how to change them, capture and how to pause it. `it.fails` until the session hooks are built.
 
-describe('session hook', () => {
+/** The session id Claude Code gives the hooks of the session the tests play. */
+const sessionId = 'test-session';
+
+describe('session-start note', () => {
   /**
-   * A new session learns that Teamlib is there and that the librarian skill holds the rules.
-   * Simulates: flow 5, step 1 (SessionStart with source "startup").
-   * @see build/test/TESTING.md#flow-5-session-context
-   * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#61-what-the-claude-plugin-ships
+   * A new session learns that Teamlib is there, where the librarian's rules are, and its own session id, which
+   * the agent passes when it links entries to the turns they came from.
+   * Simulates: flow 6, step 1 (SessionStart with source "startup").
+   * @see build/test/TESTING.md#flow-6-session-start-note
+   * @see https://github.com/Teamlib-AI/teamlib/pull/250
    */
-  it.fails('points a new session at the librarian skill', async () => {
+  it.fails('gives the agent the librarian context and the session id', async () => {
     const { context } = await hookRun('SessionStart', { source: 'startup' });
 
-    expect(context).toContain(librarianSkillName);
+    expect([context?.includes(librarianSkillName), context?.includes(sessionId)]).toEqual([true, true]);
   });
 
   /**
-   * Compaction drops the start of the conversation, so the hook gives the context again afterwards.
-   * Simulates: flow 5, step 2 (SessionStart with source "compact").
-   * @see build/test/TESTING.md#flow-5-session-context
-   * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#3-what-we-take-from-mempalace
+   * Compaction drops the start of the conversation, so the context comes again after it.
+   * Simulates: flow 6, step 1 (SessionStart with source "compact").
+   * @see build/test/TESTING.md#flow-6-session-start-note
    */
   it.fails('gives the context again after compaction', async () => {
     const { context } = await hookRun('SessionStart', { source: 'compact' });
@@ -34,46 +37,32 @@ describe('session hook', () => {
   });
 
   /**
-   * A subagent starts with its own context, so it gets the same sentences and can file entries too.
-   * Simulates: flow 5, step 3 (SubagentStart for a general-purpose subagent).
-   * @see build/test/TESTING.md#flow-5-session-context
-   * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#61-what-the-claude-plugin-ships
+   * The member sees one line saying checkpoints are on, how often, and where to change that (`/config`).
+   * Simulates: flow 6, step 1 (a member who changed nothing starts a session).
+   * @see build/test/TESTING.md#flow-6-session-start-note
    */
-  it.fails('gives a subagent the same context', async () => {
-    const { context } = await hookRun('SubagentStart', { agent_id: 'agent-1', agent_type: 'general-purpose' });
+  it.fails('tells the member whether checkpoints are on and how to change them', async () => {
+    const { notice } = await hookRun('SessionStart', { source: 'startup' }, { checkpoint: 'true', checkpoint_interval: '15' });
 
-    expect(context).toContain(librarianSkillName);
+    expect(notice).toMatch(/checkpoint[^\n]*15[^\n]*\/config/i);
   });
 
   /**
-   * The context names each live tool by its full Claude name, so deferred tools can be found and loaded by name.
-   * Simulates: flow 5, step 4 (the agent looks for Teamlib's tools).
-   * @see build/test/TESTING.md#flow-5-session-context
-   * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#61-what-the-claude-plugin-ships
+   * While the capture plugin is enabled, the member sees one line saying that this session's messages and final
+   * answers go to Teamlib and how to pause it.
+   * Simulates: flow 6, step 1 (the capture plugin's own session-start hook).
+   * @see build/test/TESTING.md#flow-6-session-start-note
    */
-  it.fails('names every live tool by its full Claude name', async () => {
-    const { context } = await hookRun('SessionStart', { source: 'startup' });
-    const missing = liveToolNames.filter((tool) => !(context ?? '').includes(`${claudeToolPrefix}${tool}`));
+  it.fails('tells the member that capture is on and how to pause it', async () => {
+    const { notice } = await hookRun('SessionStart', { source: 'startup' }, {}, undefined, capturePluginPath);
 
-    expect(missing).toEqual([]);
-  });
-
-  /**
-   * The context stays under Claude Code's 10,000-character cap, above which only a preview reaches Claude.
-   * Simulates: flow 5, step 4 (the context arrives whole).
-   * @see build/test/TESTING.md#flow-5-session-context
-   * @see https://code.claude.com/docs/en/hooks
-   */
-  it.fails('stays under the 10,000-character context cap', async () => {
-    const { context } = await hookRun('SessionStart', { source: 'startup' });
-
-    expect(context?.length ?? Infinity).toBeLessThan(hookContextLimit);
+    expect(notice).toContain('/teamlib:pause');
   });
 
   /**
    * The context states facts and gives no orders, since commands in injected text can trip injection defences.
-   * Simulates: flow 5, variation A (the context is read as information, not as an instruction to obey).
-   * @see build/test/TESTING.md#flow-5-session-context
+   * Simulates: flow 6, step 1 (the context is read as information, not as an instruction to obey).
+   * @see build/test/TESTING.md#flow-6-session-start-note
    * @see https://code.claude.com/docs/en/hooks
    */
   it.fails('states facts and gives no orders', async () => {
