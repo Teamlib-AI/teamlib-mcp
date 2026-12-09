@@ -18,6 +18,21 @@ export const claudeFolder = 'platforms/claude';
  */
 export const claudeGeneratedRoots = ['.mcp.json', 'skills'];
 
+/** The Claude capture plugin: a second plugin, so that disabling it pauses capture and keeps everything else. */
+export const captureFolder = 'platforms/claude-capture';
+
+/** What the build owns in the capture plugin: its hooks and the session-start notice they print. */
+export const captureGeneratedRoots = ['hooks'];
+
+/** The capture plugin's manifest, read for the version the capture hooks send as their client. */
+export const captureManifestPath = 'platforms/claude-capture/.claude-plugin/plugin.json';
+
+/** The plugin whose MCP server the capture hooks call; hooks name a plugin's server `plugin:<plugin>:<server>`. */
+export const claudePluginName = 'teamlib';
+
+/** The shared hook texts, written once for every platform that runs hooks. */
+export const hookTextsPath = 'shared/hooks/texts.json';
+
 /** Claude names a plugin's MCP tools `mcp__plugin_<plugin>_<server>__<tool>`; plugin and server are both `teamlib`. */
 export const claudeToolPrefix = 'mcp__plugin_teamlib_teamlib__';
 
@@ -80,7 +95,7 @@ export const secretPatterns = [
 export const secretJsonKeys = /^(?:headers|authorization|api[-_]?key|x-api-key|access[-_]?token|token|secret|password)$/i;
 
 /** Every platform with a folder in `platforms/`. */
-export const platforms = ['claude', 'codex', 'cursor', 'chatgpt', 'gemini'] as const;
+export const platforms = ['claude', 'claude-capture', 'codex', 'cursor', 'chatgpt', 'gemini'] as const;
 
 /** The marketplace file at the repo root, where Claude looks for it. */
 export const marketplacePath = '.claude-plugin/marketplace.json';
@@ -91,10 +106,14 @@ export const builtPlatforms = {
     manifestPath: 'platforms/claude/.claude-plugin/plugin.json',
     changelogPath: 'platforms/claude/CHANGELOG.md',
   },
+  'claude-capture': {
+    manifestPath: 'platforms/claude-capture/.claude-plugin/plugin.json',
+    changelogPath: 'platforms/claude-capture/CHANGELOG.md',
+  },
 };
 
 /** A release tag: `<platform>-vX.Y.Z`. */
-export const releaseTagPattern = /^([a-z]+)-v(\d+\.\d+\.\d+)$/;
+export const releaseTagPattern = /^([a-z]+(?:-[a-z]+)*)-v(\d+\.\d+\.\d+)$/;
 
 /** The capture contract with the server: the capture tool and the pause, status and turn tools it assumes. */
 export const captureContractPath = 'shared/capture.json';

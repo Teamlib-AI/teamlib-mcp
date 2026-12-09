@@ -10,8 +10,11 @@ tag check and the secrets check. The expected behaviour is in `test/*.spec.ts`, 
 `pnpm build` (from the repo root) rebuilds every built platform from `shared/` and lists the files it wrote. Commit
 them with the change to `shared/`.
 
-- Only Claude is built. The build owns `platforms/claude/.mcp.json` and `platforms/claude/skills/`; everything else
-  in `platforms/claude/` (manifest, README, CHANGELOG) is written by hand.
+- Two Claude plugins are built. The build owns `platforms/claude/.mcp.json` and `platforms/claude/skills/`, and
+  `platforms/claude-capture/hooks/`; everything else in those folders (manifest, README, CHANGELOG) is written by hand.
+- `shared/capture.json` is the capture contract with the server: the capture tool, its input per platform and the
+  pause, status and turn tools. The capture plugin's hooks are written from it, with the plugin's version in the
+  `client` field, so a version bump rewrites them. `shared/hooks/texts.json` holds the hook texts, written once.
 - `shared/connector.json` gives the MCP server's name and URL and the connector wording.
 - `shared/skills/<skill>/SKILL.md` is platform-neutral. `{{name}}` placeholders take the platform's values (such
   as `{{connector.url}}` or `{{toolPrefix}}`), and a fragment next to it, `<name>.<platform>.md`, fills

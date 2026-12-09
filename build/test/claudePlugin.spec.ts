@@ -53,7 +53,7 @@ describe('Claude plugin', () => {
    * Simulates: flow 1, step 3 (Claude loads platforms/claude-capture without warnings).
    * @see build/test/TESTING.md#flow-1-install-claude
    */
-  it.fails('passes claude plugin validate --strict for the capture plugin', async () => {
+  it('passes claude plugin validate --strict for the capture plugin', async () => {
     const result = await claudeValidate(capturePluginPath);
 
     expect(result.exitCode, result.output).toBe(0);

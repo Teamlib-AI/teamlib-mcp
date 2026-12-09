@@ -53,7 +53,7 @@ describe('session-start note', () => {
    * Simulates: flow 6, step 1 (the capture plugin's own session-start hook).
    * @see build/test/TESTING.md#flow-6-session-start-note
    */
-  it.fails('tells the member that capture is on and how to pause it', async () => {
+  it('tells the member that capture is on and how to pause it', async () => {
     const { notice } = await hookRun('SessionStart', { source: 'startup' }, {}, undefined, capturePluginPath);
 
     expect(notice).toContain('/teamlib:pause');

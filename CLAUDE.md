@@ -7,19 +7,23 @@ The process is Teamlib's own: Teamlib-AI/teamlib `CLAUDE.md`, `docs/2026-11-26-e
 ## Project
 
 - One repo holds Teamlib's package for every agent platform, built from the same shared texts:
-  - `shared/` the sources, edited by hand (protocol, skills, connector, tool-list mirror, hook texts)
-  - `platforms/<platform>/` what each platform reads; only `platforms/claude/` is built, the others hold a README
-  - `.claude-plugin/marketplace.json` the Claude marketplace `teamlib`, pointing at `platforms/claude`
+  - `shared/` the sources, edited by hand (skills, connector, capture contract, hook texts, tool-list mirror)
+  - `platforms/<platform>/` what each platform reads; `platforms/claude/` and `platforms/claude-capture/` are built,
+    the others hold a README
+  - `.claude-plugin/marketplace.json` the Claude marketplace `teamlib`: plugins `teamlib` and `teamlib-capture`
   - `build/` the build from `shared/` and the repo checks (`build/test/TESTING.md`)
-- Marketplace, plugin and MCP server are all named `teamlib`; skills `librarian` and `setup`.
+- Marketplace, plugin and MCP server are all named `teamlib`. The capture hooks are a second plugin,
+  `teamlib-capture`, so that disabling it pauses capture on the machine. The capture contract with the server
+  (`shared/capture.json`) is the only place that names the capture, pause and turn tools.
 - Generated platform files are committed; never edit them by hand, change `shared/` and rebuild.
 - Each platform has one version, in its own manifest only (Claude: `platforms/claude/.claude-plugin/plugin.json`).
-  Release tags are `<platform>-vX.Y.Z`, such as `claude-v1.2.0`; the repo itself has no version.
+  Release tags are `<platform>-vX.Y.Z`, such as `claude-v1.2.0` or `claude-capture-v0.1.0`; the repo itself has no
+  version.
 - Product words: organization, member, library, entry, catalog, librarian, reading list, archive. Entries are
   archived, never deleted.
-- MCP tool names are only the canonical ones from the API surface plan (Teamlib-AI/teamlib PR 43, "Canonical tool
-  names"), verb-first, such as `list_libraries`, `read_entry`, `write_entry`, `search_catalog`. Never the old
-  `knowledge_base_*` or `memory_item_*` names.
+- MCP tool names are the ones the server serves (mirrored in `shared/tools.json`), canonical ones from the API surface
+  plan (Teamlib-AI/teamlib PR 43), or those of the capture contract; verb-first, such as `list_libraries`,
+  `write_entry`, `record_turn`. Never the old `knowledge_base_*` or `memory_item_*` names.
 - pnpm workspace on Node 26 or later. Versions: see "Always use the latest version of tools and packages".
 - Work items are `TMLIB-nnn`; name them in the branch and the PR, not in code comments.
 
