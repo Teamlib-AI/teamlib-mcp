@@ -24,16 +24,34 @@ describe('setup skill', () => {
   });
 
   /**
-   * A member of several organizations picks once where captured sessions go; setup hands the choice to the server
-   * with the resume tool, so every machine of the member captures to the same place.
+   * Captured sessions go to the member's default organization (server PR 268, decided 18): setup names it, and a
+   * member of several organizations learns how to make another one their default. The resume tool takes no
+   * organization, so setup never passes one.
    * Simulates: flow 9, step 3 (a member in a private and a team organization).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it('asks once which organization captured sessions go to', async () => {
+  it('names the default organization as the capture organization and how to change it', async () => {
     const contract = await jsonRead<CaptureContract>(captureContractPath);
     const { body } = await skillRead(setupSkillPath);
+    const named = [/default organization[^.]*captur/i.test(body), /more than one organization[^]*change[^.]*default/i.test(body)];
 
-    expect(body).toMatch(new RegExp(`more than one organization[^]*\`${contract.tools.resume}\`[^.]*\`orgId\``, 'i'));
+    expect([...named, body.includes('`orgId`') && new RegExp(`\`${contract.tools.resume}\`[^.]*\`orgId\``).test(body)]).toEqual([
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  /**
+   * The disclosure says how long Teamlib keeps captured turns (the plan's retention: 12 months on paid plans, 6 on
+   * the free plan) and that owners and admins of an organization can switch capture off for all of it.
+   * Simulates: flow 9, step 4 (disclosure).
+   * @see build/test/TESTING.md#flow-9-setup-and-commands
+   */
+  it('says how long turns are kept and that owners and admins can switch capture off', async () => {
+    const { body } = await skillRead(setupSkillPath);
+
+    expect([/12 months[^.]*6 months/i.test(body), /owners? (and|or) admins?[^.]*switch capture off/i.test(body)]).toEqual([true, true]);
   });
 
   /**

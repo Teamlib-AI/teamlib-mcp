@@ -41,4 +41,15 @@ describe('install guide', () => {
 
     expect(/folder's path[^.]*sent[^.]*only the last folder name[^.]*kept/i.test(guide)).toBe(true);
   });
+
+  /**
+   * INSTALL.md says how long turns are kept and that owners and admins can switch capture off for their organization.
+   * Simulates: flow 1, step 2 (the member reads the guide).
+   * @see build/test/TESTING.md#flow-1-install-claude
+   */
+  it('says how long turns are kept and that owners and admins can switch capture off', async () => {
+    const guide = await readFile(join(repoRoot, installGuidePath), 'utf8');
+
+    expect([/12 months[^.]*6 months/i.test(guide), /owners? (and|or) admins?[^.]*switch capture off/i.test(guide)]).toEqual([true, true]);
+  });
 });

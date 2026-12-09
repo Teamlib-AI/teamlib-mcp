@@ -49,4 +49,16 @@ describe('commands', () => {
 
     expect(said).toEqual([true, true]);
   });
+
+  /**
+   * Owners and admins of an organization can switch capture off for all of it; status reads that from the status
+   * tool (`captureOn` false) and says so, so a member knows why nothing is captured although capture is on here.
+   * Simulates: flow 9, status (the member's default organization has capture switched off).
+   * @see build/test/TESTING.md#flow-9-setup-and-commands
+   */
+  it('shows when owners or admins switched capture off for the organization', async () => {
+    const { body } = await skillRead(skillPath('status'));
+
+    expect([body.includes('`captureOn`'), /owners? (and|or) admins?[^.]*switch(ed)? capture off/i.test(body)]).toEqual([true, true]);
+  });
 });

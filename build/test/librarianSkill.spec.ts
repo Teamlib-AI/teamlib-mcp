@@ -37,9 +37,9 @@ describe('librarian skill', () => {
   it('searches entries and turns before answering about past work', async () => {
     const contract = await jsonRead<CaptureContract>(captureContractPath);
     const { body } = await skillRead(librarianSkillPath);
-    const named = ['`search_catalog`', ...contract.searchKinds.map((kind) => `"${kind}"`)].filter((part) => body.includes(part));
+    const named = ['`search`', ...contract.searchKinds.map((kind) => `"${kind}"`)].filter((part) => body.includes(part));
 
-    expect(named).toEqual(['`search_catalog`', ...contract.searchKinds.map((kind) => `"${kind}"`)]);
+    expect(named).toEqual(['`search`', ...contract.searchKinds.map((kind) => `"${kind}"`)]);
   });
 
   /**

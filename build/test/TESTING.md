@@ -45,6 +45,7 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | 2    | `marketplace.spec.ts`         | installs both plugins with one line, capture off until setup turns it on |
 | 2    | `installGuide.spec.ts`        | gives the one install line that installs both plugins       |
 | 2    | `installGuide.spec.ts`        | says the folder path is sent and only its last folder name is kept |
+| 2    | `installGuide.spec.ts`        | says how long turns are kept and that owners and admins can switch capture off |
 | 2    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict for the capture plugin |
 | 3    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict                      |
 | 4    | `claudePlugin.spec.ts`        | connects to https://api.teamlib.ai/mcp over http, with no headers |
@@ -374,13 +375,15 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | Step | Test file             | Test name                                                                 |
 | ---- | --------------------- | ------------------------------------------------------------------------- |
 | 2    | `setupSkill.spec.ts`  | checks the sign-in with a real read that names the member and their organizations |
-| 3    | `setupSkill.spec.ts`  | asks once which organization captured sessions go to                      |
+| 3    | `setupSkill.spec.ts`  | names the default organization as the capture organization and how to change it                      |
 | 4    | `setupSkill.spec.ts`  | discloses what is captured and who can read it before capture starts      |
 | 4    | `setupSkill.spec.ts`  | says the folder path is sent and only its last folder name is kept        |
+| 4    | `setupSkill.spec.ts`  | says how long turns are kept and that owners and admins can switch capture off |
 | 5    | `setupSkill.spec.ts`  | writes the global instructions block only on a yes, between markers       |
 | 6    | `setupSkill.spec.ts`  | turns on auto-update or shows the manual step                             |
 | -    | `commands.spec.ts`    | ships setup, search, status, help, pause and resume as commands           |
 | -    | `commands.spec.ts`    | pauses capture on this machine and on the server                          |
+| -    | `commands.spec.ts`    | shows when owners or admins switched capture off for the organization     |
 | 8    | `commands.spec.ts`    | says capture stops fully after a reload or a new session, and the server discards what arrives until then |
 
 ## Flow 10: Codex
@@ -492,6 +495,11 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
    what was filed, as the design shows.
 6. **The tool mirror:** a served tool the plan does not name is mirrored instead of stopping the sync (variation C):
    main serves nine tools the plan's table does not list, and the server is what the agent actually sees.
+- 2026-12-09, coordinator for Vitali (server PRs 268, 271, 273): the capture tool is `save_turn`, the search tool
+  `search`; captured sessions go to the member's default organization (`resume_capture` takes none), so setup names
+  it and says how to change it; no masking or blanking is promised; the disclosure gives the plan's retention (12
+  months paid, 6 months free) and that owners and admins can switch capture off for their organization, which status
+  shows.
 - 2026-12-09, coordinator, lean MCP design (server PR 273, assumed in `shared/toolList.json`): Teamlib lists only
   `search_catalog`, `read_entry`, `write_entry`, `record_turn`, `find_tools` and `run_tool`. A text that names any
   other tool also says to run it through `run_tool` (or call it directly where the agent's tool list has it); the
