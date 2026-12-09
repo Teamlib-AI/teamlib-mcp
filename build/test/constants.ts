@@ -113,3 +113,34 @@ export const librarianSkillName = 'teamlib:librarian';
 
 /** Claude Code's cap on one hook's added context; longer text is cut to a preview (hooks reference). */
 export const hookContextLimit = 10_000;
+
+/** The Codex marketplace file: Codex reads a repo marketplace from here. */
+export const codexMarketplacePath = '.agents/plugins/marketplace.json';
+
+/** The Codex plugin `teamlib`: MCP server, skills, session-start note, checkpoint. */
+export const codexPluginPath = 'platforms/codex';
+
+/** The Codex plugin `teamlib-capture`: the capture hooks only. */
+export const codexCapturePath = 'platforms/codex-capture';
+
+/** The hook-free variant of the Codex plugin for the public directory: a build output, never edited. */
+export const codexDirectoryPath = 'platforms/codex-directory';
+
+/** The Codex MCP config, rewritten by the session tests to reach the Teamlib stand-in. */
+export const codexMcpConfigPath = 'platforms/codex/.mcp.json';
+
+/** A built Codex skill. */
+export const codexSkillPath = (name: string): string => `platforms/codex/skills/${name}/SKILL.md`;
+
+/**
+ * The member's one install line for Codex, as INSTALL.md gives it: the marketplace, both plugins, and the sign-in
+ * right after. The tests run all but the sign-in, with the marketplace source swapped for a copy of this repo.
+ */
+export const codexInstallLine =
+  'codex plugin marketplace add Teamlib-AI/teamlib-mcp && codex plugin add teamlib@teamlib && codex plugin add teamlib-capture@teamlib && codex mcp login teamlib';
+
+/** The generic entry point: one instruction file any other agent can follow end to end. */
+export const genericSetupPath = 'platforms/generic/SETUP.md';
+
+/** The generic skills, with plain tool names, for agents that read Agent Skills folders. */
+export const genericSkillsPath = 'platforms/generic/skills';
