@@ -12,6 +12,7 @@ the live MCP server's own tool list. After a change, run `pnpm build` and commit
 | `skills/librarian/` | the librarian: recall over entries and turns, filing with facts and links to turns, checkpoints, archive only when asked | written |
 | `skills/search`, `status`, `help`, `pause`, `resume` | the member's commands | written |
 | `hooks/` | hook texts (`texts.json`) and the POSIX shell hook scripts: session-start note, checkpoint, session end | written |
+| `toolList.json` | which tools Teamlib lists (the rest are hidden) and `find_tools` / `run_tool`, which reach the hidden ones; skills and hook texts say to use them | written, assumed until the server serves it (PR 273) |
 | `tools.json` | the mirrored tool list: name, phase, when-to-call sentence; for served tools also the server's title, description, schemas and annotations, and the server's instructions; never edited by hand | mirrored |
 
 Design: [TMLIB-80 plan, section 2](https://github.com/Teamlib-AI/teamlib/pull/44).

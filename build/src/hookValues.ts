@@ -1,6 +1,7 @@
 import { captureContractRead } from './captureContractRead.ts';
 import { commandValues } from './commandValues.ts';
 import { hosts } from './constants.ts';
+import { toolListRead } from './toolListRead.ts';
 import type { Host, TemplateValues } from './types.ts';
 
 /**
@@ -12,9 +13,13 @@ import type { Host, TemplateValues } from './types.ts';
  */
 export async function hookValues(repoRoot: string, host: Host): Promise<TemplateValues> {
   const contract = await captureContractRead(repoRoot);
+  const toolList = await toolListRead(repoRoot);
   return {
     ...commandValues(host),
     ...Object.fromEntries(Object.entries(contract.tools).map(([key, name]) => [`tools.${key}`, name])),
+    'tools.find': toolList.find,
+    'tools.run': toolList.run,
+    'note.hiddenTools': `Teamlib lists only its everyday tools (\`search_catalog\`, \`read_entry\`, \`write_entry\`). Run any other Teamlib tool named here through \`${toolList.run}\` with its \`name\` and \`arguments\`, and ask \`${toolList.find}\` in plain words for its inputs or for a tool not named here; call it directly only if it is already in your tool list.`,
     toolPrefix: hosts[host].toolPrefix,
     'agent.tool': contract.platforms[host]?.agentTool ?? 'other',
     'skill.librarian': 'teamlib:librarian',

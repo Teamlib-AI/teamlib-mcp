@@ -10,6 +10,8 @@ disable-model-invocation: true
 
 Check each of these and report them in a short list. Change nothing.
 
+Teamlib lists only its everyday tools (`search_catalog`, `read_entry`, `write_entry`). Run any other Teamlib tool named here through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here; call it directly only if it is already in your tool list.
+
 1. **Sign-in.** Call `list_organizations`. An answer means connected; name the organizations. A sign-in error
    means not connected: point at /teamlib:setup.
 2. **Capture on this machine.** Run `claude plugin list --json` and find `teamlib-capture@teamlib`:

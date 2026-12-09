@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Check each of these and report them in a short list. Change nothing.
 
+{{note.hiddenTools}}
+
 1. **Sign-in.** Call `list_organizations`. An answer means connected; name the organizations. A sign-in error
    means not connected: point at {{command.setup}}.
 2. **Capture on this machine.** {{fragment.machine}}

@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -13,6 +13,9 @@ import type { CanonicalTool, ToolMirrorBuildModule, ToolMirrorReadModule, ToolNa
 
 /** A text added under shared/ by the variation tests. */
 const extraTextPath = 'shared/extra.md';
+
+/** A built skill added by the variation tests: a text the agent reads. */
+const extraSkillPath = 'platforms/claude/skills/extra/SKILL.md';
 
 describe('tool names', () => {
   /**
@@ -132,16 +135,18 @@ describe('tool names', () => {
   });
 
   /**
-   * A hidden tool is not in the agent's tool list, so a text that names one must also say to run it through
-   * `run_tool`; otherwise the agent looks for a tool it does not have.
+   * A hidden tool is not in the agent's tool list, so a text the agent reads (a built skill, the generic SETUP.md)
+   * that names one must also say to run it through `run_tool`; otherwise the agent looks for a tool it does not have.
+   * Eval graders and READMEs name tools for people, so they are not held to this.
    * Simulates: flow 3, variation F (a skill says `list_members` and nothing about `run_tool`).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
   it('refuses a hidden tool named without the way to run it', async () => {
     const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
     const copyRoot = await repoCopy();
-    await writeFile(join(copyRoot, extraTextPath), 'Name the member with `list_members`.\n');
+    await mkdir(join(copyRoot, 'platforms/claude/skills/extra'), { recursive: true });
+    await writeFile(join(copyRoot, extraSkillPath), 'Name the member with `list_members`.\n');
 
-    expect(await toolNamesCheck(copyRoot)).toEqual([{ file: extraTextPath, tool: 'list_members', problem: 'hidden-without-run' }]);
+    expect(await toolNamesCheck(copyRoot)).toEqual([{ file: extraSkillPath, tool: 'list_members', problem: 'hidden-without-run' }]);
   });
 });

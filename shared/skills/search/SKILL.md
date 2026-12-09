@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 The member asks Teamlib: $ARGUMENTS
 
+{{note.hiddenTools}}
+
 1. If nothing was asked, ask what to look for and stop.
 2. Call `search_catalog` with the member's words as the query and `kinds` `["entries", "turns"]`.
 3. Read the best matches before answering: `read_entry` (or `read_entries` for several) for entries,

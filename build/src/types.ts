@@ -71,8 +71,11 @@ export interface ToolNameProblem {
   /** Repo-relative path of the text. */
   file: string;
   tool: string;
-  /** `unknown`: not in the canonical list. `phase-not-reached`: in it, but after the phase the plugin targets. */
-  problem: 'unknown' | 'phase-not-reached';
+  /**
+   * `unknown`: not in the canonical list. `phase-not-reached`: in it, but after the phase the plugin targets.
+   * `hidden-without-run`: a tool Teamlib does not list, named in a text that never says how to run it.
+   */
+  problem: 'unknown' | 'phase-not-reached' | 'hidden-without-run';
 }
 
 /** A platform with a folder in `platforms/`. */
@@ -134,3 +137,11 @@ export interface CaptureContract {
 
 /** An agent host that gets the plugin pair built from the shared texts: a key of `hosts` in constants. */
 export type Host = 'claude' | 'codex';
+
+/** `shared/toolList.json`: the tools Teamlib lists and the two that find and run the hidden rest. */
+export interface ToolList {
+  status: string;
+  loaded: string[];
+  find: string;
+  run: string;
+}

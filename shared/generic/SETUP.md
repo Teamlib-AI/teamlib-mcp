@@ -4,6 +4,8 @@ For an AI agent to follow end to end, in order, when a person asks it to set up 
 server at `{{connector.url}}`. Each step first looks at what is already there and changes only what is missing, so
 following this file again is safe. Tell the person what each step did in a line or two.
 
+{{note.hiddenTools}}
+
 {{connector.description}}
 
 {{connector.privacy}}
