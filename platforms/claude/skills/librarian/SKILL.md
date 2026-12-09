@@ -25,6 +25,8 @@ Call this before you answer anything about past work, decisions, rules, people o
   session and when, which answers "who worked on this" and "have we done this before".
 - Read what looks relevant before answering: `read_entry` for one entry (Call this when a catalog or list result looks relevant and you need its full text before you answer or change it.), `read_turn`
   for one turn and its neighbours.
+- To show where an entry came from ("when did we decide that, and who said it?"), `list_entry_turns` lists the
+  turns it was written from.
 - Call this to learn what is true now about a person, team, project or system, and how it changed: give its name as about (or an entryId for what Teamlib read from that entry). Use `list_facts` for "what is true now" questions.
 - Call this when the member asks who is in an Organization, or who wrote or changed an Entry (createdBy and updatedBy are member ids); it returns ids, names and roles, no emails. `list_members` turns the member ids in results into names.
 - Say what Teamlib found and where ("Teamlib: the deploy entry in the Acme library, updated by Dana on 3 Dec"),

@@ -25,8 +25,7 @@
               "turn_id": "${prompt_id}",
               "part": "prompt",
               "text": "${prompt}",
-              "project": "${cwd}",
-              "client": "claude-code teamlib-capture/0.1.0"
+              "client": "claude-code teamlib-capture/0.2.0"
             },
             "timeout": 5
           }
@@ -45,8 +44,7 @@
               "turn_id": "${prompt_id}",
               "part": "answer",
               "text": "${last_assistant_message}",
-              "project": "${cwd}",
-              "client": "claude-code teamlib-capture/0.1.0"
+              "client": "claude-code teamlib-capture/0.2.0"
             },
             "timeout": 5
           }

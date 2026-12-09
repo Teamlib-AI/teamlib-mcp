@@ -43,10 +43,12 @@ If either call fails, go to step 8.
 
 Captured sessions go to one organization per member, the same on every machine; Teamlib keeps it.
 
-1. Call `{{tools.status}}`. If it names a capture organization, keep it and go to step 5: never ask twice.
+1. Call `{{tools.status}}`. Note whether capture is paused there; step 5 needs it. If it names a capture
+   organization the member chose, keep it and go to step 5: never ask twice.
 2. With one organization, that one is the capture organization.
 3. With more than one organization, ask the member once which one their sessions go to, naming each with its
-   kind (private or team). Then call `{{tools.resume}}` with that organization's `orgId`; Teamlib keeps the choice.
+   kind (private or team). Then call `{{tools.resume}}` with that organization's `orgId`; Teamlib keeps the choice
+   (without one it uses the member's default organization).
 
 ## 5. Capture: say what it sends, then turn it on
 

@@ -36,4 +36,17 @@ describe('commands', () => {
 
     expect(steps.filter((step) => !body.includes(step))).toEqual([]);
   });
+
+  /**
+   * The member learns exactly when capture stops: fully after /reload-plugins or in a new session, and until then
+   * Teamlib discards whatever still arrives, so nothing is kept.
+   * Simulates: flow 9, step 7 (the pause command's report).
+   * @see build/test/TESTING.md#flow-9-setup-and-commands
+   */
+  it('says capture stops fully after a reload or a new session, and the server discards what arrives until then', async () => {
+    const { body } = await skillRead(skillPath('pause'));
+    const said = [/\/reload-plugins[^.]*new session/i.test(body), /until then[^.]*discard/i.test(body)];
+
+    expect(said).toEqual([true, true]);
+  });
 });

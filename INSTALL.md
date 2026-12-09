@@ -25,21 +25,23 @@ send, such as an entry it files or a search it runs. Sign-in is OAuth through Te
 ## Claude Code
 
 Needs Claude Code 2.1.292 or later for the one-line install (capture works from 2.1.118); `claude --version` shows
-yours.
+yours. On Windows, Claude Code needs Git Bash for Teamlib's hooks: without it, the session-start note, checkpoints
+and capture don't run (search and filing still work). Windows without Git Bash is not supported at launch.
 
-1. **Install** the `teamlib` plugin, in a terminal:
+1. **Install** everything with one line, in a terminal:
 
    ```bash
-   claude plugin install teamlib --marketplace Teamlib-AI/teamlib-mcp
+   claude plugin install teamlib-capture --marketplace Teamlib-AI/teamlib-mcp
    ```
 
-   It adds the marketplace `teamlib` to your user settings and installs the plugin for every project on this
-   machine. In an open session, run `/reload-plugins`, or start a new session.
+   It adds the marketplace `teamlib` to your user settings and installs both plugins for every project on this
+   machine: `teamlib-capture`, and `teamlib`, which it needs. Capture starts **off**: nothing is sent until setup
+   has told you what it sends and turned it on. In an open session, run `/reload-plugins`, or start a new session.
 2. **Sign in**: in a session run `/mcp`, pick `plugin:teamlib:teamlib`, choose Authenticate and sign in in the
    browser with the account your team invited.
 3. **Set up**: run `/teamlib:setup`. It checks the sign-in with a real read and names you and your organizations,
    asks once which organization your sessions go to (only if you are in more than one), tells you what capture sends,
-   then installs the second plugin, `teamlib-capture`, unless you say no. It also offers a short block for your
+   then turns capture on (enables `teamlib-capture`) unless you say no. It also offers a short block for your
    global instructions (shown first, written only on your yes) and auto-update. Running it again changes nothing that
    already works. Run `/reload-plugins` once more when it asks.
 4. **Check**: `/teamlib:status` shows the sign-in, the capture organization, capture on or paused, and checkpoints.
@@ -66,10 +68,12 @@ claude plugin marketplace update teamlib && claude plugin update teamlib@teamlib
 
 Changes to Teamlib's tools reach you at once, with no update: they live on the server.
 
-**Pause capture.** `/teamlib:pause`, or `claude plugin disable teamlib-capture@teamlib`, then `/reload-plugins` in
-any open session. A disabled plugin runs no hooks, so nothing leaves the machine from then on. The pause command also
-pauses capture on Teamlib's server, which drops anything still sent by your other machines or before the reload.
-`/teamlib:resume`, or `claude plugin enable teamlib-capture@teamlib`, turns it back on.
+**Pause capture.** `/teamlib:pause` disables `teamlib-capture` on this machine and pauses capture on Teamlib's
+server. Capture stops fully once you type `/reload-plugins` or start a new session: a disabled plugin runs no hooks,
+so from then on nothing leaves the machine. Until then the open session's hooks may still send a message or an
+answer, and Teamlib discards what arrives, so nothing is kept; the same holds for your other machines. Disabling
+the plugin by hand (`claude plugin disable teamlib-capture@teamlib`, or in `/plugin`) pauses only this machine.
+`/teamlib:resume` turns both back on.
 
 **Remove.**
 

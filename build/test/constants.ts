@@ -75,6 +75,15 @@ export const captureHooksPath = 'platforms/claude-capture/hooks/hooks.json';
 /** The capture plugin's name: installed as teamlib-capture@teamlib, disabled to pause capture. */
 export const capturePluginName = 'teamlib-capture';
 
+/**
+ * The member's one install line for Claude Code, as INSTALL.md gives it: installing the capture plugin installs
+ * teamlib with it as its dependency. The tests swap the last word, the marketplace source, for a copy of this repo.
+ */
+export const claudeInstallLine = 'claude plugin install teamlib-capture --marketplace Teamlib-AI/teamlib-mcp';
+
+/** The install guide, the only place with install steps. */
+export const installGuidePath = 'INSTALL.md';
+
 /** The one shared definition of the capture contract with the server (tool names and arguments). */
 export const captureContractPath = 'shared/capture.json';
 

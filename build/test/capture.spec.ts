@@ -43,6 +43,27 @@ describe('capture', () => {
   );
 
   /**
+   * A captured turn carries only the turn: session, turn id, part, text and client. No working folder or other path
+   * from the member's machine is sent; a hook can pass a value only as it is, so the path is left out entirely.
+   * Simulates: flow 5, step 2 (what one hook call sends).
+   * @see build/test/TESTING.md#flow-5-capture
+   */
+  it(
+    'sends only the turn, never the working folder',
+    async () => {
+      const contract = await jsonRead<CaptureContract>(captureContractPath);
+      const { calls } = await sessionPlay([{ message: memberMessage }]);
+      const fields = calls.filter((call) => call.tool === contract.tool).map((call) => Object.keys(call.arguments).toSorted());
+
+      expect(fields).toEqual([
+        ['client', 'part', 'session_id', 'text', 'turn_id'],
+        ['client', 'part', 'session_id', 'text', 'turn_id'],
+      ]);
+    },
+    sessionTimeoutMs,
+  );
+
+  /**
    * Once the member pauses capture, the next message and its answer never leave the machine: the capture plugin is
    * disabled and its hooks no longer run. Only the turn before the pause reaches Teamlib.
    * Simulates: flow 5, step 4 (a message, /teamlib:pause with /reload-plugins, another message).

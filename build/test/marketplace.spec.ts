@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { claudeInstallPlay } from './claudeInstallPlay.ts';
 import { claudeValidate } from './claudeValidate.ts';
 import { captureManifestPath, capturePluginName, capturePluginPath, claudePluginPath, marketplacePath } from './constants.ts';
 import { jsonRead } from './jsonRead.ts';
@@ -48,6 +49,26 @@ describe('Claude marketplace', () => {
 
     expect(manifest.dependencies).toEqual(['teamlib']);
   });
+
+  /**
+   * One line installs everything: the line names the capture plugin, whose dependency brings teamlib along. Capture
+   * starts off, so nothing is sent before setup has told the member what capture sends and turned it on.
+   * Simulates: flow 1, step 2 (the member runs the install line from INSTALL.md).
+   * @see build/test/TESTING.md#flow-1-install-claude
+   * @see https://code.claude.com/docs/en/plugins/manifest-reference
+   */
+  it(
+    'installs both plugins with one line, capture off until setup turns it on',
+    async () => {
+      const installed = await claudeInstallPlay();
+
+      expect(installed.toSorted((a, b) => a.id.localeCompare(b.id))).toEqual([
+        { id: 'teamlib-capture@teamlib', enabled: false },
+        { id: 'teamlib@teamlib', enabled: true },
+      ]);
+    },
+    120_000,
+  );
 
   /**
    * The marketplace file passes Claude's own strict validation, as CI runs it on every PR.

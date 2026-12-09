@@ -8,26 +8,31 @@
     "part": "\"prompt\" for the member's message as sent, \"answer\" for the agent's final answer of that turn.",
     "text": "The message or the final answer, word for word.",
     "client": "Which agent tool sent it, with the capture package's version, such as \"claude-code teamlib-capture/0.1.0\".",
-    "project": "Optional. The working folder the session runs in, as the tool gives it: the full path. The server keeps only its last part."
+    "project": "Optional. The last folder name of the working folder only, never a path. Claude Code and Codex MCP-tool hooks pass values unchanged and cannot shorten a path, so their hooks leave it out."
   },
   "result": "Always {}: on success, on a duplicate, while paused and on a refusal. A hook's tool result can reach the model, so it carries nothing.",
-  "idempotency": "The same session_id, turn_id and part twice stores once. A late answer completes its turn once; then the turn never changes.",
-  "member": "Member and organization come from the sign-in, never from the hook. The organization is the member's capture organization, set by setup through the resume tool.",
+  "idempotency": "turn_id is the join and idempotency key, sent on both parts. Same session_id, turn_id and part twice stores once; a second answer on a completed turn is ignored and returns {}.",
+  "member": "Member and capture organization come from the sign-in and the member's capture settings: resume_capture with orgId sets the organization; the default is the member's default organization. record_turn carries no organization.",
   "tools": {
     "pause": "pause_capture",
     "resume": "resume_capture",
     "status": "read_capture_status",
     "sessionRead": "read_session",
     "turnRead": "read_turn",
-    "link": "link_entry_to_turns"
+    "link": "link_entry_to_turns",
+    "entryTurns": "list_entry_turns"
   },
   "toolArguments": {
     "resume_capture": "Optional orgId: the organization captured sessions go to from now on. Setup passes it once; later calls may leave it out.",
     "read_capture_status": "No arguments. Returns paused or not, the capture organization, the last capture and refusals since.",
     "read_session": "session_id as the hook sent it. Returns the session's turns in order, each with its id.",
-    "link_entry_to_turns": "entryId and turnIds: the turns an entry was written from."
+    "link_entry_to_turns": "entryId and turnIds: the turns an entry was written from.",
+    "list_entry_turns": "entryId; returns the turns an entry was written from."
   },
-  "searchKinds": ["entries", "turns"],
+  "searchKinds": [
+    "entries",
+    "turns"
+  ],
   "platforms": {
     "claude": {
       "client": "claude-code",
@@ -38,8 +43,7 @@
             "session_id": "${session_id}",
             "turn_id": "${prompt_id}",
             "part": "prompt",
-            "text": "${prompt}",
-            "project": "${cwd}"
+            "text": "${prompt}"
           }
         },
         "answer": {
@@ -48,12 +52,12 @@
             "session_id": "${session_id}",
             "turn_id": "${prompt_id}",
             "part": "answer",
-            "text": "${last_assistant_message}",
-            "project": "${cwd}"
+            "text": "${last_assistant_message}"
           }
         }
       },
       "timeoutSeconds": 5
     }
-  }
+  },
+  "paused": "While paused, record_turn stores nothing and returns {}."
 }

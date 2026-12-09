@@ -53,10 +53,12 @@ If either call fails, go to step 8.
 
 Captured sessions go to one organization per member, the same on every machine; Teamlib keeps it.
 
-1. Call `read_capture_status`. If it names a capture organization, keep it and go to step 5: never ask twice.
+1. Call `read_capture_status`. Note whether capture is paused there; step 5 needs it. If it names a capture
+   organization the member chose, keep it and go to step 5: never ask twice.
 2. With one organization, that one is the capture organization.
 3. With more than one organization, ask the member once which one their sessions go to, naming each with its
-   kind (private or team). Then call `resume_capture` with that organization's `orgId`; Teamlib keeps the choice.
+   kind (private or team). Then call `resume_capture` with that organization's `orgId`; Teamlib keeps the choice
+   (without one it uses the member's default organization).
 
 ## 5. Capture: say what it sends, then turn it on
 
@@ -69,11 +71,15 @@ Before capture starts, tell the member plainly, in your own short words:
 
 Then turn capture on, unless the member says no:
 
-1. Run `claude plugin list --json` and look for `teamlib-capture@teamlib`.
-   - Installed and enabled: capture is already on; change nothing.
-   - Installed but disabled: the member paused it. Leave it paused and mention /teamlib:resume.
-   - Not installed: run `claude plugin install teamlib-capture@teamlib --scope user`.
-2. After an install, the member types `/reload-plugins` (or starts a new session) for capture to start in this
+1. Run `claude plugin list --json` and look for `teamlib-capture@teamlib`. The install line installs it switched
+   off, so it is either missing or off until this step.
+   - Enabled: capture is already on; change nothing.
+   - Disabled, and step 4's `read_capture_status` said paused: the member paused it. Leave it paused and mention
+     /teamlib:resume.
+   - Disabled otherwise: run `claude plugin enable teamlib-capture@teamlib`.
+   - Not installed: run `claude plugin install teamlib-capture@teamlib --scope user`, then
+     `claude plugin enable teamlib-capture@teamlib`.
+2. After enabling, the member types `/reload-plugins` (or starts a new session) for capture to start in this
    session.
 
 If the member says no, change nothing; /teamlib:setup asks again when they run it.

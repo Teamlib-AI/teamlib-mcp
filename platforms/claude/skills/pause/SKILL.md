@@ -15,7 +15,9 @@ The member asked to pause capture. Do both steps, then report.
    on here: say so and skip to step 2.
 2. **The server.** Call `pause_capture`. Teamlib then drops anything still sent, on this and every other machine
    of the member, until they resume.
-3. **Report** in two lines: capture is paused here and on the server. For this open session to stop sending too,
-   the member types `/reload-plugins` (or starts a new session). /teamlib:resume turns it back on.
+3. **Report** plainly, in these words or close to them: "Capture is paused here and on Teamlib's server. It stops
+   fully once you type `/reload-plugins` or start a new session. Until then this session's hooks may still send a
+   message or an answer, and Teamlib discards what arrives, so nothing is kept. /teamlib:resume turns it back
+   on."
 
 Pausing changes nothing else: search, entries and checkpoints keep working.

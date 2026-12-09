@@ -3,7 +3,8 @@
 The Claude plugin `teamlib`, for Claude Code, Cowork and claude.ai chat. It connects Claude to Teamlib, your team's
 shared memory: the agent searches it before answering about past work and files decisions, rules and a note of each
 session there as entries. Automatic capture of your messages is the separate plugin
-[`teamlib-capture`](../claude-capture/README.md), which `/teamlib:setup` installs after telling you what it sends.
+[`teamlib-capture`](../claude-capture/README.md): the one install line installs both, with capture off, and
+`/teamlib:setup` turns capture on after telling you what it sends.
 
 Install, update, pause and removal: [INSTALL.md](../../INSTALL.md).
 
