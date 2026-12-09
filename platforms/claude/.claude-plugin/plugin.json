@@ -1,19 +1,44 @@
 {
   "name": "teamlib",
   "displayName": "Teamlib",
-  "version": "0.1.0",
-  "description": "Connects Claude to Teamlib, your team's shared library of decisions, rules, preferences and how-tos, with a setup skill to sign in and check the connection.",
+  "version": "0.2.0",
+  "description": "Connects Claude to Teamlib, your team's shared library: recall before answering about past work, decisions and rules filed as entries, session notes at checkpoints, and setup, search, status and help commands.",
   "author": {
     "name": "Teamlib",
     "url": "https://github.com/Teamlib-AI"
   },
-  "homepage": "https://github.com/Teamlib-AI/teamlib-mcp/tree/main/platforms/claude",
+  "homepage": "https://github.com/Teamlib-AI/teamlib-mcp/blob/main/INSTALL.md",
   "repository": "https://github.com/Teamlib-AI/teamlib-mcp",
-  "keywords": ["teamlib", "team knowledge", "shared library", "decisions", "mcp"],
+  "license": "MIT",
+  "keywords": [
+    "teamlib",
+    "team knowledge",
+    "shared library",
+    "decisions",
+    "mcp"
+  ],
   "engines": {
-    "claude-code": ">=2.1.332"
+    "claude-code": ">=2.1.118"
   },
   "network": {
-    "hosts": ["api.teamlib.ai"]
+    "hosts": [
+      "api.teamlib.ai"
+    ]
+  },
+  "userConfig": {
+    "checkpoint": {
+      "type": "boolean",
+      "title": "Checkpoints",
+      "description": "Every few messages the agent writes a note of the session and its decisions to Teamlib. On by default.",
+      "default": true
+    },
+    "checkpoint_interval": {
+      "type": "number",
+      "title": "Checkpoint interval",
+      "description": "How many of your messages between checkpoints. Default 15.",
+      "default": 15,
+      "min": 1,
+      "max": 200
+    }
   }
 }

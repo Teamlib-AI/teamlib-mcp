@@ -65,7 +65,7 @@ describe('Claude plugin', () => {
    * Simulates: flow 5 (a member who paused capture keeps every teamlib hook).
    * @see build/test/TESTING.md#flow-5-capture
    */
-  it.fails("keeps conversation text out of the teamlib plugin's own hooks", async () => {
+  it("keeps conversation text out of the teamlib plugin's own hooks", async () => {
     const config = await jsonRead<HookConfig>(claudeHooksPath);
     const kinds = new Set(Object.values(config.hooks).flatMap((groups) => groups.flatMap((group) => group.hooks.map((hook) => hook.type))));
 

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { captureContractRead } from './captureContractRead.ts';
 import { captureFolder, captureGeneratedRoots, captureManifestPath, claudePluginName } from './constants.ts';
-import { claudeCommandValues } from './claudeCommandValues.ts';
+import { claudeHookValues } from './claudeHookValues.ts';
 import { connectorRead } from './connectorRead.ts';
 import { hookTextsRead } from './hookTextsRead.ts';
 import type { PlatformBuild } from './types.ts';
@@ -27,7 +27,7 @@ export async function claudeCaptureBuild(repoRoot: string): Promise<PlatformBuil
   const { name, version } = JSON.parse(await readFile(join(repoRoot, captureManifestPath), 'utf8')) as { name: string; version: string };
   const claude = contract.platforms.claude;
   if (claude === undefined) throw new Error('shared/capture.json: no "claude" platform');
-  const texts = await hookTextsRead(repoRoot, claudeCommandValues());
+  const texts = await hookTextsRead(repoRoot, await claudeHookValues(repoRoot));
 
   const server = `plugin:${claudePluginName}:${connector.server}`;
   const client = `${claude.client} ${name}/${version}`;

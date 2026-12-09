@@ -16,7 +16,7 @@ export const claudeFolder = 'platforms/claude';
  * The parts of the Claude plugin folder the build owns, relative to that folder. Everything else in it (manifest,
  * README, CHANGELOG) is written by hand.
  */
-export const claudeGeneratedRoots = ['.mcp.json', 'skills'];
+export const claudeGeneratedRoots = ['.mcp.json', 'skills', 'hooks'];
 
 /** The Claude capture plugin: a second plugin, so that disabling it pauses capture and keeps everything else. */
 export const captureFolder = 'platforms/claude-capture';
@@ -29,6 +29,9 @@ export const captureManifestPath = 'platforms/claude-capture/.claude-plugin/plug
 
 /** The plugin whose MCP server the capture hooks call; hooks name a plugin's server `plugin:<plugin>:<server>`. */
 export const claudePluginName = 'teamlib';
+
+/** The shared hook scripts (POSIX sh templates), written once for every platform that runs command hooks. */
+export const hookScriptsPath = 'shared/hooks';
 
 /** The shared hook texts, written once for every platform that runs hooks. */
 export const hookTextsPath = 'shared/hooks/texts.json';
