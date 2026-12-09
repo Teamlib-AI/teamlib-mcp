@@ -15,7 +15,7 @@
     {
       "name": "teamlib-capture",
       "source": "./platforms/claude-capture",
-      "description": "Sends each message you type and the agent's final answer to Teamlib, word for word. Installed by Teamlib setup; disable it to pause.",
+      "description": "Sends each message you type and the agent's final answer to Teamlib, word for word. Installing it installs teamlib too; it starts off until Teamlib setup turns it on. Disable it to pause.",
       "category": "productivity"
     }
   ]

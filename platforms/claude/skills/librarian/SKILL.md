@@ -46,8 +46,9 @@ Call this when the member states a decision, rule, preference or fact worth keep
 3. **Facts.** Send the dated facts the entry states as `facts` with `write_entry`, as its description explains:
    the people, teams, projects and systems it names and what is true about them from when. Teamlib's own
    extraction only fills in what you leave out.
-4. **Turns.** Link each entry written from a conversation to the turns it came from with `link_entry_to_turns`.
-   `read_session` lists a session's turns with their ids; the session-start note gives this session's id.
+4. **Turns.** Link each entry written from a conversation to the turns it came from: `turnIds` on `write_entry`, or
+   `link_entry_to_turns` for an entry already filed. `read_session` with `agentTool` and `toolSessionId` lists a
+   session's turns with their ids; the session-start note names both for this session.
 5. **Tell the member** in one line what was filed and where.
 6. **Archive only when the member asks** for it, or confirms an entry is wrong or replaced: an archived entry is
    frozen. Call this only when the member asks to retire an entry, or confirms that one is wrong or replaced.

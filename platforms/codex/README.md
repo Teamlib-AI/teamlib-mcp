@@ -1,7 +1,10 @@
-# Teamlib for Codex (not built)
+# Teamlib for Codex
 
-Placeholder. This folder will hold Teamlib's Codex package: a Codex plugin with the librarian protocol and the connector, built from the same `shared/` sources as every
-other platform and released under its own `codex-vX.Y.Z` tag.
+The `teamlib` Codex plugin: Teamlib's connector, the `teamlib:librarian` skill, the commands `$teamlib:setup`,
+`$teamlib:search`, `$teamlib:status`, `$teamlib:help`, `$teamlib:pause` and `$teamlib:resume`, a note at session
+start and a checkpoint every 15 messages. Capture is the separate `teamlib-capture` plugin in
+`platforms/codex-capture`. Install, trust and update: [INSTALL.md](../../INSTALL.md#codex).
 
-Nothing is built here yet, and this README is the only file. Codex gets its own plan when it is promoted
-(TMLIB-80 plan, [phases](https://github.com/Teamlib-AI/teamlib/pull/44)); its package format, install route and update behaviour are checked then.
+Built from `shared/` by `pnpm build`: `.mcp.json`, `skills/` and `hooks/` are generated; the manifest
+(`.codex-plugin/plugin.json`), this README and the CHANGELOG are written by hand. The hook-free variant for the
+public plugin directory is generated into `platforms/codex-directory` from this manifest and the same skills.

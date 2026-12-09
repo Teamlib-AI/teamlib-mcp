@@ -63,7 +63,7 @@ Then turn capture on, unless the member says no:
 
 {{fragment.capture}}
 
-If the member says no, change nothing; {{command.setup}} asks again when they run it.
+If the member says no, {{fragment.captureNo}} {{command.setup}} asks again when they run it.
 
 ## 6. Offer the global instructions block
 

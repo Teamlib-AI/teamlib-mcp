@@ -7,6 +7,8 @@ Claude versions only, in the words members see. Released as `claude-vX.Y.Z` tags
 - `/teamlib:setup` does the whole setup and is safe to run again: checks your sign-in by naming you and your
   organizations, asks once which organization your sessions go to, tells you what capture sends and who can read
   it before turning it on, and offers a global instructions block and auto-update, each only on your yes.
+- The session-start note names this session as Teamlib knows it (agent tool and session id), so the agent can
+  read its turns and link entries to them.
 
 ## 0.3.0 (not released)
 

@@ -13,20 +13,21 @@ const sessionTimeoutMs = 300_000;
 
 describe('Codex session hooks', () => {
   /**
-   * The agent starts each session knowing where Teamlib's rules are and the session's id, which it needs to link
-   * entries to turns: the same id the capture hooks send.
+   * The agent starts each session knowing where Teamlib's rules are and how Teamlib knows the session: the agent
+   * tool and the same session id the capture hooks send, the pair it reads the session's turns by.
    * Simulates: flow 10, step 4 (session start).
    * @see build/test/TESTING.md#flow-10-codex
    */
-  it.fails(
-    'gives the agent the librarian context and the session id',
+  it(
+    'gives the agent the librarian context, the agent tool and the session id',
     async () => {
       const contract = await jsonRead<CaptureContract>(captureContractPath);
       const { calls, modelRequests } = await codexSessionPlay([{ message: 'Hello.' }]);
-      const session = String(calls.find((call) => call.tool === contract.tool)?.arguments.session_id);
+      const session = String(calls.find((call) => call.tool === contract.tool)?.arguments.toolSessionId);
       const [first] = modelRequests;
+      const named = [librarianSkillName, 'agentTool codex', `toolSessionId ${session}`].map((part) => first?.includes(part));
 
-      expect([first?.includes(librarianSkillName), first?.includes(session)]).toEqual([true, true]);
+      expect(named).toEqual([true, true, true]);
     },
     sessionTimeoutMs,
   );
@@ -37,7 +38,7 @@ describe('Codex session hooks', () => {
    * Simulates: flow 10, step 7 (a checkpoint with an interval of 1).
    * @see build/test/TESTING.md#flow-10-codex
    */
-  it.fails(
+  it(
     'asks for the checkpoint once, then lets the turn end',
     async () => {
       const { modelRequests } = await codexSessionPlay([{ message: 'Hello.' }], { CLAUDE_PLUGIN_OPTION_CHECKPOINT_INTERVAL: '1' });

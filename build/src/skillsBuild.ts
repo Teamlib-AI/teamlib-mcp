@@ -11,21 +11,28 @@ const frontmatterPattern = /^---\n[\s\S]*?\n---\n/;
 /**
  * Builds every shared skill for one platform. Each `shared/skills/<skill>/SKILL.md` is filled with the platform's
  * values, and the platform's fragments next to it (`<name>.<platform>.md`) fill its `{{fragment.<name>}}`
- * placeholders, so platform-only wording stays in `shared/` too. Returns the output path inside the platform's skills
- * folder (`<skill>/SKILL.md`) to its content.
- * Used by: the Claude build (flow 2, step 1).
+ * placeholders, so platform-only wording stays in `shared/` too. A variant platform names a `fallback` whose
+ * fragments fill what it has none of, and `skip` leaves skills out. Returns the output path inside the platform's
+ * skills folder (`<skill>/SKILL.md`) to its content.
+ * Used by: pluginBuild, codexDirectoryBuild and genericBuild (flow 2, step 1).
  * @see build/test/TESTING.md#flow-2-build-check
  */
-export async function skillsBuild(repoRoot: string, platform: string, values: TemplateValues): Promise<Map<string, string>> {
+export async function skillsBuild(
+  repoRoot: string,
+  platform: string,
+  values: TemplateValues,
+  { fallback, skip = [] }: { fallback?: string; skip?: string[] } = {},
+): Promise<Map<string, string>> {
   const skills = new Map<string, string>();
   const skillNames = (await readdir(join(repoRoot, sharedSkillsPath), { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !skip.includes(entry.name))
     .map((entry) => entry.name)
     .toSorted();
 
   for (const skillName of skillNames) {
     const skillPath = `${sharedSkillsPath}/${skillName}`;
-    const fragments = await fragmentsRead(repoRoot, skillPath, platform, values);
+    const fallbackFragments = fallback === undefined ? {} : await fragmentsRead(repoRoot, skillPath, fallback, values);
+    const fragments = { ...fallbackFragments, ...(await fragmentsRead(repoRoot, skillPath, platform, values)) };
     const source = await readFile(join(repoRoot, skillPath, 'SKILL.md'), 'utf8');
     const rendered = templateRender(source, { ...values, ...fragments }, `${skillPath}/SKILL.md`);
     skills.set(`${skillName}/SKILL.md`, noticeAdd(rendered, `${skillPath}/SKILL.md`));

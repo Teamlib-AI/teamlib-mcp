@@ -9,38 +9,66 @@ export const connectorPath = 'shared/connector.json';
 /** The shared skills, one folder per skill, each with a platform-neutral `SKILL.md`. */
 export const sharedSkillsPath = 'shared/skills';
 
-/** The Claude plugin folder, as the marketplace entry names it. */
-export const claudeFolder = 'platforms/claude';
-
-/**
- * The parts of the Claude plugin folder the build owns, relative to that folder. Everything else in it (manifest,
- * README, CHANGELOG) is written by hand.
- */
-export const claudeGeneratedRoots = ['.mcp.json', 'skills', 'hooks'];
-
-/** The Claude capture plugin: a second plugin, so that disabling it pauses capture and keeps everything else. */
-export const captureFolder = 'platforms/claude-capture';
-
-/** What the build owns in the capture plugin: its hooks and the session-start notice they print. */
-export const captureGeneratedRoots = ['hooks'];
-
-/** The capture plugin's manifest, read for the version the capture hooks send as their client. */
-export const captureManifestPath = 'platforms/claude-capture/.claude-plugin/plugin.json';
-
-/** The capture plugin's name: setup installs it as teamlib-capture@teamlib, pause disables it. */
+/** The capture plugin's name on every host: setup turns it on, pause turns it off. */
 export const capturePluginName = 'teamlib-capture';
 
-/** The plugin whose MCP server the capture hooks call; hooks name a plugin's server `plugin:<plugin>:<server>`. */
-export const claudePluginName = 'teamlib';
+/**
+ * Each agent host that gets the plugin pair, `teamlib` and `teamlib-capture`, built from the same shared texts and
+ * hook scripts. What differs: folders, how a host names the plugin's MCP tools and server, how a member types a
+ * command, the MCP config's shape, and where the checkpoint is switched.
+ */
+export const hosts = {
+  claude: {
+    /** The teamlib plugin folder; the build owns `generatedRoots` in it, the manifest, README and CHANGELOG are hand-written. */
+    folder: 'platforms/claude',
+    generatedRoots: ['.mcp.json', 'skills', 'hooks'],
+    captureFolder: 'platforms/claude-capture',
+    captureManifestPath: 'platforms/claude-capture/.claude-plugin/plugin.json',
+    /** Claude names a plugin's MCP tools `mcp__plugin_<plugin>_<server>__<tool>`; plugin and server are both `teamlib`. */
+    toolPrefix: 'mcp__plugin_teamlib_teamlib__',
+    /** How the capture hooks name the teamlib plugin's server: `plugin:<plugin>:<server>`. */
+    hookServer: 'plugin:teamlib:teamlib',
+    /** The plugin root in a hook command; Claude Code fills it in. */
+    rootVariable: '${CLAUDE_PLUGIN_ROOT}',
+    commandPrefix: '/teamlib:',
+    checkpointSwitch: '/config, Teamlib',
+  },
+  codex: {
+    folder: 'platforms/codex',
+    generatedRoots: ['.mcp.json', 'skills', 'hooks'],
+    captureFolder: 'platforms/codex-capture',
+    captureManifestPath: 'platforms/codex-capture/.codex-plugin/plugin.json',
+    /** Codex puts a server's tools in the namespace `mcp__<server>`, as `mcp__<server>__<tool>`. */
+    toolPrefix: 'mcp__teamlib__',
+    /** Codex hooks name a plugin's server by its own key. */
+    hookServer: 'teamlib',
+    /** Codex sets PLUGIN_ROOT for a plugin's hook commands; the shell fills it in. */
+    rootVariable: '${PLUGIN_ROOT}',
+    commandPrefix: '$teamlib:',
+    checkpointSwitch: 'disable the Teamlib Stop hook in /hooks',
+  },
+} as const;
+
+/** The hook-free variant of the Codex plugin for the public plugin directory, built from the Codex plugin. */
+export const codexDirectoryFolder = 'platforms/codex-directory';
+
+/** The Codex plugin's manifest, the base of the directory variant's. */
+export const codexManifestPath = 'platforms/codex/.codex-plugin/plugin.json';
+
+/** Skills the directory variant leaves out: without capture there is nothing to pause or resume. */
+export const codexDirectorySkippedSkills = ['pause', 'resume'];
+
+/** The generic entry point for any other agent: one instruction file and the skills with plain tool names. */
+export const genericFolder = 'platforms/generic';
+
+/** The generic instruction file's source. */
+export const genericSetupSourcePath = 'shared/generic/SETUP.md';
 
 /** The shared hook scripts (POSIX sh templates), written once for every platform that runs command hooks. */
 export const hookScriptsPath = 'shared/hooks';
 
 /** The shared hook texts, written once for every platform that runs hooks. */
 export const hookTextsPath = 'shared/hooks/texts.json';
-
-/** Claude names a plugin's MCP tools `mcp__plugin_<plugin>_<server>__<tool>`; plugin and server are both `teamlib`. */
-export const claudeToolPrefix = 'mcp__plugin_teamlib_teamlib__';
 
 /** File names a directory walk never reports: operating-system clutter, not repo content. */
 export const ignoredFileNames = ['.DS_Store'];
@@ -77,7 +105,7 @@ export const toolPhases = ['served', 'mvp', 'next', 'later'] as const;
 export const toolTextRoots = ['shared', 'platforms'];
 
 /** The folders members install from: the marketplace file, the shared sources and every platform package. */
-export const installedRoots = ['.claude-plugin', 'shared', 'platforms'];
+export const installedRoots = ['.claude-plugin', '.agents', 'shared', 'platforms'];
 
 /**
  * Text that is a secret or carries one, in any installed file: an Authorization header or field, a bearer token,
@@ -101,7 +129,7 @@ export const secretPatterns = [
 export const secretJsonKeys = /^(?:headers|authorization|api[-_]?key|x-api-key|access[-_]?token|token|secret|password)$/i;
 
 /** Every platform with a folder in `platforms/`. */
-export const platforms = ['claude', 'claude-capture', 'codex', 'cursor', 'chatgpt', 'gemini'] as const;
+export const platforms = ['claude', 'claude-capture', 'codex', 'codex-capture', 'codex-directory', 'generic', 'cursor', 'chatgpt', 'gemini'] as const;
 
 /** The marketplace file at the repo root, where Claude looks for it. */
 export const marketplacePath = '.claude-plugin/marketplace.json';
@@ -115,6 +143,14 @@ export const builtPlatforms = {
   'claude-capture': {
     manifestPath: 'platforms/claude-capture/.claude-plugin/plugin.json',
     changelogPath: 'platforms/claude-capture/CHANGELOG.md',
+  },
+  codex: {
+    manifestPath: 'platforms/codex/.codex-plugin/plugin.json',
+    changelogPath: 'platforms/codex/CHANGELOG.md',
+  },
+  'codex-capture': {
+    manifestPath: 'platforms/codex-capture/.codex-plugin/plugin.json',
+    changelogPath: 'platforms/codex-capture/CHANGELOG.md',
   },
 };
 

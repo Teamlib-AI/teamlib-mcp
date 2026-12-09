@@ -1,17 +1,19 @@
 {
-  "about": "The capture contract with the Teamlib server: the one place that names the capture tool, its arguments and the pause and turn tools. The build writes the capture hooks from it and the skills name its tools through it, so a rename on the server is a change here plus `pnpm build`. Status: assumed, from the server thread's proposal (TMLIB-122, 2026-12-09); not served yet.",
+  "about": "The capture contract with the Teamlib server: the one place that names the capture tool, its arguments and the pause and turn tools. The build writes the capture hooks from it and the skills name its tools through it, so a rename on the server is a change here plus `pnpm build`. Status: assumed, from Teamlib-AI/teamlib PR 268 (TMLIB-122 design, packages/mcp/src/capture/README.md), pending approval; not served yet.",
   "status": "assumed",
   "tool": "record_turn",
   "arguments": {
-    "session_id": "The agent tool's own session id. One Session on the server per agent session.",
-    "turn_id": "Optional. The agent tool's id for one member message and the answer to it, the same on both parts. Claude Code: prompt_id.",
     "part": "\"prompt\" for the member's message as sent, \"answer\" for the agent's final answer of that turn.",
     "text": "The message or the final answer, word for word.",
-    "client": "Which agent tool sent it, with the capture package's version, such as \"claude-code teamlib-capture/0.1.0\".",
-    "project": "Optional. The last folder name of the working folder only, never a path. Claude Code and Codex MCP-tool hooks pass values unchanged and cannot shorten a path, so their hooks leave it out."
+    "toolSessionId": "The agent tool's own session id. With agentTool and the member it names the Session on the server.",
+    "toolTurnId": "Required over MCP. The agent tool's id for this user message, the same on both parts: the join and idempotency key. Claude Code: prompt_id. Codex: turn_id.",
+    "agentTool": "\"claude-code\", \"codex\" or \"other\".",
+    "agentVersion": "Optional. The agent tool's version, such as \"2.1.337\". MCP-tool hooks get no version to pass, so they leave it out.",
+    "project": "Optional. The last folder name of the working folder only, never a path. Claude Code and Codex MCP-tool hooks pass values unchanged and cannot shorten a path, so their hooks leave it out.",
+    "saidAt": "Optional. When it was said, ISO 8601; the server's time is used without it. The hooks leave it out."
   },
-  "result": "Always {}: on success, on a duplicate, while paused and on a refusal. A hook's tool result can reach the model, so it carries nothing.",
-  "idempotency": "turn_id is the join and idempotency key, sent on both parts. Same session_id, turn_id and part twice stores once; a second answer on a completed turn is ignored and returns {}.",
+  "result": "Always {}: stored, a resend, paused, capture off, over a limit, malformed or timed out. A hook's tool result can reach the model, so it carries nothing; read_capture_status counts the drops by reason.",
+  "idempotency": "toolTurnId is the join and idempotency key, sent on both parts. The same part of the same turn twice stores once; a second answer on a completed turn is ignored and returns {}.",
   "member": "Member and capture organization come from the sign-in and the member's capture settings: resume_capture with orgId sets the organization; the default is the member's default organization. record_turn carries no organization.",
   "tools": {
     "pause": "pause_capture",
@@ -25,8 +27,8 @@
   "toolArguments": {
     "resume_capture": "Optional orgId: the organization captured sessions go to from now on. Setup passes it once; later calls may leave it out.",
     "read_capture_status": "No arguments. Returns paused or not, the capture organization, the last capture and refusals since.",
-    "read_session": "session_id as the hook sent it. Returns the session's turns in order, each with its id.",
-    "link_entry_to_turns": "entryId and turnIds: the turns an entry was written from.",
+    "read_session": "agentTool and toolSessionId as the hooks send them (the session-start note names both), or a sessionId. Returns the session's turns in order, each with the id that link_entry_to_turns and write_entry's turnIds take.",
+    "link_entry_to_turns": "entryId and turnIds: the turns an entry was written from. write_entry takes the same turnIds when it files the entry.",
     "list_entry_turns": "entryId; returns the turns an entry was written from."
   },
   "searchKinds": [
@@ -35,13 +37,13 @@
   ],
   "platforms": {
     "claude": {
-      "client": "claude-code",
+      "agentTool": "claude-code",
       "parts": {
         "prompt": {
           "event": "UserPromptSubmit",
           "input": {
-            "session_id": "${session_id}",
-            "turn_id": "${prompt_id}",
+            "toolSessionId": "${session_id}",
+            "toolTurnId": "${prompt_id}",
             "part": "prompt",
             "text": "${prompt}"
           }
@@ -49,8 +51,32 @@
         "answer": {
           "event": "Stop",
           "input": {
-            "session_id": "${session_id}",
-            "turn_id": "${prompt_id}",
+            "toolSessionId": "${session_id}",
+            "toolTurnId": "${prompt_id}",
+            "part": "answer",
+            "text": "${last_assistant_message}"
+          }
+        }
+      },
+      "timeoutSeconds": 5
+    },
+    "codex": {
+      "agentTool": "codex",
+      "parts": {
+        "prompt": {
+          "event": "UserPromptSubmit",
+          "input": {
+            "toolSessionId": "${session_id}",
+            "toolTurnId": "${turn_id}",
+            "part": "prompt",
+            "text": "${prompt}"
+          }
+        },
+        "answer": {
+          "event": "Stop",
+          "input": {
+            "toolSessionId": "${session_id}",
+            "toolTurnId": "${turn_id}",
             "part": "answer",
             "text": "${last_assistant_message}"
           }
@@ -59,5 +85,6 @@
       "timeoutSeconds": 5
     }
   },
-  "paused": "While paused, record_turn stores nothing and returns {}."
+  "paused": "While paused, record_turn stores nothing and returns {}.",
+  "rateLimit": "About 60 record_turn calls a minute per member, far above a person; past it sends are dropped, still returning {}."
 }

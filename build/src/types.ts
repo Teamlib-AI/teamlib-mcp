@@ -75,8 +75,17 @@ export interface ToolNameProblem {
   problem: 'unknown' | 'phase-not-reached';
 }
 
-/** A platform with a folder in `platforms/`; only `claude` is built. */
-export type Platform = 'claude' | 'claude-capture' | 'codex' | 'cursor' | 'chatgpt' | 'gemini';
+/** A platform with a folder in `platforms/`. */
+export type Platform =
+  | 'claude'
+  | 'claude-capture'
+  | 'codex'
+  | 'codex-capture'
+  | 'codex-directory'
+  | 'generic'
+  | 'cursor'
+  | 'chatgpt'
+  | 'gemini';
 
 /** One platform's side of a PR, as the version-bump check sees it. */
 export interface PlatformChange {
@@ -118,7 +127,10 @@ export interface CapturePart {
 export interface CaptureContract {
   status: string;
   tool: string;
-  tools: { pause: string; resume: string; status: string; sessionRead: string; turnRead: string; link: string };
+  tools: Record<string, string>;
   searchKinds: string[];
-  platforms: Record<string, { client: string; parts: Record<string, CapturePart>; timeoutSeconds: number }>;
+  platforms: Record<string, { agentTool: string; parts: Record<string, CapturePart>; timeoutSeconds: number }>;
 }
+
+/** An agent host that gets the plugin pair built from the shared texts: a key of `hosts` in constants. */
+export type Host = 'claude' | 'codex';

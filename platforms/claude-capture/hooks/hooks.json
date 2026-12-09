@@ -1,5 +1,5 @@
 {
-  "description": "Teamlib capture: sends each member message and the final answer to record_turn on the teamlib server, word for word. Disable this plugin to pause.",
+  "description": "Teamlib capture: sends each member message and the final answer to record_turn on the teamlib server, word for word. Turn this plugin off to pause.",
   "hooks": {
     "SessionStart": [
       {
@@ -21,11 +21,11 @@
             "server": "plugin:teamlib:teamlib",
             "tool": "record_turn",
             "input": {
-              "session_id": "${session_id}",
-              "turn_id": "${prompt_id}",
+              "toolSessionId": "${session_id}",
+              "toolTurnId": "${prompt_id}",
               "part": "prompt",
               "text": "${prompt}",
-              "client": "claude-code teamlib-capture/0.2.0"
+              "agentTool": "claude-code"
             },
             "timeout": 5
           }
@@ -40,11 +40,11 @@
             "server": "plugin:teamlib:teamlib",
             "tool": "record_turn",
             "input": {
-              "session_id": "${session_id}",
-              "turn_id": "${prompt_id}",
+              "toolSessionId": "${session_id}",
+              "toolTurnId": "${prompt_id}",
               "part": "answer",
               "text": "${last_assistant_message}",
-              "client": "claude-code teamlib-capture/0.2.0"
+              "agentTool": "claude-code"
             },
             "timeout": 5
           }

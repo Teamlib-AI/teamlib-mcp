@@ -13,16 +13,18 @@ const sessionId = 'test-session';
 
 describe('session-start note', () => {
   /**
-   * A new session learns that Teamlib is there, where the librarian's rules are, and its own session id, which
-   * the agent passes when it links entries to the turns they came from.
+   * A new session learns that Teamlib is there, where the librarian's rules are, and how Teamlib knows this
+   * session: the agent tool and its session id, the pair the agent reads the session's turns by when it links
+   * entries to the turns they came from.
    * Simulates: flow 6, step 1 (SessionStart with source "startup").
    * @see build/test/TESTING.md#flow-6-session-start-note
    * @see https://github.com/Teamlib-AI/teamlib/pull/250
    */
-  it('gives the agent the librarian context and the session id', async () => {
+  it('gives the agent the librarian context, the agent tool and the session id', async () => {
     const { context } = await hookRun('SessionStart', { source: 'startup' });
+    const named = [librarianSkillName, 'agentTool claude-code', `toolSessionId ${sessionId}`].map((part) => context?.includes(part));
 
-    expect([context?.includes(librarianSkillName), context?.includes(sessionId)]).toEqual([true, true]);
+    expect(named).toEqual([true, true, true]);
   });
 
   /**

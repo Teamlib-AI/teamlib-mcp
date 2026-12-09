@@ -25,7 +25,7 @@ describe('install guide', () => {
    * Simulates: flow 10, step 2 (the member reads the guide).
    * @see build/test/TESTING.md#flow-10-codex
    */
-  it.fails('gives the Codex install line, with the sign-in right after', async () => {
+  it('gives the Codex install line, with the sign-in right after', async () => {
     const guide = await readFile(join(repoRoot, installGuidePath), 'utf8');
 
     expect(guide).toContain(codexInstallLine);

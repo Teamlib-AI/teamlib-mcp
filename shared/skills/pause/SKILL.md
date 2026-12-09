@@ -8,13 +8,11 @@ disable-model-invocation: true
 
 The member asked to pause capture. Do both steps, then report.
 
-1. **This machine.** Run `claude plugin disable {{capturePlugin}}@teamlib`. A disabled plugin runs no hooks, so
-   from the next session on nothing leaves this machine. If it says the plugin is not installed, capture was never
-   on here: say so and skip to step 2.
+1. **This machine.** {{fragment.machine}}
 2. **The server.** Call `{{tools.pause}}`. Teamlib then drops anything still sent, on this and every other machine
    of the member, until they resume.
 3. **Report** plainly, in these words or close to them: "Capture is paused here and on Teamlib's server. It stops
-   fully once you type `/reload-plugins` or start a new session. Until then this session's hooks may still send a
+   fully {{fragment.stops}}. Until then this session's hooks may still send a
    message or an answer, and Teamlib discards what arrives, so nothing is kept. {{command.resume}} turns it back
    on."
 

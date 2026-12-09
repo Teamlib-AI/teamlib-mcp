@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "teamlib": {
+      "url": "https://api.teamlib.ai/mcp"
+    }
+  }
+}

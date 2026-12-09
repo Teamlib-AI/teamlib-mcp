@@ -31,7 +31,7 @@ describe('capture', () => {
       const { calls } = await sessionPlay([{ message: memberMessage }]);
       const sent = calls
         .filter((call) => call.tool === contract.tool)
-        .map(({ arguments: { part, text, session_id: session, turn_id: turn } }) => ({ part, text, session, turn }));
+        .map(({ arguments: { part, text, toolSessionId: session, toolTurnId: turn } }) => ({ part, text, session, turn }));
       const [first] = sent;
 
       expect(sent).toEqual([
@@ -43,7 +43,7 @@ describe('capture', () => {
   );
 
   /**
-   * A captured turn carries only the turn: session, turn id, part, text and client. No working folder or other path
+   * A captured turn carries only the turn: the agent tool, its session and turn ids, part and text. No working folder or other path
    * from the member's machine is sent; a hook can pass a value only as it is, so the path is left out entirely.
    * Simulates: flow 5, step 2 (what one hook call sends).
    * @see build/test/TESTING.md#flow-5-capture
@@ -56,8 +56,8 @@ describe('capture', () => {
       const fields = calls.filter((call) => call.tool === contract.tool).map((call) => Object.keys(call.arguments).toSorted());
 
       expect(fields).toEqual([
-        ['client', 'part', 'session_id', 'text', 'turn_id'],
-        ['client', 'part', 'session_id', 'text', 'turn_id'],
+        ['agentTool', 'part', 'text', 'toolSessionId', 'toolTurnId'],
+        ['agentTool', 'part', 'text', 'toolSessionId', 'toolTurnId'],
       ]);
     },
     sessionTimeoutMs,
