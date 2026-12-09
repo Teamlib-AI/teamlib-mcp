@@ -64,6 +64,12 @@ export const genericFolder = 'platforms/generic';
 /** The generic instruction file's source. */
 export const genericSetupSourcePath = 'shared/generic/SETUP.md';
 
+/** Skills the generic entry point leaves out: its SETUP.md does setup, pause and resume. */
+export const genericSkippedSkills = ['setup', 'pause', 'resume'];
+
+/** The setup skill, whose global instructions block the generic SETUP.md offers too. */
+export const setupSkillSourcePath = 'shared/skills/setup/SKILL.md';
+
 /** The shared hook scripts (POSIX sh templates), written once for every platform that runs command hooks. */
 export const hookScriptsPath = 'shared/hooks';
 
