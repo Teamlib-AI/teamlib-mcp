@@ -2,6 +2,12 @@
 
 Claude versions only, in the words members see. Released as `claude-vX.Y.Z` tags.
 
+## 0.4.0 (not released)
+
+- `/teamlib:setup` does the whole setup and is safe to run again: checks your sign-in by naming you and your
+  organizations, asks once which organization your sessions go to, tells you what capture sends and who can read
+  it before turning it on, and offers a global instructions block and auto-update, each only on your yes.
+
 ## 0.3.0 (not released)
 
 - The `teamlib:librarian` skill: the agent searches Teamlib's entries and captured conversations before answering

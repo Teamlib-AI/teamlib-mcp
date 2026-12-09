@@ -1,24 +1,27 @@
 ---
 name: setup
-description: Connect Teamlib and check that it works. Use when the member asks how to connect, sign in to or set up Teamlib, when Teamlib's tools are missing or keep asking for sign-in, when a Teamlib call fails with 401, "not connected" or a timeout, or when the member asks which organizations and libraries they can reach.
+description: Set up Teamlib, or check that it still works. Use when the member asks how to connect, sign in to or set up Teamlib, turn capture on, or which organizations they can reach; when Teamlib's tools are missing or keep asking for sign-in; or when a Teamlib call fails with 401, "not connected" or a timeout.
 ---
 
 <!-- Generated from shared/skills/setup/SKILL.md by `pnpm build`. Edit that file, not this one. -->
 
 # Set up Teamlib
 
-Teamlib keeps your team's decisions, rules, preferences and how-tos as entries in shared libraries, so every member's agent can find them and file new ones. This skill connects the agent to Teamlib, signs the member in, checks the connection and
-fixes the common failures. Nothing is installed on the machine: Teamlib is a remote MCP server at
-`https://api.teamlib.ai/mcp`.
+Teamlib keeps your team's decisions, rules, preferences and how-tos as entries in shared libraries, so every member's agent can find them and file new ones. This skill signs the member in, checks the sign-in, picks the organization their sessions
+go to, turns capture on after saying what it sends, and offers two small extras. Teamlib itself is a remote MCP
+server at `https://api.teamlib.ai/mcp`.
 
-Teamlib receives only what a tool call sends: the entry being filed, or the library or entry being asked for. Sign-in is OAuth through the server; the plugin holds no token, key or header.
+**Safe to run again.** Every step first looks at what is already there and changes only what is missing. Never
+reinstall, reconfigure or ask again about something that already works or was already answered.
+
+Teamlib receives only what is sent to it: the tool calls the agent makes, such as the entry being filed or the search being run, and, while capture is on, each message the member sends and the agent's final answer. Sign-in is OAuth through the server; nothing on the machine holds a Teamlib token, key or header.
 
 ## 1. Look before changing anything
 
-- Check whether the seven Teamlib tools are available: `list_libraries`, `list_entries`, `read_entry`,
-  `write_entry`, `search_catalog`, `archive_entry` and `create_library`. In Claude their full names are `mcp__plugin_teamlib_teamlib__list_libraries` and so on.
+- Check whether the Teamlib tools are available, such as `list_organizations` and `search_catalog`.
+  In Claude their full names are `mcp__plugin_teamlib_teamlib__list_libraries` and so on.
 - Tools can be deferred until they are needed. Search for them by name before deciding they are missing.
-- If the tools are there, go to step 3. Never reinstall or reconfigure a connection that already works.
+- If they are there, go to step 3.
 
 ## 2. Connect and sign in
 
@@ -35,19 +38,77 @@ tab, connects Teamlib and signs in.
 Never add an `Authorization` header, a token or a key to any MCP configuration, and never ask the member to paste
 one into the chat. Teamlib signs members in with OAuth through the server; a header would switch that off.
 
-## 3. Check the connection
+## 3. Check the sign-in with a real read
 
-Call `list_libraries`. Its answer is a JSON object: `ownOrgId`, the member's own organization, and `libraries`,
-every library of the organizations the member belongs to, each with its `orgId`, and `isDefault` marking each
-organization's default library. Archived libraries are left out. A member can belong to several organizations, such
-as their own and their team's; Teamlib keeps them apart, and a member only sees libraries of organizations they belong
-to. Every member has a private library, the default library of `ownOrgId`, that only they can read. New entries go
-there unless the member names a team library.
+A working connection is an answer from Teamlib, not an installed plugin.
 
-A working connection is a `list_libraries` answer. Installing the plugin alone does not prove that Teamlib is
-connected.
+1. Call `list_organizations`: the member's organizations, their role in each and which one is their default.
+2. For one of them, call `list_members` with its `orgId`; the member is the one with `isSelf` true, which gives their
+   name.
+3. Tell the member in one line: "Signed in to Teamlib as <name>, member of <organizations>."
 
-## 4. Fix common failures
+If either call fails, go to step 8.
+
+## 4. The capture organization
+
+Captured sessions go to one organization per member, the same on every machine; Teamlib keeps it.
+
+1. Call `read_capture_status`. If it names a capture organization, keep it and go to step 5: never ask twice.
+2. With one organization, that one is the capture organization.
+3. With more than one organization, ask the member once which one their sessions go to, naming each with its
+   kind (private or team). Then call `resume_capture` with that organization's `orgId`; Teamlib keeps the choice.
+
+## 5. Capture: say what it sends, then turn it on
+
+Before capture starts, tell the member plainly, in your own short words:
+
+> While capture is on, each message you send and the agent's final answer go to Teamlib word for word, into
+> <capture organization>. Every member of <capture organization> can read them, search them and see that they
+> are yours. Tool calls and their output, thinking, the agent's in-between text, sub-agents and attachments are not
+> sent. You can pause it at any time with /teamlib:pause, and see its state with /teamlib:status.
+
+Then turn capture on, unless the member says no:
+
+1. Run `claude plugin list --json` and look for `teamlib-capture@teamlib`.
+   - Installed and enabled: capture is already on; change nothing.
+   - Installed but disabled: the member paused it. Leave it paused and mention /teamlib:resume.
+   - Not installed: run `claude plugin install teamlib-capture@teamlib --scope user`.
+2. After an install, the member types `/reload-plugins` (or starts a new session) for capture to start in this
+   session.
+
+If the member says no, change nothing; /teamlib:setup asks again when they run it.
+
+## 6. Offer the global instructions block
+
+Some members want every session, including ones in other folders, to know Teamlib is there. Offer this block, show
+it word for word first, and write it only on a yes:
+
+```markdown
+<!-- teamlib:start -->
+## Teamlib
+Teamlib is my team's shared memory. Before answering about past work, decisions, rules, people or projects,
+search it; file decisions and rules there as entries (the teamlib:librarian skill has the rules).
+<!-- teamlib:end -->
+```
+
+- Write it only on their yes, at the end of `~/.claude/CLAUDE.md`, keeping everything else in that file as it is.
+- If the file already holds `<!-- teamlib:start -->`, it was added before: leave it and do not offer it again.
+- To remove it later, delete the lines from `<!-- teamlib:start -->` to `<!-- teamlib:end -->`.
+
+## 7. Updates
+
+Teamlib's plugins update only when their marketplace, `teamlib`, has auto-update on; it is off by default for
+marketplaces outside Anthropic's own.
+
+- Ask the member whether to turn auto-update on. On their yes, either they turn it on themselves (`/plugin`,
+  Marketplaces tab, `teamlib`, auto-update on), or you set `"autoUpdate": true` on the `teamlib` entry under
+  `extraKnownMarketplaces` in `~/.claude/settings.json`, keeping every other setting as it is. If it is already
+  true, say so and change nothing.
+- If they say no, show the one manual step for later, run in a terminal:
+  `claude plugin marketplace update teamlib && claude plugin update teamlib@teamlib && claude plugin update teamlib-capture@teamlib`.
+- New versions load in the next session, or after `/reload-plugins`.
+
+## 8. Fix common failures
 
 - **Sign-in again and again, or 401 after signing in:** the sign-in has expired or was refused. Sign in again as in
   step 2. If it keeps failing, the member checks that they use the account their team invited.
@@ -55,11 +116,11 @@ connected.
   network allowlist must let it through. Retry once the network is fixed; never switch to another address.
 - **Unknown tool for an older tool name:** the agent is also connected to Teamlib's old address. Keep only this
   connection and remove the old one.
-- **No libraries in the answer:** the member's first Teamlib call creates their own organization and private
-  library; call `list_libraries` again. To see a team's libraries, an admin of that organization adds the member to it.
+- **No organizations in the answer:** the member's first Teamlib call creates their own organization; call
+  `list_organizations` again. To join a team's organization, an admin of it adds the member.
 - **A call refused as invalid:** Teamlib refuses fields a tool does not list and ids that are not UUIDs. Use only
-  the fields in the tool's schema, with ids from `list_libraries`, `list_entries` or `search_catalog`.
-- **Two memories:** another memory connector next to Teamlib gives the agent two places to look. The member decides
+  the fields in the tool's schema, with ids Teamlib returned.
+- **Two memories:** another memory tool next to Teamlib gives the agent two places to look. The member decides
   which one keeps the team's entries.
 
 In Claude:
@@ -71,7 +132,8 @@ In Claude:
 - **Stuck on an old sign-in:** in `/mcp`, clear the authentication of the `teamlib` server and sign in
   again.
 
-## 5. Report readiness
+## 9. Report
 
-Tell the member in a few lines: whether Teamlib is connected, which organizations and libraries they can reach, which
-library is the default, and anything still to fix. Never print a token, a cookie or a sign-in link that carries one.
+Tell the member in a few lines: signed in as whom, the capture organization, whether capture is on, whether the
+global block and auto-update are on, and anything still to fix. Never print a token, a cookie or a sign-in link that
+carries one.

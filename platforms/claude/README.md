@@ -1,38 +1,34 @@
 # Teamlib for Claude
 
 The Claude plugin `teamlib`, for Claude Code, Cowork and claude.ai chat. It connects Claude to Teamlib, your team's
-shared library of decisions, rules, preferences and how-tos, and adds the `teamlib:setup` skill to sign in and check
-the connection. The `librarian` skill and the hooks come in a later version.
+shared memory: the agent searches it before answering about past work and files decisions, rules and a note of each
+session there as entries. Automatic capture of your messages is the separate plugin
+[`teamlib-capture`](../claude-capture/README.md), which `/teamlib:setup` installs after telling you what it sends.
 
-## Install
-
-```text
-/plugin install teamlib --marketplace Teamlib-AI/teamlib-mcp
-```
-
-The repo is private for now, so Claude Code clones it with your own git credentials: sign in with `gh auth login`
-once. Then make any Teamlib tool call, or run `/mcp` and authenticate the `teamlib` server, and sign in in the
-browser. Ask Claude "how do I connect Teamlib?" to run the setup skill.
-
-Updates: Claude Code keeps the installed version until this plugin's version changes. Turn on auto-update for the
-`teamlib` marketplace in `/plugin` to get new versions without running `/plugin update`.
+Install, update, pause and removal: [INSTALL.md](../../INSTALL.md).
 
 ## What it contains
 
 | Part | What it does |
 | --- | --- |
 | MCP server `teamlib` | Remote, type http, `https://api.teamlib.ai/mcp`. Sign-in is OAuth through the server: no token, key or header in the plugin. Its tools appear as `mcp__plugin_teamlib_teamlib__<tool>`. |
-| Skill `teamlib:setup` | Connect, sign in, check the connection with `list_libraries`, fix common failures. |
+| Skill `teamlib:librarian` | Used by the agent: search entries and captured conversations before answering about past work; file decisions, rules and session notes as entries with their facts and links to the conversation; archive only when asked. |
+| Commands | `/teamlib:setup`, `/teamlib:search`, `/teamlib:status`, `/teamlib:help`, `/teamlib:pause`, `/teamlib:resume`. |
+| Hook at session start | After start, resume, `/clear` and compaction: tells the agent where Teamlib's rules are and this session's id, and tells you whether checkpoints are on. |
+| Hook at the end of each turn | The checkpoint: every 15 of your messages asks the agent once to file the session note and decisions. |
+| Hook at session end | Removes this session's message count from the plugin's data folder. |
+
+The three hooks are short POSIX shell scripts in `hooks/`, run with `sh`. They read only their input, the plugin's
+options and its data folder, and call no network: no conversation text leaves the machine through them.
+
+## Options
+
+In `/config`, under Teamlib: **Checkpoints** (on by default) and **Checkpoint interval** (15 of your messages).
 
 ## What it sends where
 
-Only Teamlib tool calls reach Teamlib, at `api.teamlib.ai`: the entry being filed, or the library or entry being
-asked for. The plugin has no hooks and runs nothing on your machine.
-
-## Switch it off
-
-`/plugin`, then disable or uninstall `teamlib`. To keep the plugin but stop the connection, disable the `teamlib`
-server in `/mcp`.
+Only the agent's Teamlib tool calls reach Teamlib, at `api.teamlib.ai`: the entry being filed, the search being run,
+the library or entry being asked for. Capture, if you turned it on, is the `teamlib-capture` plugin's.
 
 ## For maintainers
 

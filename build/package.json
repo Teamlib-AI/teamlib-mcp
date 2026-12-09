@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Builds every platform package from shared/ and runs the repo checks: build check, tool names, versions, release tags, secrets.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "compile": "tsc --noEmit",

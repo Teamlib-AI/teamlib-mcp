@@ -7,7 +7,7 @@ the checks CI runs on every PR and tag. Every test is `it.fails` until a solutio
 flips it to `it`. Process: Teamlib-AI/teamlib `docs/2026-11-26-engineering-process.md`.
 
 Phase 2 (automatic capture, the session-start note, the checkpoint, the `librarian` skill, setup and the commands)
-is below, from [Phase 2 behaviour](#phase-2-behaviour) on: flows 5 to 9, all `it.fails` until its solution PRs. Its
+is below, from [Phase 2 behaviour](#phase-2-behaviour) on: flows 5 to 9, built by the TMLIB-117 PRs 9 to 13. Its
 design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-09 on top.
 
 ## Flow 1: install (Claude)
@@ -161,8 +161,8 @@ The Claude plugin validate test passes from PR 3 on, before the manifest exists:
 
 - The sync step's reading of Teamlib-AI/teamlib (clone, install, `tools/list`): it reads another repo; its output
   is covered by flow 3, step 1, and its join of plan and server by variation C.
-- Rows of flows 1 and 3 that phase 2 added or changed are `it.fails` until their phase 2 solution PR, though the
-  status table below lists the phase 1 PRs.
+- Rows of flows 1 and 3 that phase 2 added or changed were flipped by the phase 2 solution PRs (TMLIB-117, 9 to 13),
+  though the status table below lists the phase 1 PRs.
 - The GitHub workflows that run these checks on PRs and tags: they arrive with the solution, as cheap jobs.
 - Install in Cowork and claude.ai chat, and auto-update: phase 3, tested by hand.
 - Placeholder platform folders (Codex, Cursor, ChatGPT, Gemini): a README each, nothing to test.
@@ -183,7 +183,8 @@ The Claude plugin validate test passes from PR 3 on, before the manifest exists:
 The expected behaviour of phase 2: Teamlib-AI/teamlib PR 250 (TMLIB-117, plugin parity with MemPalace) with
 Vitali's decisions of 2026-12-09. Every session is captured raw and automatically, the agent recalls before it answers
 about past work and writes entries as the readable digest of the turns, and setup turns all of it on with a plain
-disclosure. Every test here is `it.fails` until a phase 2 solution PR builds what it asks for.
+disclosure. Each test here was `it.fails` until a phase 2 solution PR built what it asks for: tool mirror (PR 9),
+capture (PR 10), session hooks and checkpoint (PR 11), librarian and commands (PR 12), setup and install (PR 13).
 
 How the pieces fit:
 
