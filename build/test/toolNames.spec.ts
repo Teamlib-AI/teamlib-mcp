@@ -112,8 +112,36 @@ describe('tool names', () => {
   it("accepts the capture contract's tools before the server serves them", async () => {
     const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
     const copyRoot = await repoCopy();
-    await writeFile(join(copyRoot, extraTextPath), 'Pause it with `pause_capture`.\n');
+    await writeFile(join(copyRoot, extraTextPath), 'Pause it with `pause_capture`, through `run_tool`.\n');
 
     expect(await toolNamesCheck(copyRoot)).toEqual([]);
+  });
+
+  /**
+   * Teamlib lists only its everyday tools and the two discovery tools (server PR 273, assumed in
+   * shared/toolList.json); a text may name `find_tools` and `run_tool` before the server serves them.
+   * Simulates: flow 3, variation E (a skill says how to reach the other tools).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it('accepts the discovery tools before the server serves them', async () => {
+    const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
+    const copyRoot = await repoCopy();
+    await writeFile(join(copyRoot, extraTextPath), 'Find it with `find_tools`, then run it with `run_tool`.\n');
+
+    expect(await toolNamesCheck(copyRoot)).toEqual([]);
+  });
+
+  /**
+   * A hidden tool is not in the agent's tool list, so a text that names one must also say to run it through
+   * `run_tool`; otherwise the agent looks for a tool it does not have.
+   * Simulates: flow 3, variation F (a skill says `list_members` and nothing about `run_tool`).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it('refuses a hidden tool named without the way to run it', async () => {
+    const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
+    const copyRoot = await repoCopy();
+    await writeFile(join(copyRoot, extraTextPath), 'Name the member with `list_members`.\n');
+
+    expect(await toolNamesCheck(copyRoot)).toEqual([{ file: extraTextPath, tool: 'list_members', problem: 'hidden-without-run' }]);
   });
 });

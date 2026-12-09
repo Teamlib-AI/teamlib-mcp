@@ -28,6 +28,18 @@ describe('session-start note', () => {
   });
 
   /**
+   * Teamlib lists only its everyday tools; the agent learns at the start that it finds the others with `find_tools`
+   * and runs them with `run_tool` (server PR 273).
+   * Simulates: flow 6, step 1 (SessionStart with source "startup").
+   * @see build/test/TESTING.md#flow-6-session-start-note
+   */
+  it('tells the agent how to reach the tools Teamlib does not list', async () => {
+    const { context } = await hookRun('SessionStart', { source: 'startup' });
+
+    expect([context?.includes('find_tools'), context?.includes('run_tool')]).toEqual([true, true]);
+  });
+
+  /**
    * Compaction drops the start of the conversation, so the context comes again after it.
    * Simulates: flow 6, step 1 (SessionStart with source "compact").
    * @see build/test/TESTING.md#flow-6-session-start-note
