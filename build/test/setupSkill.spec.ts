@@ -51,6 +51,18 @@ describe('setup skill', () => {
   });
 
   /**
+   * The disclosure also says the working folder's path is sent so the project can be named, and that Teamlib keeps
+   * only its last folder name (Vitali via the coordinator, 2026-12-09).
+   * Simulates: flow 9, step 4 (disclosure).
+   * @see build/test/TESTING.md#flow-9-setup-and-commands
+   */
+  it('says the folder path is sent and only its last folder name is kept', async () => {
+    const { body } = await skillRead(setupSkillPath);
+
+    expect(/folder path[^.]*sent[^.]*only the last folder name[^.]*kept/i.test(body)).toBe(true);
+  });
+
+  /**
    * The global instructions block is shown first and written only on the member's yes, between markers, so it can
    * be found and removed again.
    * Simulates: flow 9, step 5 (the member is offered the block).

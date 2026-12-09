@@ -44,6 +44,7 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | 2    | `marketplace.spec.ts`         | makes the capture plugin need teamlib, so pausing capture keeps recall |
 | 2    | `marketplace.spec.ts`         | installs both plugins with one line, capture off until setup turns it on |
 | 2    | `installGuide.spec.ts`        | gives the one install line that installs both plugins       |
+| 2    | `installGuide.spec.ts`        | says the folder path is sent and only its last folder name is kept |
 | 2    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict for the capture plugin |
 | 3    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict                      |
 | 4    | `claudePlugin.spec.ts`        | connects to https://api.teamlib.ai/mcp over http, with no headers |
@@ -239,7 +240,8 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
     v
  [2] the model answers ----> Stop ------------------> record_turn(part "answer",   -->  turn completed
     |                                                    same toolSessionId, toolTurnId)  answers {}
-    |                        only agentTool, toolSessionId, toolTurnId, part and text: no working folder or path
+    |                        agentTool, toolSessionId, toolTurnId, part, text and project (the working folder's
+    |                        path; the server keeps its last folder name), nothing else
     v
  [3] next message: same as 1, a new toolTurnId; the model never sees what capture sent or got back
     |
@@ -252,7 +254,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | Step | Test file            | Test name                                                                  |
 | ---- | -------------------- | -------------------------------------------------------------------------- |
 | 1, 2 | `capture.spec.ts`    | sends the member's message and the final answer word for word, as one turn |
-| 2    | `capture.spec.ts`    | sends only the turn, never the working folder                              |
+| 2    | `capture.spec.ts`    | sends the turn and the working folder as the project, nothing else                              |
 | 4    | `capture.spec.ts`    | sends nothing more once the member pauses capture                          |
 | A    | `capture.spec.ts`    | answers the member while Teamlib is unreachable                            |
 | -    | `claudePlugin.spec.ts` | keeps conversation text out of the teamlib plugin's own hooks            |
@@ -369,6 +371,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | 2    | `setupSkill.spec.ts`  | checks the sign-in with a real read that names the member and their organizations |
 | 3    | `setupSkill.spec.ts`  | asks once which organization captured sessions go to                      |
 | 4    | `setupSkill.spec.ts`  | discloses what is captured and who can read it before capture starts      |
+| 4    | `setupSkill.spec.ts`  | says the folder path is sent and only its last folder name is kept        |
 | 5    | `setupSkill.spec.ts`  | writes the global instructions block only on a yes, between markers       |
 | 6    | `setupSkill.spec.ts`  | turns on auto-update or shows the manual step                             |
 | -    | `commands.spec.ts`    | ships setup, search, status, help, pause and resume as commands           |
@@ -396,7 +399,7 @@ Codex CLI with a fake Responses API, so they cost nothing.
  [5] $teamlib:setup  ----------> sign-in check, capture organization, disclosure, then: trust the Teamlib hooks
     |                            once in /hooks (capture starts), global block on a yes, manual updates
  [6] message + answer ---------> UserPromptSubmit / Stop (teamlib-capture): record_turn, word for word, Codex's
-    |                            toolTurnId on both parts, no path
+    |                            toolTurnId on both parts, the folder path as project
  [7] every 15 messages --------> Stop (teamlib): checkpoint ask once, then the turn ends
  [8] $teamlib:pause  ----------> teamlib-capture enabled = false in ~/.codex/config.toml + pause_capture;
     |                            the next session sends nothing
@@ -416,7 +419,7 @@ Codex CLI with a fake Responses API, so they cost nothing.
 | 4    | `codexPlugin.spec.ts`      | keeps every command but setup out of implicit invocation                  |
 | 3, 5 | `codexPlugin.spec.ts`      | tells the member to sign in right after install and to trust the hooks once |
 | 6    | `codexCapture.spec.ts`     | sends the member's message and the final answer word for word, as one turn |
-| 6    | `codexCapture.spec.ts`     | sends only the turn, never the working folder                             |
+| 6    | `codexCapture.spec.ts`     | sends the turn and the working folder as the project, nothing else                             |
 | 7    | `codexSession.spec.ts`     | asks for the checkpoint once, then lets the turn end                      |
 | 8    | `codexCapture.spec.ts`     | sends nothing more once the member pauses capture                         |
 | 8    | `codexPlugin.spec.ts`      | pauses capture in the Codex config and on the server                      |
@@ -484,6 +487,8 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
    what was filed, as the design shows.
 6. **The tool mirror:** a served tool the plan does not name is mirrored instead of stopping the sync (variation C):
    main serves nine tools the plan's table does not list, and the server is what the agent actually sees.
+- 2026-12-09, coordinator for Vitali: the hooks send the working folder's full path as `project` (a hook cannot
+  shorten it) and the server keeps only its last folder name; setup's disclosure and INSTALL.md say so.
 - 2026-12-09, coordinator for Vitali: one line installs everything. The line names `teamlib-capture`, whose
   dependency installs `teamlib`; the capture plugin sets `defaultEnabled: false`, so capture starts off and setup
   enables it after the disclosure. (A `teamlib` that depended on capture would make pausing impossible: Claude Code

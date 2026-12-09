@@ -41,21 +41,26 @@ describe('Codex capture', () => {
   );
 
   /**
-   * A captured turn carries only the turn: no working folder or other path.
-   * Simulates: flow 10, step 6 (what one hook call sends).
+   * A captured turn carries the turn and the working folder's path as the project, nothing else. The hook passes
+   * the path as it is (a hook cannot shorten it) and Teamlib keeps only its last folder name (Vitali via the
+   * coordinator, 2026-12-09; server PR 268 trims it).
+   * Simulates: flow 10, what one hook call sends.
    * @see build/test/TESTING.md#flow-10-codex
    */
   it(
-    'sends only the turn, never the working folder',
+    'sends the turn and the working folder as the project, nothing else',
     async () => {
       const contract = await jsonRead<CaptureContract>(captureContractPath);
       const { calls } = await codexSessionPlay([{ message: memberMessage }]);
-      const fields = calls.filter((call) => call.tool === contract.tool).map((call) => Object.keys(call.arguments).toSorted());
+      const sends = calls.filter((call) => call.tool === contract.tool);
+      const fields = sends.map((call) => Object.keys(call.arguments).toSorted());
+      const projects = new Set(sends.map((call) => String(call.arguments.project)));
 
       expect(fields).toEqual([
-        ['agentTool', 'part', 'text', 'toolSessionId', 'toolTurnId'],
-        ['agentTool', 'part', 'text', 'toolSessionId', 'toolTurnId'],
+        ['agentTool', 'part', 'project', 'text', 'toolSessionId', 'toolTurnId'],
+        ['agentTool', 'part', 'project', 'text', 'toolSessionId', 'toolTurnId'],
       ]);
+      expect([projects.size, [...projects].every((project) => project.startsWith('/'))]).toEqual([1, true]);
     },
     sessionTimeoutMs,
   );
