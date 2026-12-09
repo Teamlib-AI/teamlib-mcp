@@ -59,7 +59,7 @@ describe('setup skill', () => {
   it('says the folder path is sent and only its last folder name is kept', async () => {
     const { body } = await skillRead(setupSkillPath);
 
-    expect(/folder path[^.]*sent[^.]*only the last folder name[^.]*kept/i.test(body)).toBe(true);
+    expect(/folder's path[^.]*sent[^.]*only the last folder name[^.]*kept/i.test(body)).toBe(true);
   });
 
   /**

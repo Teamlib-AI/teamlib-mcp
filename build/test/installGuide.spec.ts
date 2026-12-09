@@ -39,6 +39,6 @@ describe('install guide', () => {
   it('says the folder path is sent and only its last folder name is kept', async () => {
     const guide = await readFile(join(repoRoot, installGuidePath), 'utf8');
 
-    expect(/folder path[^.]*sent[^.]*only the last folder name[^.]*kept/i.test(guide)).toBe(true);
+    expect(/folder's path[^.]*sent[^.]*only the last folder name[^.]*kept/i.test(guide)).toBe(true);
   });
 });

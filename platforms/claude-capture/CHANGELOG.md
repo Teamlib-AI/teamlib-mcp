@@ -4,7 +4,7 @@
 
 - Starts off when installed: `/teamlib:setup` turns it on after telling you what it sends. Installing it installs
   `teamlib` too, so one line installs everything.
-- No longer sends the working folder.
+- Sends the working folder's path as the project; Teamlib keeps only its last folder name.
 - Sends Teamlib's renamed capture fields: the agent tool and its session and turn ids.
 
 ## 0.1.0

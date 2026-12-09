@@ -25,6 +25,7 @@
               "toolTurnId": "${prompt_id}",
               "part": "prompt",
               "text": "${prompt}",
+              "project": "${cwd}",
               "agentTool": "claude-code"
             },
             "timeout": 5
@@ -44,6 +45,7 @@
               "toolTurnId": "${prompt_id}",
               "part": "answer",
               "text": "${last_assistant_message}",
+              "project": "${cwd}",
               "agentTool": "claude-code"
             },
             "timeout": 5

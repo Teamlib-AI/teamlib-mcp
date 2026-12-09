@@ -9,7 +9,7 @@
     "toolTurnId": "Required over MCP. The agent tool's id for this user message, the same on both parts: the join and idempotency key. Claude Code: prompt_id. Codex: turn_id.",
     "agentTool": "\"claude-code\", \"codex\" or \"other\".",
     "agentVersion": "Optional. The agent tool's version, such as \"2.1.337\". MCP-tool hooks get no version to pass, so they leave it out.",
-    "project": "Optional. The last folder name of the working folder only, never a path. Claude Code and Codex MCP-tool hooks pass values unchanged and cannot shorten a path, so their hooks leave it out.",
+    "project": "The working folder's path as the hook gets it (cwd). The server keeps only its last folder name as the project, never the path. A hook cannot shorten a value, so it sends the whole path (Vitali, 2026-12-09).",
     "saidAt": "Optional. When it was said, ISO 8601; the server's time is used without it. The hooks leave it out."
   },
   "result": "Always {}: stored, a resend, paused, capture off, over a limit, malformed or timed out. A hook's tool result can reach the model, so it carries nothing; read_capture_status counts the drops by reason.",
@@ -45,7 +45,8 @@
             "toolSessionId": "${session_id}",
             "toolTurnId": "${prompt_id}",
             "part": "prompt",
-            "text": "${prompt}"
+            "text": "${prompt}",
+            "project": "${cwd}"
           }
         },
         "answer": {
@@ -54,7 +55,8 @@
             "toolSessionId": "${session_id}",
             "toolTurnId": "${prompt_id}",
             "part": "answer",
-            "text": "${last_assistant_message}"
+            "text": "${last_assistant_message}",
+            "project": "${cwd}"
           }
         }
       },
@@ -69,7 +71,8 @@
             "toolSessionId": "${session_id}",
             "toolTurnId": "${turn_id}",
             "part": "prompt",
-            "text": "${prompt}"
+            "text": "${prompt}",
+            "project": "${cwd}"
           }
         },
         "answer": {
@@ -78,7 +81,8 @@
             "toolSessionId": "${session_id}",
             "toolTurnId": "${turn_id}",
             "part": "answer",
-            "text": "${last_assistant_message}"
+            "text": "${last_assistant_message}",
+            "project": "${cwd}"
           }
         }
       },
