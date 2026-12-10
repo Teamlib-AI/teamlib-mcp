@@ -14,12 +14,14 @@
   },
   "result": "Always {}: stored, a resend, paused, capture off, over a limit, malformed or timed out. A hook's tool result can reach the model, so it carries nothing; read_capture_status counts the drops by reason.",
   "idempotency": "toolTurnId is the join and idempotency key, sent on both parts. The same part of the same turn twice stores once; a second answer on a completed turn is ignored and returns {}.",
-  "member": "Member and capture organization come from the sign-in: captured sessions go to the member's default organization and its default library, so making another organization the default moves capture there from the next new session. save_turn and resume_capture carry no organization.",
+  "member": "Member and capture organization come from the sign-in: captured sessions go to the member's default organization, where each belongs to its member and sits in no library, so making another organization the default moves capture there from the next new session. A turn found by search has libraryId and libraryName null. save_turn and resume_capture carry no organization.",
   "tools": {
     "pause": "pause_capture",
     "resume": "resume_capture",
     "status": "read_capture_status",
+    "sessionList": "list_sessions",
     "sessionRead": "read_session",
+    "sessionAnnotate": "annotate_session",
     "turnRead": "read_turn",
     "link": "link_entry_to_turns",
     "entryTurns": "list_entry_turns"
@@ -27,7 +29,9 @@
   "toolArguments": {
     "resume_capture": "No arguments. Captured sessions go to the member's default organization.",
     "read_capture_status": "No arguments. Returns paused, captureOrgId (the member's default organization), captureOn (false when owners or admins switched capture off for it, null without a default organization), lastCaptureAt and drops by reason.",
-    "read_session": "agentTool and toolSessionId as the hooks send them (the session-start note names both), or a sessionId. Returns the session's turns in order, each with the id that link_entry_to_turns and write_entry's turnIds take.",
+    "list_sessions": "Optional mine, project, label, toolSessionId, limit, cursor. Returns sessions newest first, each with its id, agent tool, project, labels and number of turns.",
+    "annotate_session": "sessionId and project (a string, or null to clear it), labels (the whole new set, [] clears them) or both. Owner only: another member's session is refused. REST twin: PATCH /v1/sessions/{sessionId}.",
+    "read_session": "agentTool and toolSessionId as the hooks send them (the session-start note names both), or a sessionId. Returns the session (its id is the sessionId annotate_session takes) and its turns in order, each with the id that link_entry_to_turns and write_entry's turnIds take.",
     "link_entry_to_turns": "entryId and turnIds: the turns an entry was written from. write_entry takes the same turnIds when it files the entry.",
     "list_entry_turns": "entryId; returns the turns an entry was written from."
   },

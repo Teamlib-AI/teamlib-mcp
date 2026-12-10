@@ -10,7 +10,9 @@ description: Teamlib is the team's shared memory. Use it before answering about 
 Teamlib keeps two kinds of record for the member's organizations:
 
 - **Turns:** each member's message and the agent's final answer, word for word, captured by the
-  `teamlib-capture` plugin while it is on. Raw, never edited, named by member, session and date.
+  `teamlib-capture` plugin while it is on. Raw, never edited, named by member, session and date. A session and its
+  turns belong to the member and sit in their default organization, in no library; the owner can give a session a
+  project and labels.
 - **Entries:** the readable digest of the turns: named, versioned pieces of knowledge in libraries, such as a
   decision, a rule, a how-to or a session note, written by the members' agents.
 
@@ -29,10 +31,13 @@ Call this before you answer anything about past work, decisions, rules, people o
   for one turn and its neighbours.
 - To show where an entry came from ("when did we decide that, and who said it?"), `list_entry_turns` lists the
   turns it was written from.
+- To find whole sessions, `list_sessions` filters the member's and their teammates' sessions by `project`
+  or `label`; `read_session` reads one.
 - Call this to learn what is true now about a person, team, project or system, and how it changed: give its name as about (or an entryId for what Teamlib read from that entry). Use `list_facts` for "what is true now" questions.
 - Call this when the member asks who is in an Organization, or who wrote or changed an Entry (createdBy and updatedBy are member ids); it returns ids, names and roles, no emails. `list_members` turns the member ids in results into names.
-- Say what Teamlib found and where ("Teamlib: the deploy entry in the Acme library, updated by Dana on 3 Dec"),
-  and say plainly when it found nothing. An answer that can be checked beats no answer.
+- Say what Teamlib found and where ("Teamlib: the deploy entry in the Acme library, updated by Dana on 3 Dec"; a
+  turn by its member, date and session, since turns have no library), and say plainly when it found nothing. An answer that can be checked beats no
+  answer.
 - Skip the search for plain work that needs no memory, such as renaming a variable or formatting a table.
 
 ## 2. Filing: entries from what happened
@@ -63,6 +68,9 @@ Every few messages (15 unless the member changed it) a "Teamlib checkpoint" asks
   updated at each checkpoint (find it by searching for this session's id), never a second one.
 - **A separate entry for each decision or rule** that came up since the last checkpoint, as in section 2.
 - Each with its facts, linked to its turns. With nothing new, file nothing and say so in one line.
+- **Label the session** once its topic is clear, if it has no project or labels yet: `annotate_session`
+  with the session's id (from `read_session`), a short `project` and a few `labels`. Only the session's
+  owner can, so only for the member's own session.
 
 ## 4. What not to do
 
