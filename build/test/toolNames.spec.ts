@@ -159,18 +159,18 @@ describe('tool names', () => {
   });
 
   /**
-   * Until `run_tool` ships, the server keeps the capture tools in its tool list (coordinator, 2026-12-09), so a text
-   * may name one without `run_tool`: the agent calls it directly.
+   * The capture tools stay hidden until the discovery path ships (Vitali, 2026-12-10: no interim listing), so a
+   * skill that names one without `run_tool` sends the agent after a tool it does not have.
    * Simulates: flow 3, variation G (a skill says `pause_capture` and nothing about `run_tool`).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
-  it('accepts a capture tool named without run_tool while the server still lists it', async () => {
+  it('refuses a capture tool named without run_tool', async () => {
     const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
     const copyRoot = await repoCopy();
     await mkdir(join(copyRoot, 'platforms/claude/skills/extra'), { recursive: true });
     await writeFile(join(copyRoot, extraSkillPath), 'Pause it with `pause_capture`.\n');
 
-    expect(await toolNamesCheck(copyRoot)).toEqual([]);
+    expect(await toolNamesCheck(copyRoot)).toEqual([{ file: extraSkillPath, tool: 'pause_capture', problem: 'hidden-without-run' }]);
   });
 
   /**
@@ -189,16 +189,16 @@ describe('tool names', () => {
   });
 
   /**
-   * Every tool of the capture contract, `annotate_session` included, is either listed for good or one of the capture
-   * tools the server lists until `run_tool` ships, so the skills reach each the same way.
+   * Only `save_turn` of the capture contract is listed; the ten capture tools, `annotate_session` included, stay
+   * hidden and are reached through `run_tool` (Vitali, 2026-12-10).
    * Simulates: flow 3, variation H (the server adds `annotate_session`, hidden like the other capture tools).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
-  it('lists every capture contract tool the way the server lists the capture tools', async () => {
+  it('lists save_turn and keeps every other capture contract tool hidden', async () => {
     const contract = await jsonRead<CaptureContract>(captureContractPath);
     const toolList = await jsonRead<ToolListSplit>(toolListPath);
-    const unplaced = Object.values(contract.tools).filter((tool) => ![...toolList.loaded, ...toolList.listedUntilRun].includes(tool));
+    const listed = Object.values(contract.tools).filter((tool) => toolList.loaded.includes(tool));
 
-    expect([toolList.listedUntilRun.includes(contract.tools.sessionAnnotate), unplaced]).toEqual([true, []]);
+    expect([toolList.loaded.includes(contract.tool), Object.values(contract.tools).length, listed]).toEqual([true, 10, []]);
   });
 });

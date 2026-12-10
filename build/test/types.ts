@@ -217,7 +217,6 @@ export interface CaptureContract {
 /** The split of Teamlib's tools in shared/toolList.json, as far as the tests read it. */
 export interface ToolListSplit {
   loaded: string[];
-  listedUntilRun: string[];
   run: string;
   facts: string;
 }

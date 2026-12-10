@@ -108,9 +108,9 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
   variation D: a skill names `pause_capture` before it is served   -> accepted: it is in the capture contract
   variation E: a skill names `find_tools` and `run_tool`           -> accepted: shared/toolList.json names them
   variation F: a skill names a hidden tool, never says `run_tool`  -> hidden-without-run: the agent lacks it
-  variation G: a skill names `pause_capture`, no `run_tool`         -> accepted: listed until run_tool ships
-  variation H: the server adds `annotate_session`, hidden like the  -> the contract names it and the tool list
-               other capture tools                                     keeps it with them, listed until run_tool
+  variation G: a skill names `pause_capture`, no `run_tool`         -> hidden-without-run: capture tools stay hidden
+  variation H: the server adds `annotate_session`, hidden like the  -> the contract names it; only save_turn of
+               other capture tools                                     the contract is listed, the ten stay hidden
   variation I: a skill names `write_facts` with `run_tool`          -> accepted: shared/toolList.json names it
                                                                      as hidden, before the server serves it
 ```
@@ -126,8 +126,8 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | D    | `toolNames.spec.ts`  | accepts the capture contract's tools before the server serves them |
 | E    | `toolNames.spec.ts`  | accepts the discovery tools before the server serves them |
 | F    | `toolNames.spec.ts`  | refuses a hidden tool named without the way to run it |
-| G    | `toolNames.spec.ts`  | accepts a capture tool named without run_tool while the server still lists it |
-| H    | `toolNames.spec.ts`  | lists every capture contract tool the way the server lists the capture tools |
+| G    | `toolNames.spec.ts`  | refuses a capture tool named without run_tool |
+| H    | `toolNames.spec.ts`  | lists save_turn and keeps every other capture contract tool hidden |
 | I    | `toolNames.spec.ts`  | accepts the facts tool, named with run_tool, before the server serves it |
 
 ## Flow 4: version and release
@@ -392,6 +392,9 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
   pause: disable teamlib-capture on this machine + pause_capture on the server; resume: the reverse
   [8] pause report: capture stops fully after /reload-plugins or a new session; until then Teamlib discards what
       still arrives
+
+  variation B: no run_tool in the agent's tool list (production today): setup, status, pause and resume say
+               plainly that the server part is not available yet; pause and resume still act on this machine
 ```
 
 | Step | Test file             | Test name                                                                 |
@@ -407,6 +410,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | -    | `commands.spec.ts`    | pauses capture on this machine and on the server                          |
 | -    | `commands.spec.ts`    | shows when owners or admins switched capture off for the organization     |
 | 8    | `commands.spec.ts`    | says capture stops fully after a reload or a new session, and the server discards what arrives until then |
+| B    | `commands.spec.ts`    | says plainly that the server part is not available yet while run_tool is missing |
 
 ## Flow 10: Codex
 
@@ -549,5 +553,9 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
   capturing from the install; setup asks nothing before it and only says what is captured, who can read it and how
   to pause or remove it, as do the session-start note and INSTALL.md. Codex still needs its one-time hook trust (a
   platform rule). No retention period or limit is stated anywhere; pause and resume stay.
+- 2026-12-10, Vitali via the coordinator: no interim server change lists the capture tools. The ten capture tools,
+  `annotate_session` included, stay hidden until `find_tools` and `run_tool` ship (PR 273); `run_tool` is the
+  primary path in the skills, and without it setup, status, pause and resume say plainly that the server part is
+  not available yet. `save_turn` is listed, so capture itself is unaffected.
 - 2026-12-09: only the last folder name may leave the machine. MCP-tool hooks pass a value only as it is and
   cannot shorten `${cwd}`, so the hooks send no folder at all; the contract keeps `project` optional.
