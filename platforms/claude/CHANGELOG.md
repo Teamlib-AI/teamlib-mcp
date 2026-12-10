@@ -2,6 +2,13 @@
 
 Claude versions only, in the words members see. Released as `claude-vX.Y.Z` tags.
 
+## 0.3.0 (not released)
+
+- The `teamlib:librarian` skill: the agent searches Teamlib's entries and captured conversations before answering
+  about past work, people or decisions, says what it found, and files decisions, rules and a note of each session
+  as entries, with their facts and links to the conversation they came from. It archives only when you ask.
+- Commands: `/teamlib:search`, `/teamlib:status`, `/teamlib:help`, `/teamlib:pause` and `/teamlib:resume`.
+
 ## 0.2.0 (not released)
 
 - A short note at the start of every session and after compaction: the agent learns where Teamlib's rules are and

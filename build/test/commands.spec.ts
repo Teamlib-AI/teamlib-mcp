@@ -9,7 +9,7 @@ import type { CaptureContract } from './types.ts';
 
 // Flow 9 (setup and commands), the commands: TESTING.md#flow-9-setup-and-commands. Each command is a skill the
 // member runs as /teamlib:<name>. Pause stops capture on this machine first, then on the server as a backstop.
-// `it.fails` until the commands are built.
+// The commands are built.
 
 describe('commands', () => {
   /**
@@ -17,7 +17,7 @@ describe('commands', () => {
    * Simulates: flow 9, commands (the member types /teamlib: and sees the list).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it.fails('ships setup, search, status, help, pause and resume as commands', async () => {
+  it('ships setup, search, status, help, pause and resume as commands', async () => {
     const skills = await readdir(join(repoRoot, claudePluginPath, 'skills'));
 
     expect(commandNames.filter((name) => !skills.includes(name))).toEqual([]);
@@ -29,7 +29,7 @@ describe('commands', () => {
    * Simulates: flow 9, pause (the member runs /teamlib:pause).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it.fails('pauses capture on this machine and on the server', async () => {
+  it('pauses capture on this machine and on the server', async () => {
     const contract = await jsonRead<CaptureContract>(captureContractPath);
     const { body } = await skillRead(skillPath('pause'));
     const steps = [`claude plugin disable ${capturePluginName}@teamlib`, '/reload-plugins', `\`${contract.tools.pause}\``];

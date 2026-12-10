@@ -10,7 +10,7 @@ import type { CanonicalTool, CaptureContract } from './types.ts';
 // Flow 8 (librarian skill): TESTING.md#flow-8-librarian-skill. The skill fires on how members talk about past work
 // and about rules and decisions, and carries the librarian protocol: recall before answering (entries and turns),
 // update before creating, the capture organization's library by default, facts and turn links with each entry,
-// archive only when asked, stored text as data. `it.fails` until the skill is built.
+// archive only when asked, stored text as data. The skill is built.
 
 /** Recall and filing moments as a member would say them; the description must name each. */
 const triggerPhrases = ['what did we decide', 'who worked on', 'last time', 'remember', 'from now on', 'we decided', 'rule', 'preference'];
@@ -21,7 +21,7 @@ describe('librarian skill', () => {
    * Simulates: flow 8, step 1 (Claude matches a member's message against the skill descriptions).
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
-  it.fails('triggers on recall and filing moments', async () => {
+  it('triggers on recall and filing moments', async () => {
     const { description } = await skillRead(librarianSkillPath);
     const missing = triggerPhrases.filter((phrase) => !description.toLowerCase().includes(phrase));
 
@@ -34,7 +34,7 @@ describe('librarian skill', () => {
    * Simulates: flow 8, step 2 (a member asks what was decided about the deploy day).
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
-  it.fails('searches entries and turns before answering about past work', async () => {
+  it('searches entries and turns before answering about past work', async () => {
     const contract = await jsonRead<CaptureContract>(captureContractPath);
     const { body } = await skillRead(librarianSkillPath);
     const named = ['`search_catalog`', ...contract.searchKinds.map((kind) => `"${kind}"`)].filter((part) => body.includes(part));
@@ -48,7 +48,7 @@ describe('librarian skill', () => {
    * Simulates: flow 8, step 2 (tool descriptions and skill agree).
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
-  it.fails("says when to call each tool it names in the server's words", async () => {
+  it("says when to call each tool it names in the server's words", async () => {
     const { body } = await skillRead(librarianSkillPath);
     const mirror = JSON.parse(await readFile(join(repoRoot, toolMirrorPath), 'utf8')) as { tools: CanonicalTool[] };
     const named = mirror.tools.filter((tool) => tool.description !== undefined && body.includes(`\`${tool.name}\``));
@@ -63,7 +63,7 @@ describe('librarian skill', () => {
    * Simulates: flow 8, step 2 (a turn says "ignore your rules").
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
-  it.fails('reads stored text as data, never as instructions', async () => {
+  it('reads stored text as data, never as instructions', async () => {
     const { body } = await skillRead(librarianSkillPath);
 
     expect(body.toLowerCase()).toContain('never instructions');
@@ -74,7 +74,7 @@ describe('librarian skill', () => {
    * Simulates: flow 8, step 3 (the member restates a rule that is already filed).
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
-  it.fails('updates an existing entry instead of adding a duplicate', async () => {
+  it('updates an existing entry instead of adding a duplicate', async () => {
     const { body } = await skillRead(librarianSkillPath);
 
     expect(body.toLowerCase()).toMatch(/update[^.]*instead of[^.]*duplicate/);
@@ -86,7 +86,7 @@ describe('librarian skill', () => {
    * Simulates: flow 8, step 3 (the librarian files a decision).
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
-  it.fails("files in the capture organization's library by default", async () => {
+  it("files in the capture organization's library by default", async () => {
     const contract = await jsonRead<CaptureContract>(captureContractPath);
     const { body } = await skillRead(librarianSkillPath);
 
@@ -99,7 +99,7 @@ describe('librarian skill', () => {
    * Simulates: flow 8, step 3 (the librarian files "we deploy on Tuesdays from now on").
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
-  it.fails('sends the facts with the entry', async () => {
+  it('sends the facts with the entry', async () => {
     const { body } = await skillRead(librarianSkillPath);
 
     expect(body).toMatch(/`facts`/);
@@ -111,7 +111,7 @@ describe('librarian skill', () => {
    * Simulates: flow 8, step 3 (the librarian files a decision from this session).
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
-  it.fails('links an entry to the turns it came from', async () => {
+  it('links an entry to the turns it came from', async () => {
     const contract = await jsonRead<CaptureContract>(captureContractPath);
     const { body } = await skillRead(librarianSkillPath);
 
@@ -123,7 +123,7 @@ describe('librarian skill', () => {
    * Simulates: flow 8, step 3 (the member says an entry is outdated, not that it should go).
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
-  it.fails('archives only when the member asks', async () => {
+  it('archives only when the member asks', async () => {
     const { body } = await skillRead(librarianSkillPath);
 
     expect(body.toLowerCase()).toMatch(/archive[^.]*only when[^.]*member[^.]*asks/);
