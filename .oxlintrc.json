@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // The code-style rules of CLAUDE.md that a linter can check, on top of oxlint's correctness rules. Oxlint, not
+  // ESLint: typescript-eslint 8.74.0 supports TypeScript below 6.1 only, and this repo is on TypeScript 7.
+  "plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
+  "categories": {
+    "correctness": "error"
+  },
+  "options": {
+    "typeAware": true,
+    "denyWarnings": true
+  },
+  "rules": {
+    "no-console": "off",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": "error",
+    "import/no-cycle": "error",
+    "import/no-default-export": "error",
+    // Vitest's expect takes an optional failure message as its second argument.
+    "vitest/valid-expect": ["error", { "maxArgs": 2 }]
+  },
+  "overrides": [
+    {
+      // test/types.ts writes each step module's contract with method syntax; the specs destructure those exports,
+      // which are plain functions that never use `this`.
+      "files": ["build/test/*.spec.ts"],
+      "rules": { "typescript/unbound-method": "off" }
+    },
+    {
+      // Size limits, hard maximums; the targets (about 50 and 300 lines) are for review. Tests are exempt.
+      "files": ["**/*.ts"],
+      "excludeFiles": ["**/*.spec.ts"],
+      "rules": {
+        "max-lines-per-function": ["error", { "max": 75, "skipBlankLines": true, "skipComments": true }],
+        "max-lines": ["error", { "max": 500, "skipBlankLines": true, "skipComments": true }]
+      }
+    }
+  ],
+  "ignorePatterns": ["**/node_modules/**"]
+}

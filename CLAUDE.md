@@ -69,5 +69,7 @@ Never change a test to fit the code: stop, fix the doc or ask.
 
 ## Checks
 
-- `pnpm typecheck` and `pnpm test` must pass (`pnpm check` runs both). The tests run the pinned Claude Code CLI's
-  `claude plugin validate --strict` with a throwaway config folder; it makes no model calls.
+- `pnpm lint`, `pnpm typecheck` and `pnpm test` must pass (`pnpm check` runs all three). The tests run the pinned
+  Claude Code CLI's `claude plugin validate --strict` with a throwaway config folder; it makes no model calls.
+- After any change to `shared/`, run `pnpm build` and commit the platform files it writes; the build check fails
+  otherwise. Details: `build/README.md`.
