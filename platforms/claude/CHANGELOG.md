@@ -14,6 +14,8 @@ Claude versions only, in the words members see. Released as `claude-vX.Y.Z` tags
   read its turns and link entries to them.
 - At a checkpoint the agent can give your session a project and labels, so you and the agent find it again by
   either; a conversation found by search is named by who said it, when and in which session.
+- The agent files an entry first, then the facts it states with `write_facts`; on a Teamlib without it, the facts
+  still go with the entry.
 
 ## 0.3.0 (not released)
 

@@ -27,7 +27,7 @@ export async function toolNamesCheck(repoRoot: string): Promise<ToolNameProblem[
   const contract = await captureContractRead(repoRoot);
   const toolList = await toolListRead(repoRoot);
   const listed = [...toolList.loaded, ...toolList.listedUntilRun];
-  for (const name of [contract.tool, ...Object.values(contract.tools), ...toolList.loaded]) if (!phaseOf.has(name)) phaseOf.set(name, 'served');
+  for (const name of [contract.tool, ...Object.values(contract.tools), ...toolList.loaded, ...Object.keys(toolList.hidden)]) if (!phaseOf.has(name)) phaseOf.set(name, 'served');
   const targetRank = toolPhases.indexOf(pluginTargetPhase);
   const texts = (await Promise.all(toolTextRoots.map((root) => filesList(repoRoot, root)))).flat();
 

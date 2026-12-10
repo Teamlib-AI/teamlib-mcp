@@ -19,6 +19,7 @@ export async function hookValues(repoRoot: string, host: Host): Promise<Template
     ...Object.fromEntries(Object.entries(contract.tools).map(([key, name]) => [`tools.${key}`, name])),
     'tools.find': toolList.find,
     'tools.run': toolList.run,
+    'tools.facts': toolList.facts,
     'note.hiddenTools': `Call a Teamlib tool named here directly when it is in your tool list. One that is not (Teamlib may list only its everyday tools, such as \`search\`, \`read_entry\` and \`write_entry\`) runs through \`${toolList.run}\` with its \`name\` and \`arguments\`; ask \`${toolList.find}\` in plain words for its inputs or for a tool not named here.`,
     toolPrefix: hosts[host].toolPrefix,
     'agent.tool': contract.platforms[host]?.agentTool ?? 'other',

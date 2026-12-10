@@ -146,4 +146,8 @@ export interface ToolList {
   listedUntilRun: string[];
   find: string;
   run: string;
+  /** The hidden tool that takes an entry's facts after `write_entry`. */
+  facts: string;
+  /** Hidden tools the plugin names before the server serves them, each with what it takes. */
+  hidden: Record<string, string>;
 }

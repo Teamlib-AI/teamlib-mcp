@@ -13,3 +13,5 @@ Codex versions only, in the words members see. Released as `codex-vX.Y.Z` tags.
 - A note at session start and a checkpoint every 15 of your messages, once you trust the hooks in `/hooks`.
 - At a checkpoint the agent can give your session a project and labels, so you and the agent find it again by
   either; a conversation found by search is named by who said it, when and in which session.
+- The agent files an entry first, then the facts it states with `write_facts`; on a Teamlib without it, the facts
+  still go with the entry.
