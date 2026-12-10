@@ -16,7 +16,8 @@ said and decided. Installing it installs the `teamlib` plugin with it, as its de
   signed in to. No script, no key, no model tokens. The server answers `{}`, so nothing comes back to the model.
 - Not sent: tool calls and their output, thinking, the agent's in-between text, sub-agents, compaction summaries,
   attachments.
-- No working folder or other path from your machine is sent.
+- The working folder's path is sent as the project; Teamlib keeps only its last folder name. No other path from
+  your machine is sent.
 - Who can read it: every member of your capture organization, the one setup asked for.
 - Signed out or Teamlib unreachable: the hooks give up after 5 seconds and your session goes on.
 

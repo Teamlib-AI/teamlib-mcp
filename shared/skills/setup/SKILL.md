@@ -56,7 +56,8 @@ Before capture starts, tell the member plainly, in your own short words:
 
 > While capture is on, each message you send and the agent's final answer go to Teamlib word for word, into
 > <capture organization>. Every member of <capture organization> can read them, search them and see that they
-> are yours. Tool calls and their output, thinking, the agent's in-between text, sub-agents and attachments are not
+> are yours. The working folder's path is sent too, so the project can be named, and only the last folder name is
+> kept. Tool calls and their output, thinking, the agent's in-between text, sub-agents and attachments are not
 > sent. You can pause it at any time with {{command.pause}}, and see its state with {{command.status}}.
 
 Then turn capture on, unless the member says no:

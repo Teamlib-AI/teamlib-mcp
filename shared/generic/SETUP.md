@@ -49,7 +49,8 @@ same on both. If your tool has no such hooks, skip this step: Teamlib works with
 
    > While capture is on, each message you send and the agent's final answer go to Teamlib word for word, into
    > <capture organization>. Every member of <capture organization> can read them, search them and see that they
-   > are yours. Tool calls and their output, thinking, in-between text, sub-agents and attachments are not sent.
+   > are yours. The working folder's path is sent too, so the project can be named, and only the last folder name
+   > is kept. Tool calls and their output, thinking, in-between text, sub-agents and attachments are not sent.
    > You can pause it at any time.
 
 4. Unless they say no, add two hooks, each calling the tool `{{capture.tool}}` on the `{{connector.server}}` server
@@ -57,9 +58,10 @@ same on both. If your tool has no such hooks, skip this step: Teamlib works with
    - on message submit: `part` `"prompt"`, `text` the message as typed;
    - on turn end: `part` `"answer"`, `text` your final answer of that turn;
    - on both: `toolSessionId` your tool's session id, `toolTurnId` your tool's id for that user message (the same
-     on both hooks), `agentTool` `"other"`.
+     on both hooks), `agentTool` `"other"`, `project` the working folder's path (Teamlib keeps only its last
+     folder name).
 
-   Send nothing else: no working folder, path, file, tool call or attachment. `{{capture.tool}}` always answers `{}`.
+   Send nothing else: no file, tool call or attachment. `{{capture.tool}}` always answers `{}`.
    If your tool has no per-message id for both hooks, do not set up capture: `toolTurnId` is required.
 5. If they say no, add no hooks.
 

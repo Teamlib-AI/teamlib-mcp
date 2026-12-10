@@ -15,7 +15,7 @@ Tell the member, in plain words and under twenty lines:
 - **What is captured** while the `teamlib-capture` plugin is on: each message the member sends and the agent's
   final answer, word for word, sent to the member's capture organization, where every member of that organization
   can read them. Not sent: tool calls and their output, thinking, the agent's in-between text, sub-agents,
-  attachments, any folder path.
+  attachments. The working folder's path is sent so the project can be named; only its last folder name is kept.
 - **Commands:**
   - $teamlib:setup: sign in, choose the organization, turn capture on; safe to run again.
   - $teamlib:search `<words>`: search entries and captured conversations.

@@ -17,8 +17,9 @@ tool, run its steps in order, and check the result where it says so.
 
 **What capture sends, everywhere it runs:** each message you send and the agent's final answer, word for word, into
 one Teamlib organization of yours, the capture organization. **Every member of that organization can read them**,
-search them and see that they are yours. Tool calls and their output, thinking, the agent's in-between text,
-sub-agents and attachments are not sent. Everything else Teamlib receives is what the agent's own Teamlib tool calls
+search them and see that they are yours. The working folder's path is sent too, so the project can be named, and
+only the last folder name is kept. Tool calls and their output, thinking, the agent's in-between text, sub-agents
+and attachments are not sent. Everything else Teamlib receives is what the agent's own Teamlib tool calls
 send, such as an entry it files or a search it runs. Sign-in is OAuth through Teamlib's server
 (`https://api.teamlib.ai/mcp`); nothing on your machine holds a Teamlib token or key.
 

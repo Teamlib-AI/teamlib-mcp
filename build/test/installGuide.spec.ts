@@ -30,4 +30,15 @@ describe('install guide', () => {
 
     expect(guide).toContain(codexInstallLine);
   });
+
+  /**
+   * INSTALL.md tells a member before they install that the folder path is sent and only its last folder name kept.
+   * Simulates: flow 1, step 2 (the member reads the guide).
+   * @see build/test/TESTING.md#flow-1-install-claude
+   */
+  it('says the folder path is sent and only its last folder name is kept', async () => {
+    const guide = await readFile(join(repoRoot, installGuidePath), 'utf8');
+
+    expect(/folder's path[^.]*sent[^.]*only the last folder name[^.]*kept/i.test(guide)).toBe(true);
+  });
 });

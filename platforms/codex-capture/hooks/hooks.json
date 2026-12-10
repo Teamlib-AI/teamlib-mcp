@@ -25,6 +25,7 @@
               "toolTurnId": "${turn_id}",
               "part": "prompt",
               "text": "${prompt}",
+              "project": "${cwd}",
               "agentTool": "codex"
             },
             "timeout": 5
@@ -44,6 +45,7 @@
               "toolTurnId": "${turn_id}",
               "part": "answer",
               "text": "${last_assistant_message}",
+              "project": "${cwd}",
               "agentTool": "codex"
             },
             "timeout": 5
