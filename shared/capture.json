@@ -12,7 +12,7 @@
     "project": "The working folder's path as the hook gets it (cwd). The server keeps only its last folder name as the project, never the path. A hook cannot shorten a value, so it sends the whole path (Vitali, 2026-12-09).",
     "saidAt": "Optional. When it was said, ISO 8601; the server's time is used without it. The hooks leave it out."
   },
-  "result": "Always {}: stored, a resend, paused, capture off, over a limit, malformed or timed out. A hook's tool result can reach the model, so it carries nothing; read_capture_status counts the drops by reason.",
+  "result": "Always {}: stored, a resend, paused, capture off, malformed or timed out. A hook's tool result can reach the model, so it carries nothing; read_capture_status counts the drops by reason.",
   "idempotency": "toolTurnId is the join and idempotency key, sent on both parts. The same part of the same turn twice stores once; a second answer on a completed turn is ignored and returns {}.",
   "member": "Member and capture organization come from the sign-in: captured sessions go to the member's default organization, where each belongs to its member and sits in no library, so making another organization the default moves capture there from the next new session. A turn found by search has libraryId and libraryName null. save_turn and resume_capture carry no organization.",
   "tools": {
@@ -94,7 +94,6 @@
     }
   },
   "paused": "While paused, save_turn stores nothing and returns {}.",
-  "rateLimit": "About 60 save_turn calls a minute per member, far above a person; past it sends are dropped, still returning {}.",
-  "retention": "From the organization's plan: turns are kept 12 months on paid plans and 6 months on the free plan. No masking or blanking of passages in stored turns (moved to a separate content intake design).",
+  "retention": "No stated expiry: raw turns are kept with no retention period, and no plan limit applies for now (Vitali, 2026-12-10: no frictions, no limits; the server drops its limits in a separate PR). No masking or blanking of passages in stored turns (moved to a separate content intake design).",
   "orgSwitch": "Owners and admins of an organization can switch capture off for the whole organization (REST and web app only); read_capture_status then answers captureOn false, and sends to it are dropped."
 }

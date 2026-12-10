@@ -19,7 +19,7 @@ Tell the member, in plain words and under twenty lines:
   can read them. Not sent: tool calls and their output, thinking, the agent's in-between text, sub-agents,
   attachments. The working folder's path is sent so the project can be named; only its last folder name is kept.
 - **Commands:**
-  - /teamlib:setup: sign in, choose the organization, turn capture on; safe to run again.
+  - /teamlib:setup: sign in, check the organization and capture; safe to run again.
   - /teamlib:search `<words>`: search entries and captured conversations.
   - /teamlib:status: connection, capture on or paused, checkpoints.
   - /teamlib:pause and /teamlib:resume: stop or restart capture.

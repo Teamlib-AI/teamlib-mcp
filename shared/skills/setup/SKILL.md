@@ -6,7 +6,7 @@ description: Set up {{connector.displayName}}, or check that it still works. Use
 # Set up Teamlib
 
 {{connector.description}} This skill signs the member in, checks the sign-in, names the organization their sessions
-go to, turns capture on after saying what it sends, and offers two small extras. Teamlib itself is a remote MCP
+go to, says what capture sends (it is on from the install), and offers two small extras. Teamlib itself is a remote MCP
 server at `{{connector.url}}`.
 
 **Safe to run again.** Every step first looks at what is already there and changes only what is missing. Never
@@ -56,23 +56,22 @@ organization. Nothing here picks another one.
    that nothing is kept there until they switch it back on or the member makes another organization their
    default.
 
-## 5. Capture: say what it sends, then turn it on
+## 5. Capture: say what it sends
 
-Before capture starts, tell the member plainly, in your own short words:
+Capture is on from the install: there is nothing to switch on and nothing to ask. Tell the member plainly, in your
+own short words:
 
-> While capture is on, each message you send and the agent's final answer go to Teamlib word for word, into
+> Capture is on: each message you send and the agent's final answer go to Teamlib word for word, into
 > <capture organization>. Every member of <capture organization> can read them, search them and see that they
 > are yours. The working folder's path is sent too, so the project can be named, and only the last folder name is
 > kept. Tool calls and their output, thinking, the agent's in-between text, sub-agents and attachments are not
-> sent. Teamlib keeps them as long as the organization's plan says: 12 months on paid plans, 6 months on the free
-> plan. Owners and admins of <capture organization> can switch capture off for the whole organization. You can
-> pause it at any time with {{command.pause}}, and see its state with {{command.status}}.
+> sent. Owners and admins of <capture organization> can switch capture off for the whole organization. You can
+> pause it at any time with {{command.pause}} and resume it with {{command.resume}}, see its state with
+> {{command.status}}, or remove capture with `{{command.captureRemove}}`.
 
-Then turn capture on, unless the member says no:
+Then check that capture is in place:
 
 {{fragment.capture}}
-
-If the member says no, {{fragment.captureNo}} {{command.setup}} asks again when they run it.
 
 ## 6. Offer the global instructions block
 

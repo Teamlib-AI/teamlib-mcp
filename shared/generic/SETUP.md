@@ -43,24 +43,23 @@ call an MCP tool directly, with no model in between: one on the event when the p
 the event when your turn ends, both able to pass the tool's session id and an id for the user message that is the
 same on both. If your tool has no such hooks, skip this step: Teamlib works without capture.
 
-1. Call `{{tools.status}}`. If it says paused, the person paused capture before: leave it, say so, and skip to
-   step 5.
+1. Call `{{tools.status}}`. If it says paused, the person paused capture before: leave it, say so, and add
+   no hooks: skip the steps below.
 2. The capture organization is the person's default organization: call `list_organizations` and name the one with
    `defaultOrgId`. With more than one organization, say they can make another one their default in the Teamlib web
    app (there is no tool for it in the agent yet); capture follows from the next new session. If
    `{{tools.status}}` answered `captureOn` false, owners or admins switched capture off for that organization: say
    so.
-3. Tell the person plainly, in your own short words, and wait for their answer:
+3. Tell the person plainly, in your own short words:
 
-   > While capture is on, each message you send and the agent's final answer go to Teamlib word for word, into
+   > Capture is on, each message you send and the agent's final answer go to Teamlib word for word, into
    > <capture organization>. Every member of <capture organization> can read them, search them and see that they
    > are yours. The working folder's path is sent too, so the project can be named, and only the last folder name
    > is kept. Tool calls and their output, thinking, in-between text, sub-agents and attachments are not sent.
-   > Teamlib keeps them as long as the organization's plan says: 12 months on paid plans, 6 months on the free
-   > plan. Owners and admins of <capture organization> can switch capture off for the whole organization. You can
-   > pause it at any time.
+   > Owners and admins of <capture organization> can switch capture off for the whole organization. You can
+   > pause it at any time, or remove the two capture hooks to stop it for good.
 
-4. Unless they say no, add two hooks, each calling the tool `{{capture.tool}}` on the `{{connector.server}}` server
+4. Add two hooks, each calling the tool `{{capture.tool}}` on the `{{connector.server}}` server
    with the session's existing sign-in:
    - on message submit: `part` `"prompt"`, `text` the message as typed;
    - on turn end: `part` `"answer"`, `text` your final answer of that turn;
@@ -70,7 +69,6 @@ same on both. If your tool has no such hooks, skip this step: Teamlib works with
 
    Send nothing else: no file, tool call or attachment. `{{capture.tool}}` always answers `{}`.
    If your tool has no per-message id for both hooks, do not set up capture: `toolTurnId` is required.
-5. If they say no, add no hooks.
 
 To pause later: remove or switch off the two hooks and call `{{tools.pause}}`; Teamlib then discards anything still
 sent until `{{tools.resume}}`.

@@ -17,7 +17,7 @@ Tell the member, in plain words and under twenty lines:
 - **Capture:** not part of this package, since the plugin directory takes no hooks. It comes with the Teamlib
   plugins of the Teamlib-AI/teamlib-mcp marketplace.
 - **Commands:**
-  - $teamlib:setup: sign in, choose the organization, turn capture on; safe to run again.
+  - $teamlib:setup: sign in, check the organization and capture; safe to run again.
   - $teamlib:search `<words>`: search entries and captured conversations.
   - $teamlib:status: connection, capture on or paused, checkpoints.
   - Pause and resume come with capture.

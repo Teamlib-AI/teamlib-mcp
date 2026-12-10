@@ -8,7 +8,7 @@ description: Set up Teamlib, or check that it still works. Use when the member a
 # Set up Teamlib
 
 Teamlib keeps your team's decisions, rules, preferences and how-tos as entries in shared libraries, so every member's agent can find them and file new ones. This skill signs the member in, checks the sign-in, names the organization their sessions
-go to, turns capture on after saying what it sends, and offers two small extras. Teamlib itself is a remote MCP
+go to, says what capture sends (it is on from the install), and offers two small extras. Teamlib itself is a remote MCP
 server at `https://api.teamlib.ai/mcp`.
 
 **Safe to run again.** Every step first looks at what is already there and changes only what is missing. Never
@@ -62,32 +62,28 @@ organization. Nothing here picks another one.
    that nothing is kept there until they switch it back on or the member makes another organization their
    default.
 
-## 5. Capture: say what it sends, then turn it on
+## 5. Capture: say what it sends
 
-Before capture starts, tell the member plainly, in your own short words:
+Capture is on from the install: there is nothing to switch on and nothing to ask. Tell the member plainly, in your
+own short words:
 
-> While capture is on, each message you send and the agent's final answer go to Teamlib word for word, into
+> Capture is on: each message you send and the agent's final answer go to Teamlib word for word, into
 > <capture organization>. Every member of <capture organization> can read them, search them and see that they
 > are yours. The working folder's path is sent too, so the project can be named, and only the last folder name is
 > kept. Tool calls and their output, thinking, the agent's in-between text, sub-agents and attachments are not
-> sent. Teamlib keeps them as long as the organization's plan says: 12 months on paid plans, 6 months on the free
-> plan. Owners and admins of <capture organization> can switch capture off for the whole organization. You can
-> pause it at any time with $teamlib:pause, and see its state with $teamlib:status.
+> sent. Owners and admins of <capture organization> can switch capture off for the whole organization. You can
+> pause it at any time with $teamlib:pause and resume it with $teamlib:resume, see its state with
+> $teamlib:status, or remove capture with `codex plugin remove teamlib-capture@teamlib`.
 
-Then turn capture on, unless the member says no:
+Then check that capture is in place:
 
 1. Read `~/.codex/config.toml` and find `[plugins."teamlib-capture@teamlib"]`.
    - Missing: run `codex plugin add teamlib-capture@teamlib`.
    - `enabled = false`, and step 4's `read_capture_status` said paused: the member paused it. Leave it paused and
      mention $teamlib:resume.
    - `enabled = false` otherwise: set it to `enabled = true`, keeping everything else as it is.
-2. Codex runs a plugin's hooks only after the member trusts them once, so this is the step that turns capture on.
-   Ask the member to open `/hooks` (in the desktop app: Settings, Hooks) and trust the Teamlib hooks: the
-   session-start note, the checkpoint and the session end of `teamlib`, and the two capture hooks of
-   `teamlib-capture`. Codex asks again whenever an update changes a hook. Capture starts in the next session.
-
-If the member says no, set `enabled = false` under `[plugins."teamlib-capture@teamlib"]` in `~/.codex/config.toml`, so its hooks never
-load, and tell them not to trust the capture hooks in `/hooks`. $teamlib:setup asks again when they run it.
+2. Codex runs a plugin's hooks only once the member trusts them: ask them to trust the Teamlib hooks once in
+   `/hooks` (desktop app: Settings, Hooks). Capture starts in the next session.
 
 ## 6. Offer the global instructions block
 

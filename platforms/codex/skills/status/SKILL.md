@@ -19,7 +19,7 @@ Call a Teamlib tool named here directly when it is in your tool list. One that i
    - `enabled = false`: paused on this machine; nothing leaves it (point at $teamlib:resume);
    - `enabled = true`: on, once its hooks are trusted in `/hooks`.
 3. **Capture on the server.** Call `read_capture_status`: paused or not, the capture organization (the member's
-   default organization), the last capture and any refusals since (such as a plan limit). If `captureOn` is false,
+   default organization), the last capture and any refusals since. If `captureOn` is false,
    say that owners or admins of that organization switched capture off for all of it, so nothing is kept there. If the machine and the server disagree, say so: for example
    on here but paused on the server means sessions are sent and dropped; $teamlib:resume fixes both.
 4. **Checkpoints.** Every 15 messages, unless the member disabled the Teamlib Stop hook in `/hooks`.

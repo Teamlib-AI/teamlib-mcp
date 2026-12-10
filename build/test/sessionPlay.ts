@@ -52,9 +52,8 @@ export async function sessionPlay(steps: SessionStep[], teamlibUp = true): Promi
 
   try {
     await writeFile(join(copyRoot, 'platforms/claude/.mcp.json'), JSON.stringify({ teamlib: { type: 'http', url: standIn.url } }));
-    // The member's one install line, from the copy, then the enable that setup runs after its disclosure.
+    // The member's one install line, from the copy, and nothing else: capture runs from the install.
     await claudeCliRun([...claudeInstallLine.split(' ').slice(1, -1), copyRoot], env);
-    await claudeCliRun(['plugin', 'enable', `${capturePluginName}@teamlib`], env);
     const answers = await stepsPlay(steps, env, configDir);
     await new Promise((resolve) => setTimeout(resolve, settleMs));
     return { calls: standIn.calls, answers };

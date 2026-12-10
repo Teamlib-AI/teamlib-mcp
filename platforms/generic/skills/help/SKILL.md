@@ -20,7 +20,7 @@ Tell the member, in plain words and under twenty lines:
   sub-agents, attachments. The working folder's path is sent so the project can be named; only its last folder
   name is kept.
 - **Commands:**
-  - the Teamlib setup file (`platforms/generic/SETUP.md` of Teamlib-AI/teamlib-mcp): sign in, choose the organization, turn capture on; safe to run again.
+  - the Teamlib setup file (`platforms/generic/SETUP.md` of Teamlib-AI/teamlib-mcp): sign in, check the organization and capture; safe to run again.
   - the `search` skill `<words>`: search entries and captured conversations.
   - the `status` skill: connection, capture on or paused, checkpoints.
   - the pause step of the Teamlib setup file (`pause_capture`) and `resume_capture`: stop or restart capture.

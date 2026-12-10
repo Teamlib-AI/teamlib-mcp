@@ -31,6 +31,8 @@ export const hosts = {
     /** The plugin root in a hook command; Claude Code fills it in. */
     rootVariable: '${CLAUDE_PLUGIN_ROOT}',
     commandPrefix: '/teamlib:',
+    /** The line that removes the capture plugin for good. */
+    captureRemove: 'claude plugin uninstall teamlib-capture@teamlib',
     checkpointSwitch: '/config, Teamlib',
   },
   codex: {
@@ -45,6 +47,7 @@ export const hosts = {
     /** Codex sets PLUGIN_ROOT for a plugin's hook commands; the shell fills it in. */
     rootVariable: '${PLUGIN_ROOT}',
     commandPrefix: '$teamlib:',
+    captureRemove: 'codex plugin remove teamlib-capture@teamlib',
     checkpointSwitch: 'disable the Teamlib Stop hook in /hooks',
   },
 } as const;

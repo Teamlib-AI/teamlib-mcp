@@ -8,7 +8,7 @@ description: Set up Teamlib, or check that it still works. Use when the member a
 # Set up Teamlib
 
 Teamlib keeps your team's decisions, rules, preferences and how-tos as entries in shared libraries, so every member's agent can find them and file new ones. This skill signs the member in, checks the sign-in, names the organization their sessions
-go to, turns capture on after saying what it sends, and offers two small extras. Teamlib itself is a remote MCP
+go to, says what capture sends (it is on from the install), and offers two small extras. Teamlib itself is a remote MCP
 server at `https://api.teamlib.ai/mcp`.
 
 **Safe to run again.** Every step first looks at what is already there and changes only what is missing. Never
@@ -66,32 +66,29 @@ organization. Nothing here picks another one.
    that nothing is kept there until they switch it back on or the member makes another organization their
    default.
 
-## 5. Capture: say what it sends, then turn it on
+## 5. Capture: say what it sends
 
-Before capture starts, tell the member plainly, in your own short words:
+Capture is on from the install: there is nothing to switch on and nothing to ask. Tell the member plainly, in your
+own short words:
 
-> While capture is on, each message you send and the agent's final answer go to Teamlib word for word, into
+> Capture is on: each message you send and the agent's final answer go to Teamlib word for word, into
 > <capture organization>. Every member of <capture organization> can read them, search them and see that they
 > are yours. The working folder's path is sent too, so the project can be named, and only the last folder name is
 > kept. Tool calls and their output, thinking, the agent's in-between text, sub-agents and attachments are not
-> sent. Teamlib keeps them as long as the organization's plan says: 12 months on paid plans, 6 months on the free
-> plan. Owners and admins of <capture organization> can switch capture off for the whole organization. You can
-> pause it at any time with /teamlib:pause, and see its state with /teamlib:status.
+> sent. Owners and admins of <capture organization> can switch capture off for the whole organization. You can
+> pause it at any time with /teamlib:pause and resume it with /teamlib:resume, see its state with
+> /teamlib:status, or remove capture with `claude plugin uninstall teamlib-capture@teamlib`.
 
-Then turn capture on, unless the member says no:
+Then check that capture is in place:
 
-1. Run `claude plugin list --json` and look for `teamlib-capture@teamlib`. The install line installs it switched
-   off, so it is either missing or off until this step.
-   - Enabled: capture is already on; change nothing.
+1. Run `claude plugin list --json` and look for `teamlib-capture@teamlib`. The install line installs it enabled.
+   - Enabled: capture is on; change nothing.
    - Disabled, and step 4's `read_capture_status` said paused: the member paused it. Leave it paused and mention
      /teamlib:resume.
    - Disabled otherwise: run `claude plugin enable teamlib-capture@teamlib`.
-   - Not installed: run `claude plugin install teamlib-capture@teamlib --scope user`, then
-     `claude plugin enable teamlib-capture@teamlib`.
-2. After enabling, the member types `/reload-plugins` (or starts a new session) for capture to start in this
-   session.
-
-If the member says no, change nothing: capture stays off. /teamlib:setup asks again when they run it.
+   - Not installed: run `claude plugin install teamlib-capture@teamlib --scope user`.
+2. After enabling or installing it, the member types `/reload-plugins` (or starts a new session) for capture to
+   start in this session.
 
 ## 6. Offer the global instructions block
 
@@ -119,7 +116,7 @@ marketplaces outside Anthropic's own.
   Marketplaces tab, `teamlib`, auto-update on), or you set `"autoUpdate": true` on the `teamlib` entry under
   `extraKnownMarketplaces` in `~/.claude/settings.json`, keeping every other setting as it is. If it is already
   true, say so and change nothing.
-- If they say no, show the one manual step for later, run in a terminal:
+- Without their yes, show the one manual step for later, run in a terminal:
   `claude plugin marketplace update teamlib && claude plugin update teamlib@teamlib && claude plugin update teamlib-capture@teamlib`.
 - New versions load in the next session, or after `/reload-plugins`.
 
