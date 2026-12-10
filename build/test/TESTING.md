@@ -18,9 +18,10 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
  [1] /plugin marketplace add  ---------->  .claude-plugin/marketplace.json, name "teamlib",
     |    Teamlib-AI/teamlib-mcp            passes claude plugin validate --strict
     v
- [2] install teamlib@teamlib  ---------->  entry "teamlib" -> ./platforms/claude; entry
-    |                                      "teamlib-capture" -> ./platforms/claude-capture, which
-    |                                      needs teamlib and is installed by setup (flow 9)
+ [2] one install line:  ---------------->  entry "teamlib-capture" -> ./platforms/claude-capture,
+    |   claude plugin install              which needs teamlib (entry "teamlib" -> ./platforms/claude):
+    |   teamlib-capture --marketplace      both installed, capture off until setup enables it (flow 9);
+    |   Teamlib-AI/teamlib-mcp             INSTALL.md gives this very line
     v
  [3] Claude loads the plugin  ---------->  platforms/claude passes validate --strict
     |
@@ -41,6 +42,8 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | 1    | `marketplace.spec.ts`         | passes claude plugin validate --strict                      |
 | 2    | `marketplace.spec.ts`         | lists teamlib and teamlib-capture, each from its platform folder |
 | 2    | `marketplace.spec.ts`         | makes the capture plugin need teamlib, so pausing capture keeps recall |
+| 2    | `marketplace.spec.ts`         | installs both plugins with one line, capture off until setup turns it on |
+| 2    | `installGuide.spec.ts`        | gives the one install line that installs both plugins       |
 | 2    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict for the capture plugin |
 | 3    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict                      |
 | 4    | `claudePlugin.spec.ts`        | connects to https://api.teamlib.ai/mcp over http, with no headers |
@@ -235,6 +238,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
     v
  [2] the model answers ----> Stop ------------------> record_turn(part "answer",   -->  turn completed
     |                                                    same session_id and turn_id)      answers {}
+    |                        only session_id, turn_id, part, text and client: no working folder or other path
     v
  [3] next message: same as 1, a new turn_id; the model never sees what capture sent or got back
     |
@@ -247,6 +251,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | Step | Test file            | Test name                                                                  |
 | ---- | -------------------- | -------------------------------------------------------------------------- |
 | 1, 2 | `capture.spec.ts`    | sends the member's message and the final answer word for word, as one turn |
+| 2    | `capture.spec.ts`    | sends only the turn, never the working folder                              |
 | 4    | `capture.spec.ts`    | sends nothing more once the member pauses capture                          |
 | A    | `capture.spec.ts`    | answers the member while Teamlib is unreachable                            |
 | -    | `claudePlugin.spec.ts` | keeps conversation text out of the teamlib plugin's own hooks            |
@@ -341,7 +346,8 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
        |
        v
   [4] disclosure: every message and final answer, word for word; every member of that organization can read
-       |  them; what is not sent; pause and delete --> install teamlib-capture (capture starts)
+       |  them; what is not sent; pause and delete --> enable teamlib-capture, which the install line left
+       |  off (capture starts), unless the member says no; a paused capture stays paused
        v
   [5] offer the global instructions block: shown first, written only on yes, between markers so it can be removed
        |
@@ -353,6 +359,8 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 
   commands: /teamlib:setup, /teamlib:search, /teamlib:status, /teamlib:help, /teamlib:pause, /teamlib:resume
   pause: disable teamlib-capture on this machine + pause_capture on the server; resume: the reverse
+  [8] pause report: capture stops fully after /reload-plugins or a new session; until then Teamlib discards what
+      still arrives
 ```
 
 | Step | Test file             | Test name                                                                 |
@@ -364,6 +372,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | 6    | `setupSkill.spec.ts`  | turns on auto-update or shows the manual step                             |
 | -    | `commands.spec.ts`    | ships setup, search, status, help, pause and resume as commands           |
 | -    | `commands.spec.ts`    | pauses capture on this machine and on the server                          |
+| 8    | `commands.spec.ts`    | says capture stops fully after a reload or a new session, and the server discards what arrives until then |
 
 ## Phase 2: measured by evals, not by tests
 
@@ -395,3 +404,9 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
    what was filed, as the design shows.
 6. **The tool mirror:** a served tool the plan does not name is mirrored instead of stopping the sync (variation C):
    main serves nine tools the plan's table does not list, and the server is what the agent actually sees.
+- 2026-12-09, coordinator for Vitali: one line installs everything. The line names `teamlib-capture`, whose
+  dependency installs `teamlib`; the capture plugin sets `defaultEnabled: false`, so capture starts off and setup
+  enables it after the disclosure. (A `teamlib` that depended on capture would make pausing impossible: Claude Code
+  refuses to disable a plugin another enabled plugin needs.)
+- 2026-12-09: only the last folder name may leave the machine. MCP-tool hooks pass a value only as it is and
+  cannot shorten `${cwd}`, so the hooks send no folder at all; the contract keeps `project` optional.

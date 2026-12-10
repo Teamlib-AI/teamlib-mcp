@@ -1,5 +1,11 @@
 # Changelog: Teamlib capture for Claude
 
+## 0.2.0 (not released)
+
+- Starts off when installed: `/teamlib:setup` turns it on after telling you what it sends. Installing it installs
+  `teamlib` too, so one line installs everything.
+- No longer sends the working folder.
+
 ## 0.1.0
 
 - First version. Sends each message you type and the agent's final answer to Teamlib, word for word, through the

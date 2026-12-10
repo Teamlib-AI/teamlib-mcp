@@ -1,11 +1,12 @@
-import { execFile, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { promisify } from 'node:util';
 
-import { buildRoot, captureContractPath, capturePluginName } from './constants.ts';
+import { claudeCliRun } from './claudeCliRun.ts';
+import { claudeEnv } from './claudeEnv.ts';
+import { buildRoot, captureContractPath, capturePluginName, claudeInstallLine } from './constants.ts';
 import { fakeModelStart } from './fakeModelStart.ts';
 import { jsonRead } from './jsonRead.ts';
 import { repoCopy } from './repoCopy.ts';
@@ -33,10 +34,10 @@ const settleMs = 3_000;
 /**
  * Plays a headless Claude Code session with this repo's plugins installed, the way a member would, at no cost: the
  * pinned CLI, a throwaway config folder, a local fake model (fakeModelStart), and a local Teamlib stand-in
- * (teamlibStandInStart) in place of the `teamlib` server of a copy of this repo. It installs teamlib and
- * teamlib-capture from the copy's marketplace, sends each message and waits for its answer; a pause step disables
- * teamlib-capture with the CLI and reloads plugins, as the pause command tells the member to. With `teamlibUp`
- * false the stand-in is stopped before the session, so Teamlib is unreachable.
+ * (teamlibStandInStart) in place of the `teamlib` server of a copy of this repo. It installs both plugins with the
+ * member's one install line from the copy's marketplace, enables capture as setup does, sends each message and waits
+ * for its answer; a pause step disables teamlib-capture with the CLI and reloads plugins, as the pause command
+ * tells the member to. With `teamlibUp` false the stand-in is stopped before the session, so Teamlib is unreachable.
  * Used by: the capture spec.
  * @see build/test/TESTING.md#flow-5-capture
  */
@@ -47,13 +48,13 @@ export async function sessionPlay(steps: SessionStep[], teamlibUp = true): Promi
   if (!teamlibUp) await standIn.stop();
   const copyRoot = await repoCopy();
   const configDir = await mkdtemp(join(tmpdir(), 'teamlib-mcp-session-'));
-  const env = sessionEnv(configDir, model.baseUrl);
+  const env = claudeEnv(configDir, model.baseUrl);
 
   try {
     await writeFile(join(copyRoot, 'platforms/claude/.mcp.json'), JSON.stringify({ teamlib: { type: 'http', url: standIn.url } }));
-    await cliRun(['plugin', 'marketplace', 'add', copyRoot], env);
-    await cliRun(['plugin', 'install', 'teamlib@teamlib'], env);
-    await cliRun(['plugin', 'install', `${capturePluginName}@teamlib`], env);
+    // The member's one install line, from the copy, then the enable that setup runs after its disclosure.
+    await claudeCliRun([...claudeInstallLine.split(' ').slice(1, -1), copyRoot], env);
+    await claudeCliRun(['plugin', 'enable', `${capturePluginName}@teamlib`], env);
     const answers = await stepsPlay(steps, env, configDir);
     await new Promise((resolve) => setTimeout(resolve, settleMs));
     return { calls: standIn.calls, answers };
@@ -63,33 +64,6 @@ export async function sessionPlay(steps: SessionStep[], teamlibUp = true): Promi
     await rm(copyRoot, { recursive: true, force: true });
     await rm(configDir, { recursive: true, force: true });
   }
-}
-
-/**
- * The environment of every CLI call: the throwaway config folder, the fake model and a placeholder key it accepts,
- * and no telemetry or other traffic that would leave the machine. The machine's own sign-in is left out.
- * Used by: sessionPlay.
- */
-function sessionEnv(configDir: string, modelUrl: string): NodeJS.ProcessEnv {
-  const { ANTHROPIC_AUTH_TOKEN: _token, CLAUDE_CODE_OAUTH_TOKEN: _oauth, ...rest } = process.env;
-  return {
-    ...rest,
-    CLAUDE_CONFIG_DIR: configDir,
-    ANTHROPIC_BASE_URL: modelUrl,
-    ANTHROPIC_API_KEY: 'placeholder-for-the-fake-model',
-    DISABLE_TELEMETRY: '1',
-    DISABLE_AUTOUPDATER: '1',
-    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
-  };
-}
-
-/**
- * Runs one `claude` command of the pinned CLI and fails with its output when it fails.
- * Used by: sessionPlay and stepsPlay.
- */
-async function cliRun(args: string[], env: NodeJS.ProcessEnv): Promise<void> {
-  const claude = join(buildRoot, 'node_modules', '.bin', 'claude');
-  await promisify(execFile)(claude, args, { env, timeout: turnTimeoutMs });
 }
 
 /**
@@ -126,7 +100,7 @@ async function stepsPlay(steps: SessionStep[], env: NodeJS.ProcessEnv, workDir: 
         await send(step.message);
         continue;
       }
-      await cliRun(['plugin', 'disable', `${capturePluginName}@teamlib`], env);
+      await claudeCliRun(['plugin', 'disable', `${capturePluginName}@teamlib`], env);
       await send('/reload-plugins');
       answers.pop();
     }

@@ -37,15 +37,15 @@ describe('setup skill', () => {
   });
 
   /**
-   * The member reads what capture sends and who can read it before setup turns capture on by installing the
-   * capture plugin.
-   * Simulates: flow 9, step 4 (disclosure, then install).
+   * The member reads what capture sends and who can read it before setup turns capture on by enabling the capture
+   * plugin, which the install line left off.
+   * Simulates: flow 9, step 4 (disclosure, then enable).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
   it('discloses what is captured and who can read it before capture starts', async () => {
     const { body } = await skillRead(setupSkillPath);
     const disclosure = body.search(/word for word[^.]*\.[^.]*every member of/i);
-    const install = body.indexOf(`claude plugin install ${capturePluginName}@teamlib`);
+    const install = body.indexOf(`claude plugin enable ${capturePluginName}@teamlib`);
 
     expect([disclosure >= 0, install > disclosure]).toEqual([true, true]);
   });

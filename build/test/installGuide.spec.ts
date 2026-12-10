@@ -1,0 +1,22 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import { claudeInstallLine, installGuidePath, repoRoot } from './constants.ts';
+
+// Flow 1 (install), the guide: TESTING.md#flow-1-install-claude. INSTALL.md is the one place with install steps;
+// its Claude Code line is the one the install test runs.
+
+describe('install guide', () => {
+  /**
+   * The line a member copies from INSTALL.md is the very line the install test proves installs both plugins.
+   * Simulates: flow 1, step 2 (the member reads the guide).
+   * @see build/test/TESTING.md#flow-1-install-claude
+   */
+  it('gives the one install line that installs both plugins', async () => {
+    const guide = await readFile(join(repoRoot, installGuidePath), 'utf8');
+
+    expect(guide).toContain(claudeInstallLine);
+  });
+});

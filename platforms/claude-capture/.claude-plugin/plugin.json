@@ -1,7 +1,7 @@
 {
   "name": "teamlib-capture",
   "displayName": "Teamlib capture",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Sends each message you type and the agent's final answer to Teamlib, word for word, so your team can find them. Needs the teamlib plugin. Disable this plugin to pause capture.",
   "author": {
     "name": "Teamlib",
@@ -10,12 +10,22 @@
   "homepage": "https://github.com/Teamlib-AI/teamlib-mcp/blob/main/INSTALL.md",
   "repository": "https://github.com/Teamlib-AI/teamlib-mcp",
   "license": "MIT",
-  "keywords": ["teamlib", "capture", "team knowledge", "sessions"],
+  "keywords": [
+    "teamlib",
+    "capture",
+    "team knowledge",
+    "sessions"
+  ],
   "engines": {
     "claude-code": ">=2.1.118"
   },
-  "dependencies": ["teamlib"],
+  "defaultEnabled": false,
+  "dependencies": [
+    "teamlib"
+  ],
   "network": {
-    "hosts": ["api.teamlib.ai"]
+    "hosts": [
+      "api.teamlib.ai"
+    ]
   }
 }
