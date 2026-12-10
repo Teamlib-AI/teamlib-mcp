@@ -1,0 +1,24 @@
+{
+  "name": "teamlib-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Teamlib agent plugins and marketplace: shared sources, platform packages, build and checks.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.25.1",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "typecheck": "pnpm --recursive --if-present run compile",
+    "test": "pnpm --recursive --if-present run test",
+    "check": "pnpm typecheck && pnpm test"
+  }
+}
