@@ -7,9 +7,11 @@ the live MCP server's own tool list. After a change, run `pnpm build` and commit
 | Part | Holds | Status |
 | --- | --- | --- |
 | `connector.json` | server name `teamlib`, URL `https://api.teamlib.ai/mcp`, display name, description, privacy line | written |
-| `skills/setup/` | the `setup` skill: connect, sign in, check, fix common failures; `*.claude.md` fragments hold Claude-only wording | written |
-| `tools.json` | the mirrored canonical tool list: name, phase, when-to-call sentence; for live tools also the server's title, description, schemas and annotations, and the server's instructions; never edited by hand | mirrored |
-| protocol, `skills/librarian/` | the librarian protocol and skill: search the catalog before answering about past work, file decisions and rules as entries when they happen, update instead of duplicating, private library by default, never archive without being asked | phase 2 |
-| hook texts | session context and the "worth filing" nudge, for platforms that run hooks | phase 2 |
+| `capture.json` | the capture contract with Teamlib's server: the capture tool, its arguments per platform, the pause, status, turn and link tools | written, assumed until the server serves it |
+| `skills/setup/` | the `setup` skill: sign in, check with a real read, capture organization, capture disclosure and install, global block, updates; `*.claude.md` fragments hold Claude-only wording | written |
+| `skills/librarian/` | the librarian: recall over entries and turns, filing with facts and links to turns, checkpoints, archive only when asked | written |
+| `skills/search`, `status`, `help`, `pause`, `resume` | the member's commands | written |
+| `hooks/` | hook texts (`texts.json`) and the POSIX shell hook scripts: session-start note, checkpoint, session end | written |
+| `tools.json` | the mirrored tool list: name, phase, when-to-call sentence; for served tools also the server's title, description, schemas and annotations, and the server's instructions; never edited by hand | mirrored |
 
 Design: [TMLIB-80 plan, section 2](https://github.com/Teamlib-AI/teamlib/pull/44).

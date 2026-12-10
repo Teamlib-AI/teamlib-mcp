@@ -7,8 +7,7 @@ import type { CaptureContract } from './types.ts';
 
 // Flow 9 (setup and commands), steps 2 to 6: TESTING.md#flow-9-setup-and-commands. Setup checks the sign-in with a
 // real read, asks once which organization captured sessions go to, discloses capture before turning it on, offers
-// the global instructions block and auto-update. Running it again changes nothing that works. `it.fails` until the
-// setup skill is rebuilt for capture.
+// the global instructions block and auto-update. Running it again changes nothing that works.
 
 describe('setup skill', () => {
   /**
@@ -17,7 +16,7 @@ describe('setup skill', () => {
    * Simulates: flow 9, step 2 (setup after the member signed in).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it.fails('checks the sign-in with a real read that names the member and their organizations', async () => {
+  it('checks the sign-in with a real read that names the member and their organizations', async () => {
     const { body } = await skillRead(setupSkillPath);
     const named = ['`list_organizations`', '`list_members`', '`isSelf`'].filter((part) => body.includes(part));
 
@@ -30,7 +29,7 @@ describe('setup skill', () => {
    * Simulates: flow 9, step 3 (a member in a private and a team organization).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it.fails('asks once which organization captured sessions go to', async () => {
+  it('asks once which organization captured sessions go to', async () => {
     const contract = await jsonRead<CaptureContract>(captureContractPath);
     const { body } = await skillRead(setupSkillPath);
 
@@ -43,7 +42,7 @@ describe('setup skill', () => {
    * Simulates: flow 9, step 4 (disclosure, then install).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it.fails('discloses what is captured and who can read it before capture starts', async () => {
+  it('discloses what is captured and who can read it before capture starts', async () => {
     const { body } = await skillRead(setupSkillPath);
     const disclosure = body.search(/word for word[^.]*\.[^.]*every member of/i);
     const install = body.indexOf(`claude plugin install ${capturePluginName}@teamlib`);
@@ -57,7 +56,7 @@ describe('setup skill', () => {
    * Simulates: flow 9, step 5 (the member is offered the block).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it.fails('writes the global instructions block only on a yes, between markers', async () => {
+  it('writes the global instructions block only on a yes, between markers', async () => {
     const { body } = await skillRead(setupSkillPath);
     const found = [/only on (?:a|their) yes/i.test(body), body.includes('<!-- teamlib:start -->'), body.includes('<!-- teamlib:end -->')];
 
@@ -70,7 +69,7 @@ describe('setup skill', () => {
    * Simulates: flow 9, step 6 (updates).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it.fails('turns on auto-update or shows the manual step', async () => {
+  it('turns on auto-update or shows the manual step', async () => {
     const { body } = await skillRead(setupSkillPath);
     const found = [/auto-update/i.test(body), body.includes('claude plugin marketplace update teamlib')];
 

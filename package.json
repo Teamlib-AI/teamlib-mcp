@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Teamlib agent plugins and marketplace: shared sources, platform packages, build and checks.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=26"

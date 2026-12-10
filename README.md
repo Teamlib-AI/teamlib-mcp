@@ -1,22 +1,35 @@
 # Teamlib MCP: agent plugins and marketplace
 
-One install on the agent platform a team member uses gives them Teamlib there: the connector to
-`https://api.teamlib.ai/mcp`, the librarian's rules for when to file an entry and when to search the catalog,
-the skills and, where the platform has them, the hooks. This repo holds that package for every platform (Claude
-first; Codex, Cursor, ChatGPT and Gemini later), all built from the same shared texts in `shared/`.
+Teamlib is your team's shared memory. One install on the agent tool a member uses gives them Teamlib there: the
+connector to `https://api.teamlib.ai/mcp`, the librarian's rules for when to search and when to file an entry, the
+commands and, where the tool runs hooks, automatic capture of each message and final answer. This repo holds that
+package for every tool, all built from the same shared texts in `shared/`.
 
-## Install
+**Install, update, pause and remove: [INSTALL.md](INSTALL.md).** It is the only place with install steps.
 
-| Platform | Status | How |
+**This repo is private for now**, so readers need access to it. It is MIT-licensed ([LICENSE](LICENSE)) and holds
+no secrets ([SECURITY.md](SECURITY.md)), so making it public is one switch, which the Teamlib team decides.
+
+## What is in it
+
+| Package | Tool | Status |
 | --- | --- | --- |
-| Claude (Code, Cowork, claude.ai chat) | Built, not released | `/plugin install teamlib --marketplace Teamlib-AI/teamlib-mcp`, then sign in ([platforms/claude](platforms/claude/README.md)) |
-| Codex, Cursor, ChatGPT, Gemini | Not built | Each gets its own plan first |
+| [`teamlib`](platforms/claude/README.md) | Claude Code, Cowork, claude.ai chat | built, not released: connector, librarian, setup, search, status, help, pause and resume, session-start note, checkpoints |
+| [`teamlib-capture`](platforms/claude-capture/README.md) | Claude Code | built, not released: the two capture hooks |
+| Codex, Cursor, ChatGPT, Gemini | | not built; Codex and a generic entry point come next |
 
-The Claude plugin's connector and `setup` skill are built; the `librarian` skill, the hooks and the evals come in
-phase 2. The design is in the plan,
-[Teamlib agent plugins and marketplace (TMLIB-80): plan](https://github.com/Teamlib-AI/teamlib/pull/44), in the
-Teamlib-AI/teamlib repo. Work follows that repo's process: plan, expected behaviour as failing tests, review, then
-the solution, all as draft PRs.
+**Hooks, disclosed.** `teamlib` runs three small shell hooks that work only on the machine: a note at session start
+and after compaction, a checkpoint every 15 of your messages (switchable in `/config`), and a clean-up at session
+end. `teamlib-capture` runs two MCP-tool hooks that send each message and the final answer to Teamlib through your
+existing sign-in. Both are described, with what they send, in each plugin's README and in [INSTALL.md](INSTALL.md).
 
-**This repo is private for now.** It goes public only after the plugin is built, evaluated and reviewed, with a
-licence chosen then. It never holds secrets.
+## For maintainers
+
+- `shared/` the sources, edited by hand; `platforms/` what each tool reads, partly generated; `build/` the build and
+  the checks. Rules for agents: [CLAUDE.md](CLAUDE.md). Build and release: [build/README.md](build/README.md).
+  Expected behaviour and tests: [build/test/TESTING.md](build/test/TESTING.md).
+- The capture contract with Teamlib's server, the one place that names the capture, pause and turn tools, is
+  [`shared/capture.json`](shared/capture.json).
+- Design: [Teamlib agent plugins and marketplace (TMLIB-80): plan](https://github.com/Teamlib-AI/teamlib/pull/44), in
+  the Teamlib-AI/teamlib repo. Work follows that repo's process: plan, expected behaviour as failing tests, review,
+  then the solution, all as draft PRs.
