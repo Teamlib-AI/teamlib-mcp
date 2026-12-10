@@ -1,0 +1,28 @@
+{
+  "name": "teamlib",
+  "version": "0.1.0",
+  "description": "Connects Codex to Teamlib, your team's shared library: recall before answering about past work, decisions and rules filed as entries, session notes at checkpoints, and setup, search, status and help commands.",
+  "author": {
+    "name": "Teamlib",
+    "url": "https://github.com/Teamlib-AI"
+  },
+  "homepage": "https://github.com/Teamlib-AI/teamlib-mcp/blob/main/INSTALL.md",
+  "repository": "https://github.com/Teamlib-AI/teamlib-mcp",
+  "license": "MIT",
+  "keywords": [
+    "teamlib",
+    "team knowledge",
+    "shared library",
+    "decisions",
+    "mcp"
+  ],
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Teamlib",
+    "shortDescription": "Your team's shared memory in Codex",
+    "developerName": "Teamlib",
+    "category": "Productivity",
+    "websiteURL": "https://github.com/Teamlib-AI/teamlib-mcp"
+  }
+}

@@ -13,12 +13,13 @@ Check each of these and report them in a short list. Change nothing.
 1. **Sign-in.** Call `list_organizations`. An answer means connected; name the organizations. A sign-in error
    means not connected: point at /teamlib:setup.
 2. **Capture on this machine.** Run `claude plugin list --json` and find `teamlib-capture@teamlib`:
-   - not installed: capture was never turned on (point at /teamlib:setup);
-   - `"enabled": false`: paused on this machine; nothing leaves it (point at /teamlib:resume);
+   - not installed: capture was never set up here (point at /teamlib:setup);
+   - `"enabled": false`: off on this machine, so nothing leaves it: paused if step 3 says paused, else never turned
+     on (point at /teamlib:resume or /teamlib:setup);
    - `"enabled": true`: on.
 3. **Capture on the server.** Call `read_capture_status`: paused or not, the capture organization, the last capture
    and any refusals since (such as a plan limit). If the machine and the server disagree, say so: for example
-   enabled here but paused on the server means sessions are sent and dropped; /teamlib:resume fixes both.
+   on here but paused on the server means sessions are sent and dropped; /teamlib:resume fixes both.
 4. **Checkpoints.** The session-start note says whether they are on and how often; they change in `/config`,
    under Teamlib.
 5. **Hooks that never ran.** Capture on but no capture since this machine started using Teamlib: the member checks

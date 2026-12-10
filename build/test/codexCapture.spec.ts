@@ -22,14 +22,14 @@ describe('Codex capture', () => {
    * @see build/test/TESTING.md#flow-10-codex
    * @see https://developers.openai.com/codex/hooks
    */
-  it.fails(
+  it(
     "sends the member's message and the final answer word for word, as one turn",
     async () => {
       const contract = await jsonRead<CaptureContract>(captureContractPath);
       const { calls } = await codexSessionPlay([{ message: memberMessage }]);
       const sent = calls
         .filter((call) => call.tool === contract.tool)
-        .map(({ arguments: { part, text, session_id: session, turn_id: turn } }) => ({ part, text, session, turn }));
+        .map(({ arguments: { part, text, toolSessionId: session, toolTurnId: turn } }) => ({ part, text, session, turn }));
       const [first] = sent;
 
       expect(sent).toEqual([
@@ -45,7 +45,7 @@ describe('Codex capture', () => {
    * Simulates: flow 10, step 6 (what one hook call sends).
    * @see build/test/TESTING.md#flow-10-codex
    */
-  it.fails(
+  it(
     'sends only the turn, never the working folder',
     async () => {
       const contract = await jsonRead<CaptureContract>(captureContractPath);
@@ -53,8 +53,8 @@ describe('Codex capture', () => {
       const fields = calls.filter((call) => call.tool === contract.tool).map((call) => Object.keys(call.arguments).toSorted());
 
       expect(fields).toEqual([
-        ['client', 'part', 'session_id', 'text', 'turn_id'],
-        ['client', 'part', 'session_id', 'text', 'turn_id'],
+        ['agentTool', 'part', 'text', 'toolSessionId', 'toolTurnId'],
+        ['agentTool', 'part', 'text', 'toolSessionId', 'toolTurnId'],
       ]);
     },
     sessionTimeoutMs,
@@ -65,7 +65,7 @@ describe('Codex capture', () => {
    * Simulates: flow 10, step 8 (a message, the pause, a message in a new session).
    * @see build/test/TESTING.md#flow-10-codex
    */
-  it.fails(
+  it(
     'sends nothing more once the member pauses capture',
     async () => {
       const contract = await jsonRead<CaptureContract>(captureContractPath);

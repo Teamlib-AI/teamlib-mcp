@@ -1,0 +1,1 @@
+  - Pause and resume come with capture.

@@ -100,20 +100,46 @@ Connectors.
 
 ## Codex
 
-**Coming:** a Codex plugin with the skills and capture hooks, from its own marketplace in this repo (marketplace
-add, install, sign-in right after, and a one-time trust of each hook). Until then, the connector alone works, with no
-capture:
+The Teamlib plugins come from this repo's own Codex marketplace: `teamlib` (connector, librarian skill, commands,
+session-start note and checkpoints) and `teamlib-capture` (capture). Codex has no plugin dependencies, so the line
+adds both, then signs you in right away.
 
-1. **Add the connector**, in a terminal:
+1. **Install and sign in**, in a terminal:
 
    ```bash
-   codex mcp add teamlib --url https://api.teamlib.ai/mcp
+   codex plugin marketplace add Teamlib-AI/teamlib-mcp && codex plugin add teamlib@teamlib && codex plugin add teamlib-capture@teamlib && codex mcp login teamlib
    ```
 
-2. **Sign in** right after: `codex mcp login teamlib`, then sign in in the browser.
-3. **Check**: start `codex` and ask "Which Teamlib organizations can I reach?".
+   Sign in in the browser with the account your team invited.
 
-**Updates** arrive by themselves: the connector is the server. **Remove**: `codex mcp remove teamlib`.
+2. **Set up**: start `codex` and type `$teamlib:setup`. It checks the sign-in by naming you, asks which organization
+   your sessions go to, says what capture sends and who can read it, and offers the global instructions block.
+3. **Trust the hooks once**: Codex runs a plugin's hooks only after you trust them. Open `/hooks` (in the desktop
+   app: Settings, Hooks) and trust the Teamlib hooks: the session-start note, the checkpoint and the session end of
+   `teamlib`, and the two capture hooks of `teamlib-capture`. Capture and checkpoints start in the next session. Say
+   no to capture in setup and it turns `teamlib-capture` off instead.
+
+**Compared with Claude Code:** the checkpoint interval is fixed at 15 messages (switch checkpoints off by disabling
+the Teamlib Stop hook in `/hooks`); a pause takes effect in the next session; Codex asks you to trust the hooks again
+whenever an update changes one.
+
+**Pause**: `$teamlib:pause` turns `teamlib-capture` off in `~/.codex/config.toml` and pauses capture on Teamlib's
+server. Capture stops fully once you start a new Codex session; until then this session's hooks may still send a
+message or an answer, and Teamlib discards what arrives. `$teamlib:resume` turns it back on.
+
+**Updates** are manual for plugins from a repo marketplace:
+
+```bash
+codex plugin marketplace upgrade teamlib && codex plugin add teamlib@teamlib && codex plugin add teamlib-capture@teamlib
+```
+
+Then trust any changed hook in `/hooks` and start a new session.
+
+**Remove**: `codex plugin remove teamlib@teamlib && codex plugin remove teamlib-capture@teamlib`, then
+`codex plugin marketplace remove teamlib`.
+
+**The plugin directory**: a version without capture, checkpoints or hooks is built for the public plugin directory,
+which takes no plugin with hooks; once listed, install it there and sign in when asked.
 
 ## ChatGPT
 

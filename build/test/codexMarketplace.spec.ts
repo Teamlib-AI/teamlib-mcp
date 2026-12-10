@@ -21,7 +21,7 @@ describe('Codex marketplace', () => {
    * @see build/test/TESTING.md#flow-10-codex
    * @see https://developers.openai.com/codex/plugins/build
    */
-  it.fails('lists teamlib and teamlib-capture, each from its Codex platform folder', async () => {
+  it('lists teamlib and teamlib-capture, each from its Codex platform folder', async () => {
     const marketplace = await jsonRead<{ name: string; plugins: CodexMarketplaceEntry[] }>(codexMarketplacePath);
     const entries = marketplace.plugins.map(({ name, source }) => ({ name, path: source.path }));
 
@@ -40,7 +40,7 @@ describe('Codex marketplace', () => {
    * Simulates: flow 10, step 2 (the member runs the install line).
    * @see build/test/TESTING.md#flow-10-codex
    */
-  it.fails(
+  it(
     'installs both plugins with the one install line',
     async () => {
       const config = await codexInstallPlay();

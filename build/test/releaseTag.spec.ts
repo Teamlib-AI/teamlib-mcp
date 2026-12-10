@@ -22,14 +22,14 @@ describe('release tag', () => {
 
   /**
    * A tag for a platform that is not built yet releases nothing.
-   * Simulates: flow 4, variation A (someone tags codex-v1.0.0 while codex holds only a README).
+   * Simulates: flow 4, variation A (someone tags cursor-v1.0.0 while cursor holds only a README).
    * @see build/test/TESTING.md#flow-4-version-and-release
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#7-phases
    */
   it('refuses a tag for a platform that is not built', async () => {
     const { releaseTagRead } = await stepLoad<ReleaseTagReadModule>('releaseTagRead');
 
-    expect(releaseTagRead('codex-v1.0.0')).toBeNull();
+    expect(releaseTagRead('cursor-v1.0.0')).toBeNull();
   });
 
   /**

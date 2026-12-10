@@ -134,7 +134,7 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
        v
       GitHub release "claude X.Y.Z"; installs see it on their next refresh
 
-  variation A: a tag for a platform that is not built (codex-v1.0.0) releases nothing
+  variation A: a tag for a platform that is not built (cursor-v1.0.0) releases nothing
 ```
 
 | Step | Test file             | Test name                                                 |
@@ -234,13 +234,13 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
   member                     Claude Code                 teamlib-capture hooks         Teamlib (stand-in)
     |
  [1] sends a message ------> UserPromptSubmit --------> record_turn(part "prompt",  -->  turn opened, word for word
-    |                                                    text, session_id, turn_id)       answers {}
+    |                                                    text, toolSessionId, toolTurnId) answers {}
     v
  [2] the model answers ----> Stop ------------------> record_turn(part "answer",   -->  turn completed
-    |                                                    same session_id and turn_id)      answers {}
-    |                        only session_id, turn_id, part, text and client: no working folder or other path
+    |                                                    same toolSessionId, toolTurnId)  answers {}
+    |                        only agentTool, toolSessionId, toolTurnId, part and text: no working folder or path
     v
- [3] next message: same as 1, a new turn_id; the model never sees what capture sent or got back
+ [3] next message: same as 1, a new toolTurnId; the model never sees what capture sent or got back
     |
  [4] /teamlib:pause: teamlib-capture disabled, then /reload-plugins
     |                       --> the next message runs no capture hook: nothing leaves the machine
@@ -271,7 +271,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 
 | Step | Test file              | Test name                                                            |
 | ---- | ---------------------- | -------------------------------------------------------------------- |
-| 1    | `sessionHook.spec.ts`  | gives the agent the librarian context and the session id             |
+| 1    | `sessionHook.spec.ts`  | gives the agent the librarian context, the agent tool and the session id             |
 | 1    | `sessionHook.spec.ts`  | gives the context again after compaction                             |
 | 1    | `sessionHook.spec.ts`  | tells the member whether checkpoints are on and how to change them   |
 | 1    | `sessionHook.spec.ts`  | tells the member that capture is on and how to pause it              |
@@ -390,12 +390,12 @@ Codex CLI with a fake Responses API, so they cost nothing.
     |                            both installed and enabled; their hooks wait for trust
  [3] codex mcp login teamlib --> OAuth sign-in, right after install; .mcp.json: teamlib, no headers
     v
- [4] session starts  ----------> SessionStart (teamlib): librarian context + session id to the agent
+ [4] session starts  ----------> SessionStart (teamlib): librarian context, agentTool + toolSessionId to the agent
     |                            commands are skills Codex never invokes on its own
  [5] $teamlib:setup  ----------> sign-in check, capture organization, disclosure, then: trust the Teamlib hooks
     |                            once in /hooks (capture starts), global block on a yes, manual updates
  [6] message + answer ---------> UserPromptSubmit / Stop (teamlib-capture): record_turn, word for word, Codex's
-    |                            turn_id on both parts, no path
+    |                            toolTurnId on both parts, no path
  [7] every 15 messages --------> Stop (teamlib): checkpoint ask once, then the turn ends
  [8] $teamlib:pause  ----------> teamlib-capture enabled = false in ~/.codex/config.toml + pause_capture;
     |                            the next session sends nothing
@@ -411,8 +411,8 @@ Codex CLI with a fake Responses API, so they cost nothing.
 | 2    | `codexMarketplace.spec.ts` | installs both plugins with the one install line                           |
 | 2    | `installGuide.spec.ts`     | gives the Codex install line, with the sign-in right after                |
 | 3    | `codexPlugin.spec.ts`      | connects to https://api.teamlib.ai/mcp with no headers                    |
-| 4    | `codexSession.spec.ts`     | gives the agent the librarian context and the session id                  |
-| 4    | `codexPlugin.spec.ts`      | keeps every command out of implicit invocation                            |
+| 4    | `codexSession.spec.ts`     | gives the agent the librarian context, the agent tool and the session id                  |
+| 4    | `codexPlugin.spec.ts`      | keeps every command but setup out of implicit invocation                  |
 | 3, 5 | `codexPlugin.spec.ts`      | tells the member to sign in right after install and to trust the hooks once |
 | 6    | `codexCapture.spec.ts`     | sends the member's message and the final answer word for word, as one turn |
 | 6    | `codexCapture.spec.ts`     | sends only the turn, never the working folder                             |
@@ -439,7 +439,7 @@ skills built with plain tool names. A person pastes one line into their agent; I
  [3] install the skills from platforms/generic/skills (plain tool names), or put the librarian text in the
     |  agent's instructions
  [4] only if the tool has MCP-tool hooks on a prompt event and a stop event: the disclosure, then two hooks
-    |  calling record_turn with session_id, turn_id, part, text, client; otherwise no capture
+    |  calling record_turn with agentTool, toolSessionId, toolTurnId, part, text; otherwise no capture
  [5] offer the global instructions block: shown first, written only on a yes, between markers
  [6] sign-in check: list_organizations, list_members (isSelf) names the member
 ```
@@ -465,7 +465,7 @@ Vitali's OK**. The tests above only check what the plugin gives Claude and what 
   production trial (a real session found by a teammate) is the design's last step, by hand.
 - Signed out: Claude Code skips an MCP-tool hook whose server needs sign-in, like an unreachable one (variation A
   covers the unreachable case; the spike of 2026-12-08 covered sign-in).
-- Codex and other agents: a later step. The capture contract keeps a `platforms` entry per tool for them.
+- Cursor, Gemini and other agents' own packages: a later step. Codex is flow 10, the generic entry point flow 11.
 - Cowork and claude.ai chat: chat runs no hooks; Cowork is tried by hand.
 - That setup, status and pause behave well with a member: evals, not tests.
 - The session-end hook that removes the checkpoint count: housekeeping of the plugin's own data folder.

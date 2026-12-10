@@ -1,0 +1,12 @@
+# Changelog: Teamlib for Codex
+
+Codex versions only, in the words members see. Released as `codex-vX.Y.Z` tags.
+
+## 0.1.0 (not released)
+
+- Connects Codex to Teamlib at `https://api.teamlib.ai/mcp`; sign in with `codex mcp login teamlib`.
+- The `teamlib:librarian` skill, the same as in Claude: search before answering about past work, file decisions,
+  rules and session notes as entries.
+- Commands `$teamlib:setup`, `$teamlib:search`, `$teamlib:status`, `$teamlib:help`, `$teamlib:pause` and
+  `$teamlib:resume`.
+- A note at session start and a checkpoint every 15 of your messages, once you trust the hooks in `/hooks`.

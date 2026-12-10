@@ -16,7 +16,7 @@ describe('Codex directory variant', () => {
    * @see build/test/TESTING.md#flow-10-codex
    * @see https://developers.openai.com/codex/plugins/build
    */
-  it.fails('has no hooks', async () => {
+  it('has no hooks', async () => {
     const manifest = await jsonRead<Record<string, unknown>>(`${codexDirectoryPath}/.codex-plugin/plugin.json`);
     const entries = await readdir(join(repoRoot, codexDirectoryPath));
 
@@ -28,7 +28,7 @@ describe('Codex directory variant', () => {
    * Simulates: flow 10, variation A.
    * @see build/test/TESTING.md#flow-10-codex
    */
-  it.fails('leaves out pause and resume', async () => {
+  it('leaves out pause and resume', async () => {
     const skills = await readdir(join(repoRoot, codexDirectoryPath, 'skills'));
 
     expect(skills.toSorted()).toEqual(['help', 'librarian', 'search', 'setup', 'status']);

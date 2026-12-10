@@ -53,7 +53,7 @@ describe('generic entry point', () => {
     const setup = await setupRead();
     const disclosure = setup.search(/word for word[^.]*\.[^.]*every member of/i);
     const hook = setup.indexOf(`\`${contract.tool}\``, disclosure);
-    const argumentsNamed = ['session_id', 'turn_id', 'part', 'text', 'client'].every((name) => setup.includes(`\`${name}\``));
+    const argumentsNamed = ['toolSessionId', 'toolTurnId', 'part', 'text', 'agentTool'].every((name) => setup.includes(`\`${name}\``));
 
     expect([disclosure >= 0, hook > disclosure, argumentsNamed]).toEqual([true, true, true]);
   });

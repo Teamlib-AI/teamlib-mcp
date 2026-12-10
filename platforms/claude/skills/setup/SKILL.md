@@ -82,7 +82,7 @@ Then turn capture on, unless the member says no:
 2. After enabling, the member types `/reload-plugins` (or starts a new session) for capture to start in this
    session.
 
-If the member says no, change nothing; /teamlib:setup asks again when they run it.
+If the member says no, change nothing: capture stays off. /teamlib:setup asks again when they run it.
 
 ## 6. Offer the global instructions block
 

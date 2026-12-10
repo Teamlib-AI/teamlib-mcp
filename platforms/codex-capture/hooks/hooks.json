@@ -1,0 +1,55 @@
+{
+  "description": "Teamlib capture: sends each member message and the final answer to record_turn on the teamlib server, word for word. Turn this plugin off to pause.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"${PLUGIN_ROOT}/hooks/session-start.json\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "teamlib",
+            "tool": "record_turn",
+            "input": {
+              "toolSessionId": "${session_id}",
+              "toolTurnId": "${turn_id}",
+              "part": "prompt",
+              "text": "${prompt}",
+              "agentTool": "codex"
+            },
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "teamlib",
+            "tool": "record_turn",
+            "input": {
+              "toolSessionId": "${session_id}",
+              "toolTurnId": "${turn_id}",
+              "part": "answer",
+              "text": "${last_assistant_message}",
+              "agentTool": "codex"
+            },
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
