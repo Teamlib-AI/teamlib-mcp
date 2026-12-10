@@ -149,4 +149,19 @@ describe('tool names', () => {
 
     expect(await toolNamesCheck(copyRoot)).toEqual([{ file: extraSkillPath, tool: 'list_members', problem: 'hidden-without-run' }]);
   });
+
+  /**
+   * Until `run_tool` ships, the server keeps the capture tools in its tool list (coordinator, 2026-12-09), so a text
+   * may name one without `run_tool`: the agent calls it directly.
+   * Simulates: flow 3, variation G (a skill says `pause_capture` and nothing about `run_tool`).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it('accepts a capture tool named without run_tool while the server still lists it', async () => {
+    const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
+    const copyRoot = await repoCopy();
+    await mkdir(join(copyRoot, 'platforms/claude/skills/extra'), { recursive: true });
+    await writeFile(join(copyRoot, extraSkillPath), 'Pause it with `pause_capture`.\n');
+
+    expect(await toolNamesCheck(copyRoot)).toEqual([]);
+  });
 });

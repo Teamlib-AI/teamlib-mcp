@@ -106,6 +106,7 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
   variation D: a skill names `pause_capture` before it is served   -> accepted: it is in the capture contract
   variation E: a skill names `find_tools` and `run_tool`           -> accepted: shared/toolList.json names them
   variation F: a skill names a hidden tool, never says `run_tool`  -> hidden-without-run: the agent lacks it
+  variation G: a skill names `pause_capture`, no `run_tool`         -> accepted: listed until run_tool ships
 ```
 
 | Step | Test file            | Test name                                                        |
@@ -119,6 +120,7 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | D    | `toolNames.spec.ts`  | accepts the capture contract's tools before the server serves them |
 | E    | `toolNames.spec.ts`  | accepts the discovery tools before the server serves them |
 | F    | `toolNames.spec.ts`  | refuses a hidden tool named without the way to run it |
+| G    | `toolNames.spec.ts`  | accepts a capture tool named without run_tool while the server still lists it |
 
 ## Flow 4: version and release
 
