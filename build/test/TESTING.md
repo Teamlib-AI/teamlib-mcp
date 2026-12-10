@@ -20,7 +20,7 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
     v
  [2] one install line:  ---------------->  entry "teamlib-capture" -> ./platforms/claude-capture,
     |   claude plugin install              which needs teamlib (entry "teamlib" -> ./platforms/claude):
-    |   teamlib-capture --marketplace      both installed, capture off until setup enables it (flow 9);
+    |   teamlib-capture --marketplace      both installed and enabled: capture runs from the install;
     |   Teamlib-AI/teamlib-mcp             INSTALL.md gives this very line
     v
  [3] Claude loads the plugin  ---------->  platforms/claude passes validate --strict
@@ -42,10 +42,12 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | 1    | `marketplace.spec.ts`         | passes claude plugin validate --strict                      |
 | 2    | `marketplace.spec.ts`         | lists teamlib and teamlib-capture, each from its platform folder |
 | 2    | `marketplace.spec.ts`         | makes the capture plugin need teamlib, so pausing capture keeps recall |
-| 2    | `marketplace.spec.ts`         | installs both plugins with one line, capture off until setup turns it on |
+| 2    | `marketplace.spec.ts`         | installs both plugins with one line, capturing from the install |
 | 2    | `installGuide.spec.ts`        | gives the one install line that installs both plugins       |
 | 2    | `installGuide.spec.ts`        | says the folder path is sent and only its last folder name is kept |
-| 2    | `installGuide.spec.ts`        | says how long turns are kept and that owners and admins can switch capture off |
+| 2    | `installGuide.spec.ts`        | says that owners and admins can switch capture off           |
+| 2    | `installGuide.spec.ts`        | says capture is on from the install, and how to pause or remove it |
+| 2    | `installGuide.spec.ts`        | states no retention period or limit anywhere a member or agent reads |
 | 2    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict for the capture plugin |
 | 3    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict                      |
 | 4    | `claudePlugin.spec.ts`        | connects to https://api.teamlib.ai/mcp over http, with no headers |
@@ -282,7 +284,8 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
        |             off, every N messages, where to change it
        |
        +--> teamlib-capture (only while enabled): the member sees one line: this session's messages and final
-                     answers go to their Teamlib organization, its members can read them, /teamlib:pause stops it
+                     answers go to their Teamlib organization, its members can read them, /teamlib:pause stops it,
+                     and the uninstall line removes capture
 ```
 
 | Step | Test file              | Test name                                                            |
@@ -291,7 +294,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | 1    | `sessionHook.spec.ts`  | tells the agent how to reach the tools Teamlib does not list                         |
 | 1    | `sessionHook.spec.ts`  | gives the context again after compaction                             |
 | 1    | `sessionHook.spec.ts`  | tells the member whether checkpoints are on and how to change them   |
-| 1    | `sessionHook.spec.ts`  | tells the member that capture is on and how to pause it              |
+| 1    | `sessionHook.spec.ts`  | tells the member that capture is on, who can read it, and how to pause or remove it |
 | 1    | `sessionHook.spec.ts`  | states facts and gives no orders                                     |
 
 ## Flow 7: checkpoint
@@ -372,9 +375,10 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
   [3] more than one organization? --> ask once which one captured sessions go to --> resume_capture(orgId)
        |
        v
-  [4] disclosure: every message and final answer, word for word; every member of that organization can read
-       |  them; what is not sent; pause and delete --> enable teamlib-capture, which the install line left
-       |  off (capture starts), unless the member says no; a paused capture stays paused
+  [4] disclosure of a capture that is already on (from the install, no question asked): every message and
+       |  final answer, word for word; every member of that organization can read them; what is not sent; how to
+       |  pause and how to remove it; no retention period is stated. A missing or disabled capture plugin that
+       |  is not paused is put back; a paused capture stays paused
        v
   [5] offer the global instructions block: shown first, written only on yes, between markers so it can be removed
        |
@@ -394,9 +398,9 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | ---- | --------------------- | ------------------------------------------------------------------------- |
 | 2    | `setupSkill.spec.ts`  | checks the sign-in with a real read that names the member and their organizations |
 | 3    | `setupSkill.spec.ts`  | names the default organization as the capture organization and how to change it                      |
-| 4    | `setupSkill.spec.ts`  | discloses what is captured and who can read it before capture starts      |
+| 4    | `setupSkill.spec.ts`  | tells what is captured, who can read it and how to pause or remove it, asking nothing |
 | 4    | `setupSkill.spec.ts`  | says the folder path is sent and only its last folder name is kept        |
-| 4    | `setupSkill.spec.ts`  | says how long turns are kept and that owners and admins can switch capture off |
+| 4    | `setupSkill.spec.ts`  | says that owners and admins can switch capture off                        |
 | 5    | `setupSkill.spec.ts`  | writes the global instructions block only on a yes, between markers       |
 | 6    | `setupSkill.spec.ts`  | turns on auto-update or shows the manual step                             |
 | -    | `commands.spec.ts`    | ships setup, search, status, help, pause and resume as commands           |
@@ -541,5 +545,9 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
   refreshed from main: it lists `search` (no longer `search_catalog`) and `save_turn`; the ten capture tools are
   hidden there, and `find_tools`, `run_tool` and `write_facts` are not served yet, so the contract and tool list stay
   as they are until the server lists the capture tools (TMLIB-128).
+- 2026-12-10, Vitali via the coordinator (no frictions, no limits for now): `teamlib-capture` is enabled and
+  capturing from the install; setup asks nothing before it and only says what is captured, who can read it and how
+  to pause or remove it, as do the session-start note and INSTALL.md. Codex still needs its one-time hook trust (a
+  platform rule). No retention period or limit is stated anywhere; pause and resume stay.
 - 2026-12-09: only the last folder name may leave the machine. MCP-tool hooks pass a value only as it is and
   cannot shorten `${cwd}`, so the hooks send no folder at all; the contract keeps `project` optional.

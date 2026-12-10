@@ -43,29 +43,33 @@ describe('setup skill', () => {
   });
 
   /**
-   * The disclosure says how long Teamlib keeps captured turns (the plan's retention: 12 months on paid plans, 6 on
-   * the free plan) and that owners and admins of an organization can switch capture off for all of it.
+   * The disclosure says that owners and admins of an organization can switch capture off for all of it, and names
+   * no retention period (none is stated for now).
    * Simulates: flow 9, step 4 (disclosure).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it('says how long turns are kept and that owners and admins can switch capture off', async () => {
+  it('says that owners and admins can switch capture off', async () => {
     const { body } = await skillRead(setupSkillPath);
 
-    expect([/12 months[^.]*6 months/i.test(body), /owners? (and|or) admins?[^.]*switch capture off/i.test(body)]).toEqual([true, true]);
+    expect(/owners? (and|or) admins?[^.]*switch capture off/i.test(body)).toBe(true);
   });
 
   /**
-   * The member reads what capture sends and who can read it before setup turns capture on by enabling the capture
-   * plugin, which the install line left off.
-   * Simulates: flow 9, step 4 (disclosure, then enable).
+   * Capture is on from the install (Vitali, 2026-12-10: no frictions): setup asks nothing before it, and tells the
+   * member plainly what is captured, who can read it, and how to pause it or remove it.
+   * Simulates: flow 9, step 4 (disclosure of a capture that is already on).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it('discloses what is captured and who can read it before capture starts', async () => {
+  it('tells what is captured, who can read it and how to pause or remove it, asking nothing', async () => {
     const { body } = await skillRead(setupSkillPath);
-    const disclosure = body.search(/word for word[^.]*\.[^.]*every member of/i);
-    const install = body.indexOf(`claude plugin enable ${capturePluginName}@teamlib`);
+    const said = [
+      /word for word[^.]*\.[^.]*every member of/i.test(body),
+      body.includes('/teamlib:pause'),
+      body.includes(`claude plugin uninstall ${capturePluginName}@teamlib`),
+      /says no|unless the member|before capture starts/i.test(body),
+    ];
 
-    expect([disclosure >= 0, install > disclosure]).toEqual([true, true]);
+    expect(said).toEqual([true, true, true, false]);
   });
 
   /**
