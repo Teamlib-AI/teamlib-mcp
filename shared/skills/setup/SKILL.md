@@ -12,11 +12,13 @@ server at `{{connector.url}}`.
 **Safe to run again.** Every step first looks at what is already there and changes only what is missing. Never
 reinstall, reconfigure or ask again about something that already works or was already answered.
 
+{{note.hiddenTools}}
+
 {{connector.privacy}}
 
 ## 1. Look before changing anything
 
-- Check whether the Teamlib tools are available, such as `list_organizations` and `search_catalog`.
+- Check whether the Teamlib tools are available, such as `search_catalog` and `find_tools`.
   {{fragment.toolNames}}
 - Tools can be deferred until they are needed. Search for them by name before deciding they are missing.
 - If they are there, go to step 3.

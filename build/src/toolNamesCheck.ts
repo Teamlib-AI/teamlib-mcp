@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { captureContractRead } from './captureContractRead.ts';
 import { pluginTargetPhase, toolPhases, toolTextRoots } from './constants.ts';
 import { filesList } from './filesList.ts';
+import { toolListRead } from './toolListRead.ts';
 import { toolMirrorRead } from './toolMirrorRead.ts';
 import { toolNamesFind } from './toolNamesFind.ts';
 import type { ToolNameProblem } from './types.ts';
@@ -13,7 +14,9 @@ import type { ToolNameProblem } from './types.ts';
  * in the list (else `unknown`, such as an old `memory_item_*` name) and ship no later than the phase the plugin
  * targets (else `phase-not-reached`, such as `write_entries` while the plugin targets Next). Returns the problems,
  * sorted by file and tool; empty means every text names only tools the plugin can call. The tools of the capture
- * contract (shared/capture.json) count as reached before the server serves them: the contract is where they are named.
+ * contract (shared/capture.json) and the find and run tools (shared/toolList.json) count as reached before the server
+ * serves them: those files are where they are named. A tool Teamlib does not list is not in the agent's tool list,
+ * so a text the agent reads that names one must also name the run tool (else `hidden-without-run`).
  * Used by: CI on every PR, through `pnpm test` (flow 3, steps 2 and 3).
  * @see build/test/TESTING.md#flow-3-tool-names
  * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#5-versioning-and-release-per-platform
@@ -21,17 +24,30 @@ import type { ToolNameProblem } from './types.ts';
 export async function toolNamesCheck(repoRoot: string): Promise<ToolNameProblem[]> {
   const phaseOf = new Map((await toolMirrorRead(repoRoot)).map((tool) => [tool.name, tool.phase]));
   const contract = await captureContractRead(repoRoot);
-  for (const name of [contract.tool, ...Object.values(contract.tools)]) if (!phaseOf.has(name)) phaseOf.set(name, 'served');
+  const toolList = await toolListRead(repoRoot);
+  for (const name of [contract.tool, ...Object.values(contract.tools), ...toolList.loaded]) if (!phaseOf.has(name)) phaseOf.set(name, 'served');
   const targetRank = toolPhases.indexOf(pluginTargetPhase);
   const texts = (await Promise.all(toolTextRoots.map((root) => filesList(repoRoot, root)))).flat();
 
   const problems: ToolNameProblem[] = [];
   for (const file of texts.filter((path) => path.endsWith('.md'))) {
-    for (const tool of toolNamesFind(await readFile(join(repoRoot, file), 'utf8'))) {
+    const tools = toolNamesFind(await readFile(join(repoRoot, file), 'utf8'));
+    const runNamed = tools.includes(toolList.run) || !agentReads(file);
+    for (const tool of tools) {
       const phase = phaseOf.get(tool);
       if (phase === undefined) problems.push({ file, tool, problem: 'unknown' });
       else if (toolPhases.indexOf(phase) > targetRank) problems.push({ file, tool, problem: 'phase-not-reached' });
+      else if (!runNamed && !toolList.loaded.includes(tool)) problems.push({ file, tool, problem: 'hidden-without-run' });
     }
   }
   return problems.toSorted((a, b) => a.file.localeCompare(b.file) || a.tool.localeCompare(b.tool));
+}
+
+/**
+ * Whether the agent reads this text as instructions: a built skill or the generic SETUP.md. Sources in `shared/`
+ * hold the run tool as a placeholder, and eval graders and READMEs name tools for people.
+ * Used by: toolNamesCheck.
+ */
+function agentReads(file: string): boolean {
+  return file.startsWith('platforms/') && (/\/skills\/.+\/SKILL\.md$/.test(file) || file.endsWith('/SETUP.md'));
 }

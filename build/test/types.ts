@@ -57,8 +57,11 @@ export interface ToolNameProblem {
   /** Repo-relative path of the text. */
   file: string;
   tool: string;
-  /** `unknown`: not in the canonical list. `phase-not-reached`: in it, but after the phase the plugin targets. */
-  problem: 'unknown' | 'phase-not-reached';
+  /**
+   * `unknown`: not in the canonical list. `phase-not-reached`: in it, but after the phase the plugin targets.
+   * `hidden-without-run`: a tool Teamlib does not list, named in a text that never says `run_tool`.
+   */
+  problem: 'unknown' | 'phase-not-reached' | 'hidden-without-run';
 }
 
 /** One platform's side of a PR, as the version-bump check sees it. */

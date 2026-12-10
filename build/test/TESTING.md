@@ -103,6 +103,8 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
   variation C: the server lists a tool the plan does not name     -> mirrored as served: the server is the truth
                                                                      for what is live, the plan for what is to come
   variation D: a skill names `pause_capture` before it is served   -> accepted: it is in the capture contract
+  variation E: a skill names `find_tools` and `run_tool`           -> accepted: shared/toolList.json names them
+  variation F: a skill names a hidden tool, never says `run_tool`  -> hidden-without-run: the agent lacks it
 ```
 
 | Step | Test file            | Test name                                                        |
@@ -114,6 +116,8 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | B    | `toolNames.spec.ts`  | refuses a tool from a later phase                                |
 | C    | `toolNames.spec.ts`  | mirrors a served tool the plan does not name                     |
 | D    | `toolNames.spec.ts`  | accepts the capture contract's tools before the server serves them |
+| E    | `toolNames.spec.ts`  | accepts the discovery tools before the server serves them |
+| F    | `toolNames.spec.ts`  | refuses a hidden tool named without the way to run it |
 
 ## Flow 4: version and release
 
@@ -275,6 +279,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | Step | Test file              | Test name                                                            |
 | ---- | ---------------------- | -------------------------------------------------------------------- |
 | 1    | `sessionHook.spec.ts`  | gives the agent the librarian context, the agent tool and the session id             |
+| 1    | `sessionHook.spec.ts`  | tells the agent how to reach the tools Teamlib does not list                         |
 | 1    | `sessionHook.spec.ts`  | gives the context again after compaction                             |
 | 1    | `sessionHook.spec.ts`  | tells the member whether checkpoints are on and how to change them   |
 | 1    | `sessionHook.spec.ts`  | tells the member that capture is on and how to pause it              |
@@ -487,6 +492,10 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
    what was filed, as the design shows.
 6. **The tool mirror:** a served tool the plan does not name is mirrored instead of stopping the sync (variation C):
    main serves nine tools the plan's table does not list, and the server is what the agent actually sees.
+- 2026-12-09, coordinator, lean MCP design (server PR 273, assumed in `shared/toolList.json`): Teamlib lists only
+  `search_catalog`, `read_entry`, `write_entry`, `record_turn`, `find_tools` and `run_tool`. A text that names any
+  other tool also says to run it through `run_tool` (or call it directly where the agent's tool list has it); the
+  capture hooks call only `record_turn`, which stays listed.
 - 2026-12-09, coordinator for Vitali: the hooks send the working folder's full path as `project` (a hook cannot
   shorten it) and the server keeps only its last folder name; setup's disclosure and INSTALL.md say so.
 - 2026-12-09, coordinator for Vitali: one line installs everything. The line names `teamlib-capture`, whose

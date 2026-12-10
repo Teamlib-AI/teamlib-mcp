@@ -14,11 +14,13 @@ server at `https://api.teamlib.ai/mcp`.
 **Safe to run again.** Every step first looks at what is already there and changes only what is missing. Never
 reinstall, reconfigure or ask again about something that already works or was already answered.
 
+Teamlib lists only its everyday tools (`search_catalog`, `read_entry`, `write_entry`). Run any other Teamlib tool named here through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here; call it directly only if it is already in your tool list.
+
 Teamlib receives only what is sent to it: the tool calls the agent makes, such as the entry being filed or the search being run, and, while capture is on, each message the member sends and the agent's final answer. Sign-in is OAuth through the server; nothing on the machine holds a Teamlib token, key or header.
 
 ## 1. Look before changing anything
 
-- Check whether the Teamlib tools are available, such as `list_organizations` and `search_catalog`.
+- Check whether the Teamlib tools are available, such as `search_catalog` and `find_tools`.
   In Claude their full names are `mcp__plugin_teamlib_teamlib__list_libraries` and so on.
 - Tools can be deferred until they are needed. Search for them by name before deciding they are missing.
 - If they are there, go to step 3.

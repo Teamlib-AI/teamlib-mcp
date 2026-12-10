@@ -165,3 +165,6 @@ export const releaseTagPattern = /^([a-z]+(?:-[a-z]+)*)-v(\d+\.\d+\.\d+)$/;
 
 /** The capture contract with the server: the capture tool and the pause, status and turn tools it assumes. */
 export const captureContractPath = 'shared/capture.json';
+
+/** Which tools Teamlib lists, and the find and run tools that reach the rest (server PR 273). */
+export const toolListPath = 'shared/toolList.json';

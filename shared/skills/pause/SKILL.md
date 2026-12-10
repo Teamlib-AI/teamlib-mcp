@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 The member asked to pause capture. Do both steps, then report.
 
+{{note.hiddenTools}}
+
 1. **This machine.** {{fragment.machine}}
 2. **The server.** Call `{{tools.pause}}`. Teamlib then drops anything still sent, on this and every other machine
    of the member, until they resume.

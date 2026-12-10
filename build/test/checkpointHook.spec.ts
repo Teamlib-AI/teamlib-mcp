@@ -38,16 +38,17 @@ describe('checkpoint hook', () => {
 
   /**
    * At the interval the hook asks for this session's note and the decision and rule entries, written with
-   * `write_entry` and linked to the turns they came from with the contract's link tool.
+   * `write_entry` and linked to the turns they came from with the contract's link tool, which Teamlib does not list,
+   * so the ask says to run it through `run_tool`.
    * Simulates: flow 7, step 2 (the Nth Stop with the checkpoint on).
    * @see build/test/TESTING.md#flow-7-checkpoint
    */
   it('asks for the session note and decision entries at the interval', async () => {
     const contract = await jsonRead<CaptureContract>(captureContractPath);
     const { stopAsk } = await hookRun('Stop', firstStop, { checkpoint: 'true', checkpoint_interval: '1' });
-    const asked = ['session note', 'write_entry', contract.tools.link].filter((part) => stopAsk?.includes(part));
+    const asked = ['session note', 'write_entry', contract.tools.link, 'run_tool'].filter((part) => stopAsk?.includes(part));
 
-    expect(asked).toEqual(['session note', 'write_entry', contract.tools.link]);
+    expect(asked).toEqual(['session note', 'write_entry', contract.tools.link, 'run_tool']);
   });
 
   /**

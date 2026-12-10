@@ -6,6 +6,8 @@ For an AI agent to follow end to end, in order, when a person asks it to set up 
 server at `https://api.teamlib.ai/mcp`. Each step first looks at what is already there and changes only what is missing, so
 following this file again is safe. Tell the person what each step did in a line or two.
 
+Teamlib lists only its everyday tools (`search_catalog`, `read_entry`, `write_entry`). Run any other Teamlib tool named here through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here; call it directly only if it is already in your tool list.
+
 Teamlib keeps your team's decisions, rules, preferences and how-tos as entries in shared libraries, so every member's agent can find them and file new ones.
 
 Teamlib receives only what is sent to it: the tool calls the agent makes, such as the entry being filed or the search being run, and, while capture is on, each message the member sends and the agent's final answer. Sign-in is OAuth through the server; nothing on the machine holds a Teamlib token, key or header.

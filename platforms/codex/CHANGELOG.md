@@ -9,4 +9,5 @@ Codex versions only, in the words members see. Released as `codex-vX.Y.Z` tags.
   rules and session notes as entries.
 - Commands `$teamlib:setup`, `$teamlib:search`, `$teamlib:status`, `$teamlib:help`, `$teamlib:pause` and
   `$teamlib:resume`.
+- Reaches Teamlib's tools that are not in the tool list through `find_tools` and `run_tool`.
 - A note at session start and a checkpoint every 15 of your messages, once you trust the hooks in `/hooks`.

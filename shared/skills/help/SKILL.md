@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Teamlib help
 
+{{note.hiddenTools}}
+
 Tell the member, in plain words and under twenty lines:
 
 - **What Teamlib is:** the team's shared memory. The agent searches it before answering about past work and files
