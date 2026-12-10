@@ -8,6 +8,8 @@ Claude versions only, in the words members see. Released as `claude-vX.Y.Z` tags
   organizations, names your default organization (where your sessions go) and how to change it, tells you what
   capture sends and who can read it, and offers a global instructions block and auto-update, each only on your yes.
 - Reaches Teamlib's tools that are not in the tool list through `find_tools` and `run_tool`; searches with `search`.
+- Until Teamlib serves `run_tool`, setup, status, pause and resume say plainly which part is not available yet;
+  pause and resume still act on this machine, and capture itself is unaffected.
 - The disclosure says that owners and admins can switch capture off for their organization; status shows when they
   have. `/teamlib:setup` no longer turns capture on: it is on from the install, and setup says what it sends, who
   can read it and how to pause or remove it.

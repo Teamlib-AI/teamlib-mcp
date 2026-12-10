@@ -142,8 +142,6 @@ export type Host = 'claude' | 'codex';
 export interface ToolList {
   status: string;
   loaded: string[];
-  /** Tools the server still lists until the run tool ships; texts may name them without it. */
-  listedUntilRun: string[];
   find: string;
   run: string;
   /** The hidden tool that takes an entry's facts after `write_entry`. */

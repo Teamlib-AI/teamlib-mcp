@@ -20,7 +20,7 @@ export async function hookValues(repoRoot: string, host: Host): Promise<Template
     'tools.find': toolList.find,
     'tools.run': toolList.run,
     'tools.facts': toolList.facts,
-    'note.hiddenTools': `Call a Teamlib tool named here directly when it is in your tool list. One that is not (Teamlib may list only its everyday tools, such as \`search\`, \`read_entry\` and \`write_entry\`) runs through \`${toolList.run}\` with its \`name\` and \`arguments\`; ask \`${toolList.find}\` in plain words for its inputs or for a tool not named here.`,
+    'note.hiddenTools': `Call a Teamlib tool named here directly when it is in your tool list. Teamlib keeps the rest hidden (it lists only its everyday tools, such as \`search\`, \`read_entry\` and \`write_entry\`): run a hidden one through \`${toolList.run}\` with its \`name\` and \`arguments\`, and ask \`${toolList.find}\` in plain words for its inputs or for a tool not named here. If neither the tool nor \`${toolList.run}\` is in your tool list, Teamlib does not offer it yet: tell the member plainly that this part is not available yet, skip it, and go on with the rest.`,
     toolPrefix: hosts[host].toolPrefix,
     'agent.tool': contract.platforms[host]?.agentTool ?? 'other',
     'skill.librarian': 'teamlib:librarian',

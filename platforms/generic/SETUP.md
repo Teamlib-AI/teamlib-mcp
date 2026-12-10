@@ -6,7 +6,7 @@ For an AI agent to follow end to end, in order, when a person asks it to set up 
 server at `https://api.teamlib.ai/mcp`. Each step first looks at what is already there and changes only what is missing, so
 following this file again is safe. Tell the person what each step did in a line or two.
 
-Call a Teamlib tool named here directly when it is in your tool list. One that is not (Teamlib may list only its everyday tools, such as `search`, `read_entry` and `write_entry`) runs through `run_tool` with its `name` and `arguments`; ask `find_tools` in plain words for its inputs or for a tool not named here.
+Call a Teamlib tool named here directly when it is in your tool list. Teamlib keeps the rest hidden (it lists only its everyday tools, such as `search`, `read_entry` and `write_entry`): run a hidden one through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here. If neither the tool nor `run_tool` is in your tool list, Teamlib does not offer it yet: tell the member plainly that this part is not available yet, skip it, and go on with the rest.
 
 Teamlib keeps your team's decisions, rules, preferences and how-tos as entries in shared libraries, so every member's agent can find them and file new ones.
 
@@ -45,7 +45,8 @@ call an MCP tool directly, with no model in between: one on the event when the p
 the event when your turn ends, both able to pass the tool's session id and an id for the user message that is the
 same on both. If your tool has no such hooks, skip this step: Teamlib works without capture.
 
-1. Call `read_capture_status`. If it says paused, the person paused capture before: leave it, say so, and add
+1. Run `read_capture_status` through `run_tool`; if `run_tool` is not in your tool list, this part is not
+   available yet: say so and go on. If it says paused, the person paused capture before: leave it, say so, and add
    no hooks: skip the steps below.
 2. The capture organization is the person's default organization: call `list_organizations` and name the one with
    `defaultOrgId`. With more than one organization, say they can make another one their default in the Teamlib web
@@ -72,8 +73,9 @@ same on both. If your tool has no such hooks, skip this step: Teamlib works with
    Send nothing else: no file, tool call or attachment. `save_turn` always answers `{}`.
    If your tool has no per-message id for both hooks, do not set up capture: `toolTurnId` is required.
 
-To pause later: remove or switch off the two hooks and call `pause_capture`; Teamlib then discards anything still
-sent until `resume_capture`.
+To pause later: remove or switch off the two hooks and run `pause_capture` through `run_tool`; Teamlib then
+discards anything still sent until `resume_capture`. Without `run_tool`, pausing on Teamlib's server is not
+available yet: removing the hooks is the pause.
 
 ## 5. Offer the global instructions block
 

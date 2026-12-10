@@ -24,6 +24,7 @@
     "sessionAnnotate": "annotate_session",
     "turnRead": "read_turn",
     "link": "link_entry_to_turns",
+    "unlink": "unlink_entry_from_turns",
     "entryTurns": "list_entry_turns"
   },
   "toolArguments": {

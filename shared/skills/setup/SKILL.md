@@ -18,7 +18,7 @@ reinstall, reconfigure or ask again about something that already works or was al
 
 ## 1. Look before changing anything
 
-- Check whether the Teamlib tools are available, such as `search` and `find_tools`.
+- Check whether the Teamlib tools are available, such as `search` and `write_entry`.
   {{fragment.toolNames}}
 - Tools can be deferred until they are needed. Search for them by name before deciding they are missing.
 - If they are there, go to step 3.
@@ -46,8 +46,10 @@ If either call fails, go to step 8.
 Captured sessions go to the member's default organization, the same on every machine; it is the capture
 organization. Nothing here picks another one.
 
-1. Call `{{tools.status}}`. Note whether capture is paused there (step 5 needs it) and whether `captureOn` is
-   false.
+1. Run `{{tools.status}}` through `{{tools.run}}`. Note whether capture is paused there (step 5 needs it) and
+   whether `captureOn` is false. If `{{tools.run}}` is not in your tool list, this part is not available yet: tell
+   the member that Teamlib cannot show capture's state on its server from the agent yet, take capture as not
+   paused, and go on.
 2. From step 3's `list_organizations`, name the default organization (`defaultOrgId`) with its kind (private or
    team): "Your sessions go to <default organization>, your default organization."
 3. With more than one organization, say how to change it: the member makes another organization their default in

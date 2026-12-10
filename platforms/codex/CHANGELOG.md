@@ -10,6 +10,8 @@ Codex versions only, in the words members see. Released as `codex-vX.Y.Z` tags.
 - Commands `$teamlib:setup`, `$teamlib:search`, `$teamlib:status`, `$teamlib:help`, `$teamlib:pause` and
   `$teamlib:resume`.
 - Reaches Teamlib's tools that are not in the tool list through `find_tools` and `run_tool`; searches with `search`.
+- Until Teamlib serves `run_tool`, setup, status, pause and resume say plainly which part is not available yet;
+  pause and resume still act on this machine, and capture itself is unaffected.
 - A note at session start and a checkpoint every 15 of your messages, once you trust the hooks in `/hooks`.
 - At a checkpoint the agent can give your session a project and labels, so you and the agent find it again by
   either; a conversation found by search is named by who said it, when and in which session.

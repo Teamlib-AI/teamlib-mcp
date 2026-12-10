@@ -43,7 +43,8 @@ call an MCP tool directly, with no model in between: one on the event when the p
 the event when your turn ends, both able to pass the tool's session id and an id for the user message that is the
 same on both. If your tool has no such hooks, skip this step: Teamlib works without capture.
 
-1. Call `{{tools.status}}`. If it says paused, the person paused capture before: leave it, say so, and add
+1. Run `{{tools.status}}` through `{{tools.run}}`; if `{{tools.run}}` is not in your tool list, this part is not
+   available yet: say so and go on. If it says paused, the person paused capture before: leave it, say so, and add
    no hooks: skip the steps below.
 2. The capture organization is the person's default organization: call `list_organizations` and name the one with
    `defaultOrgId`. With more than one organization, say they can make another one their default in the Teamlib web
@@ -70,8 +71,9 @@ same on both. If your tool has no such hooks, skip this step: Teamlib works with
    Send nothing else: no file, tool call or attachment. `{{capture.tool}}` always answers `{}`.
    If your tool has no per-message id for both hooks, do not set up capture: `toolTurnId` is required.
 
-To pause later: remove or switch off the two hooks and call `{{tools.pause}}`; Teamlib then discards anything still
-sent until `{{tools.resume}}`.
+To pause later: remove or switch off the two hooks and run `{{tools.pause}}` through `{{tools.run}}`; Teamlib then
+discards anything still sent until `{{tools.resume}}`. Without `{{tools.run}}`, pausing on Teamlib's server is not
+available yet: removing the hooks is the pause.
 
 ## 5. Offer the global instructions block
 
