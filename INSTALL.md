@@ -154,15 +154,16 @@ Only a workspace admin (Business, Enterprise or Edu) can add a custom MCP server
 
 ## Other agents
 
-A generic entry point for every agent comes later. Until then, any agent that speaks MCP can use Teamlib, without
-capture:
+Any agent that speaks MCP can use Teamlib. Paste this line into the agent and it does the rest, step by step:
 
-1. Add a remote MCP server named `teamlib` with the URL `https://api.teamlib.ai/mcp` (streamable HTTP) and OAuth
-   sign-in, as your agent's documentation describes. Never put a token or `Authorization` header in its config.
-2. Give it the librarian's rules: the text of `platforms/claude/skills/librarian/SKILL.md` in this repo, as a skill
-   or in its instructions. Tool names there carry Claude's prefix only where Claude needs it; your agent uses the
-   plain names, such as `search_catalog`.
-3. Check by asking which Teamlib organizations you can reach.
+```text
+Set up Teamlib: follow https://github.com/Teamlib-AI/teamlib-mcp/blob/main/platforms/generic/SETUP.md end to end.
+```
 
-**Updates**: the tools update with the server; refresh the copied text when this repo changes. **Remove**: delete the
-server and the text.
+[`platforms/generic/SETUP.md`](platforms/generic/SETUP.md) has the agent add the server `https://api.teamlib.ai/mcp`
+with OAuth sign-in (never a token or header), install the skills from `platforms/generic/skills` (plain tool names),
+set up capture only if the agent's tool has hooks that call an MCP tool and only after saying what capture sends,
+offer the global instructions block, and finish with a sign-in check that names you.
+
+**Updates**: the tools update with the server; follow the file again to refresh the skills. **Remove**: delete the
+server, the skills, any capture hooks and the block between the `teamlib:start` and `teamlib:end` markers.

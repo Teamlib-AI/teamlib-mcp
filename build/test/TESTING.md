@@ -187,7 +187,8 @@ The expected behaviour of phase 2: Teamlib-AI/teamlib PR 250 (TMLIB-117, plugin 
 Vitali's decisions of 2026-12-09. Every session is captured raw and automatically, the agent recalls before it answers
 about past work and writes entries as the readable digest of the turns, and setup turns all of it on with a plain
 disclosure. Each test here was `it.fails` until a phase 2 solution PR built what it asks for: tool mirror (PR 9),
-capture (PR 10), session hooks and checkpoint (PR 11), librarian and commands (PR 12), setup and install (PR 13).
+capture (PR 10), session hooks and checkpoint (PR 11), librarian and commands (PR 12), setup and install (PR 13), one-line install and pause
+wording (PR 14), Codex (PR 16), generic entry point (PR 17).
 
 How the pieces fit:
 

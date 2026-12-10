@@ -1,0 +1,26 @@
+---
+name: help
+description: Explain what Teamlib does in this session, what it captures, and its commands and switches.
+disable-model-invocation: true
+---
+
+<!-- Generated from shared/skills/help/SKILL.md by `pnpm build`. Edit that file, not this one. -->
+
+# Teamlib help
+
+Tell the member, in plain words and under twenty lines:
+
+- **What Teamlib is:** the team's shared memory. The agent searches it before answering about past work and files
+  decisions, rules and a note of each session there as entries.
+- **What is captured** while the capture hooks of the Teamlib setup file are set up: each message the member sends
+  and the agent's final answer, word for word, sent to the member's capture organization, where every member of
+  that organization can read them. Not sent: tool calls and their output, thinking, the agent's in-between text,
+  sub-agents, attachments, any folder path.
+- **Commands:**
+  - the Teamlib setup file (`platforms/generic/SETUP.md` of Teamlib-AI/teamlib-mcp): sign in, choose the organization, turn capture on; safe to run again.
+  - the `search` skill `<words>`: search entries and captured conversations.
+  - the `status` skill: connection, capture on or paused, checkpoints.
+  - the pause step of the Teamlib setup file (`pause_capture`) and `resume_capture`: stop or restart capture.
+  - the `help` skill: this.
+- **Switches:** none beyond the capture hooks.
+- **Install, update and removal:** the INSTALL.md file of the Teamlib-AI/teamlib-mcp repository.

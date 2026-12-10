@@ -1,0 +1,91 @@
+# Set up Teamlib in any agent
+
+For an AI agent to follow end to end, in order, when a person asks it to set up Teamlib. Teamlib is a remote MCP
+server at `{{connector.url}}`. Each step first looks at what is already there and changes only what is missing, so
+following this file again is safe. Tell the person what each step did in a line or two.
+
+{{connector.description}}
+
+{{connector.privacy}}
+
+## 1. Add the MCP server
+
+Add one MCP server to your own tool's configuration, the way your tool adds remote servers:
+
+- name: `{{connector.server}}`
+- URL: `{{connector.url}}`, transport streamable HTTP
+- sign-in: OAuth, run by your tool against the server
+
+Never add an `Authorization` header, a token or a key to the configuration, and never ask the person to paste one
+into the chat: Teamlib signs members in with OAuth, and a header would switch that off. If your tool cannot add a
+remote MCP server with OAuth, stop here and tell the person that this tool cannot connect to Teamlib yet.
+
+## 2. Sign in
+
+Start your tool's OAuth sign-in for `{{connector.server}}` (often it starts by itself at the first call, or with a
+login command for the server). The person signs in in the browser with the account their team invited. Your tool
+keeps the sign-in; nothing goes into a file of yours.
+
+## 3. Install the skills
+
+The skills in `{{generic.skillsPath}}` of the Teamlib-AI/teamlib-mcp repository are built for any agent, with plain
+tool names: `librarian` (when to search Teamlib and how to file entries), `search`, `status` and `help`.
+
+- If your tool loads Agent Skills (a folder with a `SKILL.md`), copy those folders into its skills folder.
+- Otherwise put the text of `librarian/SKILL.md` into your tool's instructions file, under a `Teamlib` heading.
+
+## 4. Capture, only if your tool has MCP-tool hooks
+
+Capture sends each message the person types and your final answer to Teamlib, word for word. It needs hooks that
+call an MCP tool directly, with no model in between: one on the event when the person submits a message and one on
+the event when your turn ends, both able to pass the tool's session id and an id for the user message that is the
+same on both. If your tool has no such hooks, skip this step: Teamlib works without capture.
+
+1. Call `{{tools.status}}`. If it says paused, the person paused capture before: leave it, say so, and skip to
+   step 5.
+2. Pick the capture organization: call `list_organizations`; with one, that is it; with more, ask once which one
+   the person's sessions go to. Call `{{tools.resume}}` with its `orgId`.
+3. Tell the person plainly, in your own short words, and wait for their answer:
+
+   > While capture is on, each message you send and the agent's final answer go to Teamlib word for word, into
+   > <capture organization>. Every member of <capture organization> can read them, search them and see that they
+   > are yours. Tool calls and their output, thinking, in-between text, sub-agents and attachments are not sent.
+   > You can pause it at any time.
+
+4. Unless they say no, add two hooks, each calling the tool `{{capture.tool}}` on the `{{connector.server}}` server
+   with the session's existing sign-in:
+   - on message submit: `part` `"prompt"`, `text` the message as typed;
+   - on turn end: `part` `"answer"`, `text` your final answer of that turn;
+   - on both: `toolSessionId` your tool's session id, `toolTurnId` your tool's id for that user message (the same
+     on both hooks), `agentTool` `"other"`.
+
+   Send nothing else: no working folder, path, file, tool call or attachment. `{{capture.tool}}` always answers `{}`.
+   If your tool has no per-message id for both hooks, do not set up capture: `toolTurnId` is required.
+5. If they say no, add no hooks.
+
+To pause later: remove or switch off the two hooks and call `{{tools.pause}}`; Teamlib then discards anything still
+sent until `{{tools.resume}}`.
+
+## 5. Offer the global instructions block
+
+Some people want every session of their agent to know Teamlib is there. Offer this block, show it word for word
+first, and write it only on a yes, at the end of your tool's global instructions file, keeping everything else in
+that file as it is:
+
+{{generic.globalBlock}}
+
+If the file already holds `<!-- teamlib:start -->`, it was added before: leave it and do not offer it again.
+
+## 6. Check the sign-in with a real read
+
+A working connection is an answer from Teamlib, not a saved configuration.
+
+1. Call `list_organizations`: the person's organizations, their role in each and which one is their default.
+2. For one of them, call `list_members` with its `orgId`; the person is the one with `isSelf` true, which gives
+   their name.
+3. Tell them in one line: "Signed in to Teamlib as <name>, member of <organizations>." Add whether capture is on and
+   whether the global block was written.
+
+If a call fails with 401 or keeps asking for sign-in, sign in again (step 2). On a timeout or "not connected", the
+machine cannot reach `api.teamlib.ai`: a proxy, VPN or firewall must let it through. Never print a token, a cookie
+or a sign-in link that carries one.

@@ -8,7 +8,7 @@ import { jsonRead } from './jsonRead.ts';
 import type { CaptureContract } from './types.ts';
 
 // Flow 11 (generic entry point): TESTING.md#flow-11-generic-entry-point. One instruction file any other agent can
-// follow end to end, built from the shared texts. `it.fails` until it is built.
+// follow end to end, built from the shared texts. It is built.
 
 /** The generic instruction file. */
 const setupRead = (): Promise<string> => readFile(join(repoRoot, genericSetupPath), 'utf8');
@@ -19,7 +19,7 @@ describe('generic entry point', () => {
    * Simulates: flow 11, steps 1 and 2.
    * @see build/test/TESTING.md#flow-11-generic-entry-point
    */
-  it.fails('adds the MCP endpoint with OAuth sign-in and no token', async () => {
+  it('adds the MCP endpoint with OAuth sign-in and no token', async () => {
     const setup = await setupRead();
 
     expect([setup.includes(mcpUrl), /OAuth/.test(setup), /never[^.]*(token|Authorization)/i.test(setup)]).toEqual([true, true, true]);
@@ -30,7 +30,7 @@ describe('generic entry point', () => {
    * Simulates: flow 11, step 3.
    * @see build/test/TESTING.md#flow-11-generic-entry-point
    */
-  it.fails('installs the skills, built with plain tool names', async () => {
+  it('installs the skills, built with plain tool names', async () => {
     const setup = await setupRead();
     const skills = await readdir(join(repoRoot, genericSkillsPath));
     const texts = await Promise.all(skills.map((name) => readFile(join(repoRoot, genericSkillsPath, name, 'SKILL.md'), 'utf8')));
@@ -48,7 +48,7 @@ describe('generic entry point', () => {
    * Simulates: flow 11, step 4.
    * @see build/test/TESTING.md#flow-11-generic-entry-point
    */
-  it.fails('sets up capture hooks only after the disclosure, with the contract arguments', async () => {
+  it('sets up capture hooks only after the disclosure, with the contract arguments', async () => {
     const contract = await jsonRead<CaptureContract>(captureContractPath);
     const setup = await setupRead();
     const disclosure = setup.search(/word for word[^.]*\.[^.]*every member of/i);
@@ -63,7 +63,7 @@ describe('generic entry point', () => {
    * Simulates: flow 11, step 5.
    * @see build/test/TESTING.md#flow-11-generic-entry-point
    */
-  it.fails('offers the global instructions block only on a yes, between markers', async () => {
+  it('offers the global instructions block only on a yes, between markers', async () => {
     const setup = await setupRead();
 
     expect([/only on (?:a|their) yes/i.test(setup), setup.includes('<!-- teamlib:start -->')]).toEqual([true, true]);
@@ -74,7 +74,7 @@ describe('generic entry point', () => {
    * Simulates: flow 11, step 6.
    * @see build/test/TESTING.md#flow-11-generic-entry-point
    */
-  it.fails('finishes with a sign-in check that names the member', async () => {
+  it('finishes with a sign-in check that names the member', async () => {
     const setup = await setupRead();
     const last = setup.slice(setup.lastIndexOf('\n## '));
 
@@ -86,7 +86,7 @@ describe('generic entry point', () => {
    * Simulates: flow 11, step 0 (a person reads the guide).
    * @see build/test/TESTING.md#flow-11-generic-entry-point
    */
-  it.fails('is linked from INSTALL.md', async () => {
+  it('is linked from INSTALL.md', async () => {
     const guide = await readFile(join(repoRoot, installGuidePath), 'utf8');
 
     expect(guide).toContain(genericSetupPath);
