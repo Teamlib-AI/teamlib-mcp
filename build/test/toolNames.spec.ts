@@ -174,6 +174,21 @@ describe('tool names', () => {
   });
 
   /**
+   * `write_facts` is hidden and not served yet (lean MCP design, PR 273, assumed in shared/toolList.json): a skill
+   * may name it before the server serves it, with `run_tool`, the way to reach it.
+   * Simulates: flow 3, variation I (the librarian sends facts with `write_facts` through `run_tool`).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it('accepts the facts tool, named with run_tool, before the server serves it', async () => {
+    const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
+    const copyRoot = await repoCopy();
+    await mkdir(join(copyRoot, 'platforms/claude/skills/extra'), { recursive: true });
+    await writeFile(join(copyRoot, extraSkillPath), 'Send the facts with `write_facts` through `run_tool`.\n');
+
+    expect(await toolNamesCheck(copyRoot)).toEqual([]);
+  });
+
+  /**
    * Every tool of the capture contract, `annotate_session` included, is either listed for good or one of the capture
    * tools the server lists until `run_tool` ships, so the skills reach each the same way.
    * Simulates: flow 3, variation H (the server adds `annotate_session`, hidden like the other capture tools).

@@ -218,6 +218,8 @@ export interface CaptureContract {
 export interface ToolListSplit {
   loaded: string[];
   listedUntilRun: string[];
+  run: string;
+  facts: string;
 }
 
 /** One call the Teamlib stand-in received: the tool's name and its arguments. */

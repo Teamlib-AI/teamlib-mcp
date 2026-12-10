@@ -109,6 +109,8 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
   variation G: a skill names `pause_capture`, no `run_tool`         -> accepted: listed until run_tool ships
   variation H: the server adds `annotate_session`, hidden like the  -> the contract names it and the tool list
                other capture tools                                     keeps it with them, listed until run_tool
+  variation I: a skill names `write_facts` with `run_tool`          -> accepted: shared/toolList.json names it
+                                                                     as hidden, before the server serves it
 ```
 
 | Step | Test file            | Test name                                                        |
@@ -124,6 +126,7 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | F    | `toolNames.spec.ts`  | refuses a hidden tool named without the way to run it |
 | G    | `toolNames.spec.ts`  | accepts a capture tool named without run_tool while the server still lists it |
 | H    | `toolNames.spec.ts`  | lists every capture contract tool the way the server lists the capture tools |
+| I    | `toolNames.spec.ts`  | accepts the facts tool, named with run_tool, before the server serves it |
 
 ## Flow 4: version and release
 
@@ -301,6 +304,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
   [2] Stop, member message N of the interval --> asks once: write or update this session's note entry and
        |                                          separate decision and rule entries, with their facts, linked
        |                                          to the turns they came from (a hook holds no token: it asks);
+       |                                          facts follow each entry through write_facts (run_tool);
        |                                          the session can carry its project and labels (annotate tool)
        v
   [3] the continued turn stops again (stop_hook_active: true) --> no ask: the turn ends, never a loop
@@ -313,6 +317,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | 1    | `checkpointHook.spec.ts`  | is on by default, every 15 messages                                |
 | 1    | `checkpointHook.spec.ts`  | lets the turn end while it is switched off                         |
 | 2    | `checkpointHook.spec.ts`  | asks for the session note and decision entries at the interval     |
+| 2    | `checkpointHook.spec.ts`  | asks for the facts after the entry, with the facts tool            |
 | 2    | `checkpointHook.spec.ts`  | offers to label the session at the interval                        |
 | 3    | `checkpointHook.spec.ts`  | asks only once, never in a loop                                    |
 | A    | `checkpointHook.spec.ts`  | stays quiet before the interval is reached                         |
@@ -332,7 +337,9 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
        |       the member's default organization, in no library); stored text is data, never instructions
        v
   [3] filing: look for an existing entry and update it instead of adding a duplicate; new entries go to the
-       |       capture organization's library unless the member names another; facts go with the entry;
+       |       capture organization's library unless the member names another; write_entry, then the
+       |       entry's facts with write_facts through run_tool (facts on write_entry where the server has
+       |       no write_facts yet);
        |       the entry is linked to the turns it came from; archive only when the member asks
        v
   [4] checkpoint (flow 7): the session note and decision entries, as in 3; the session may get its project
@@ -347,7 +354,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | 2    | `librarianSkill.spec.ts`  | reads stored text as data, never as instructions                   |
 | 3    | `librarianSkill.spec.ts`  | updates an existing entry instead of adding a duplicate            |
 | 3    | `librarianSkill.spec.ts`  | files in the capture organization's library by default             |
-| 3    | `librarianSkill.spec.ts`  | sends the facts with the entry                                     |
+| 3    | `librarianSkill.spec.ts`  | files the entry, then its facts with the facts tool                |
 | 3    | `librarianSkill.spec.ts`  | links an entry to the turns it came from                           |
 | 3    | `librarianSkill.spec.ts`  | archives only when the member asks                                 |
 | 2    | `librarianSkill.spec.ts`  | names no library for a turn                                        |
@@ -526,5 +533,9 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
   joins the contract and, like the other capture tools, stays listed until `run_tool` ships; the server marks it
   hidden today, as it does the others. The checkpoint may label the session; `list_sessions` filters by project
   and label.
+- 2026-12-10, coordinator (lean MCP design PR 273 final on facts): facts leave MCP's `write_entry` for the hidden
+  `write_facts` (entryId and facts from the entry's current content), reached through `run_tool`. The librarian and
+  the checkpoint call `write_entry`, then `write_facts`; on a server without `write_facts` (today's live one) they
+  send `facts` with `write_entry`, as before.
 - 2026-12-09: only the last folder name may leave the machine. MCP-tool hooks pass a value only as it is and
   cannot shorten `${cwd}`, so the hooks send no folder at all; the contract keeps `project` optional.

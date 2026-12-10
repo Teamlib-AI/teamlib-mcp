@@ -2,10 +2,19 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { captureContractPath, librarianSkillPath, repoRoot, searchSkillPath, toolMirrorPath } from './constants.ts';
+import {
+  captureContractPath,
+  codexSkillPath,
+  genericSkillsPath,
+  librarianSkillPath,
+  repoRoot,
+  searchSkillPath,
+  toolListPath,
+  toolMirrorPath,
+} from './constants.ts';
 import { jsonRead } from './jsonRead.ts';
 import { skillRead } from './skillRead.ts';
-import type { CanonicalTool, CaptureContract } from './types.ts';
+import type { CanonicalTool, CaptureContract, ToolListSplit } from './types.ts';
 
 // Flow 8 (librarian skill): TESTING.md#flow-8-librarian-skill. The skill fires on how members talk about past work
 // and about rules and decisions, and carries the librarian protocol: recall before answering (entries and turns),
@@ -94,15 +103,21 @@ describe('librarian skill', () => {
   });
 
   /**
-   * The agent sends the dated facts an entry states with `write_entry`, so the server's own extraction only fills
-   * gaps (Vitali, 2026-12-09).
+   * The agent sends the dated facts an entry states, so the server's own extraction only fills gaps (Vitali,
+   * 2026-12-09): first `write_entry`, then the hidden `write_facts` for that entry through `run_tool` (lean MCP
+   * design, PR 273). A Teamlib without `write_facts` still takes them as `facts` on `write_entry`. The Claude, Codex
+   * and generic librarians say the same.
    * Simulates: flow 8, step 3 (the librarian files "we deploy on Tuesdays from now on").
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
-  it('sends the facts with the entry', async () => {
-    const { body } = await skillRead(librarianSkillPath);
+  it('files the entry, then its facts with the facts tool', async () => {
+    const toolList = await jsonRead<ToolListSplit>(toolListPath);
+    const paths = [librarianSkillPath, codexSkillPath('librarian'), `${genericSkillsPath}/librarian/SKILL.md`];
+    const bodies = await Promise.all(paths.map(async (path) => (await skillRead(path)).body));
+    const thenFacts = new RegExp(`\`write_entry\`[^.]*\`${toolList.facts}\`[^.]*\`${toolList.run}\``);
+    const fallback = new RegExp(`without \`${toolList.facts}\`[^.]*\`facts\`[^.]*\`write_entry\``);
 
-    expect(body).toMatch(/`facts`/);
+    expect(bodies.map((body) => [thenFacts.test(body), fallback.test(body)])).toEqual(paths.map(() => [true, true]));
   });
 
   /**
