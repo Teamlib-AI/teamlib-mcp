@@ -5,7 +5,7 @@
 export type Platform = 'claude' | 'codex' | 'cursor' | 'chatgpt' | 'gemini';
 
 /** The phase in which a canonical tool ships (API surface plan, section 2). */
-export type ToolPhase = 'mvp' | 'next' | 'later';
+export type ToolPhase = 'served' | 'mvp' | 'next' | 'later';
 
 /** One tool of the canonical list, as mirrored in `shared/`. */
 export interface CanonicalTool {

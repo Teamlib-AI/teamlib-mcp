@@ -46,8 +46,11 @@ export const toolListSource = {
 /** The latest API phase whose tools the plugin may name: Next, since teamlib main serves the Next tools. */
 export const pluginTargetPhase = 'next';
 
-/** API phases in shipping order, so a tool's phase can be compared with the plugin's target. */
-export const toolPhases = ['mvp', 'next', 'later'] as const;
+/**
+ * API phases in shipping order, so a tool's phase can be compared with the plugin's target. `served` comes first: a
+ * tool the server serves but the plan's table does not name is live now.
+ */
+export const toolPhases = ['served', 'mvp', 'next', 'later'] as const;
 
 /** The folders whose texts may name tools: the shared sources and every platform package. */
 export const toolTextRoots = ['shared', 'platforms'];
@@ -92,3 +95,6 @@ export const builtPlatforms = {
 
 /** A release tag: `<platform>-vX.Y.Z`. */
 export const releaseTagPattern = /^([a-z]+)-v(\d+\.\d+\.\d+)$/;
+
+/** The capture contract with the server: the capture tool and the pause, status and turn tools it assumes. */
+export const captureContractPath = 'shared/capture.json';

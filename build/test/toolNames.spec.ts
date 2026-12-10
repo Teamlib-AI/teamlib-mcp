@@ -20,7 +20,7 @@ describe('tool names', () => {
    * Simulates: flow 3, step 1 (the sync step has mirrored the plan's list and the server's tools/list).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
-  it.fails('mirrors the tools teamlib main serves by their names', async () => {
+  it('mirrors the tools teamlib main serves by their names', async () => {
     const { toolMirrorRead } = await stepLoad<ToolMirrorReadModule>('toolMirrorRead');
     const tools = await toolMirrorRead(repoRoot);
 
@@ -50,7 +50,7 @@ describe('tool names', () => {
    * Simulates: flow 3, variation C (the server lists `read_library`, which the plan does not name).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
-  it.fails('mirrors a served tool the plan does not name', async () => {
+  it('mirrors a served tool the plan does not name', async () => {
     const { toolMirrorBuild } = await stepLoad<ToolMirrorBuildModule>('toolMirrorBuild');
     const canonical: CanonicalTool[] = [{ name: 'read_entry', phase: 'mvp', when: 'Call this to read an entry.' }];
     const served = {
@@ -109,7 +109,7 @@ describe('tool names', () => {
    * Simulates: flow 3, variation D (the pause skill names `pause_capture`).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
-  it.fails("accepts the capture contract's tools before the server serves them", async () => {
+  it("accepts the capture contract's tools before the server serves them", async () => {
     const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
     const copyRoot = await repoCopy();
     await writeFile(join(copyRoot, extraTextPath), 'Pause it with `pause_capture`.\n');

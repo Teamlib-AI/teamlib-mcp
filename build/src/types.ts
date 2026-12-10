@@ -21,7 +21,7 @@ export interface PlatformBuild {
 export type TemplateValues = Record<string, string>;
 
 /** The phase in which a canonical tool ships (API surface plan, section 2). */
-export type ToolPhase = 'mvp' | 'next' | 'later';
+export type ToolPhase = 'served' | 'mvp' | 'next' | 'later';
 
 /** One tool of the canonical list, as mirrored in `shared/tools.json`. */
 export interface CanonicalTool {
@@ -106,4 +106,19 @@ export interface ReleaseTagProblem {
   problem: 'version-mismatch';
   tagVersion: string;
   manifestVersion: string;
+}
+
+/** One part of a turn as a platform's capture hook sends it: the hook event and the capture tool's input. */
+export interface CapturePart {
+  event: string;
+  input: Record<string, string>;
+}
+
+/** The capture contract in shared/capture.json: the capture tool, the tools it assumes, and each platform's hooks. */
+export interface CaptureContract {
+  status: string;
+  tool: string;
+  tools: { pause: string; resume: string; status: string; sessionRead: string; turnRead: string; link: string };
+  searchKinds: string[];
+  platforms: Record<string, { client: string; parts: Record<string, CapturePart>; timeoutSeconds: number }>;
 }
