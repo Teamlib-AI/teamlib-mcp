@@ -39,32 +39,46 @@ export const liveToolNames = [
 export const claudeHooksPath = 'platforms/claude/hooks/hooks.json';
 
 /**
- * The twenty-one tools Teamlib-AI/teamlib main lists at `/mcp` (`apiTools` on main, 2026-12-10, after the raw
- * sessions stack), sorted: the seven the plugin started with (`search_catalog` now `search`), thirteen more, and
- * `save_turn`. The ten capture tools are served but hidden from tools/list, so the mirror does not hold them.
+ * The thirty-four tools Teamlib-AI/teamlib serves at `/mcp` once the lean MCP stack is in (PR 291's head,
+ * 2026-12-10), sorted: the six it lists (`search`, `read_entry`, `write_entry`, `save_turn`, `find_tools`,
+ * `run_tool`) and the twenty-eight it hides, which still run by name through `run_tool`: the capture tools,
+ * `write_facts` and every other tool.
  */
 export const servedToolNames = [
+  'annotate_session',
   'archive_entry',
   'create_library',
+  'find_tools',
   'link_entries',
+  'link_entry_to_turns',
   'list_entries',
   'list_entry_links',
+  'list_entry_turns',
   'list_entry_versions',
   'list_facts',
   'list_libraries',
   'list_members',
   'list_organizations',
+  'list_sessions',
+  'pause_capture',
+  'read_capture_status',
   'read_entries',
   'read_entry',
   'read_entry_version',
   'read_library',
   'read_organization',
+  'read_session',
+  'read_turn',
   'rename_library',
   'restore_entry_version',
+  'resume_capture',
+  'run_tool',
   'save_turn',
   'search',
   'unlink_entries',
+  'unlink_entry_from_turns',
   'write_entry',
+  'write_facts',
 ];
 
 /** The capture plugin's folder, its manifest and its hooks, where Claude reads them. */

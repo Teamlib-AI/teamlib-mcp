@@ -28,6 +28,8 @@ export interface CanonicalTool {
   inputSchema?: JsonSchema;
   outputSchema?: JsonSchema;
   annotations?: Record<string, unknown>;
+  /** Left out of tools/list; still run by its name through `run_tool`. */
+  hidden?: true;
 }
 
 /** A JSON Schema as MCP's `tools/list` carries it; the root of a tool's schema is always an object. */
@@ -44,6 +46,8 @@ export interface ServedTool {
   inputSchema: JsonSchema;
   outputSchema?: JsonSchema;
   annotations?: Record<string, unknown>;
+  /** Left out of tools/list; still run by its name through `run_tool`. */
+  hidden?: true;
 }
 
 /** What the sync step reads from Teamlib-AI/teamlib main's MCP server: its instructions and its `tools/list`. */
@@ -211,6 +215,8 @@ export interface CaptureContract {
     turnRead: string;
     link: string;
   };
+  /** What each hidden capture tool takes, for the skills that run it through `run_tool`. */
+  toolArguments: Record<string, string>;
   searchKinds: string[];
 }
 

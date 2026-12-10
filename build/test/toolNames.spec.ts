@@ -27,7 +27,8 @@ const extraSkillPath = 'platforms/claude/skills/extra/SKILL.md';
 
 describe('tool names', () => {
   /**
-   * The mirror in shared/ holds every tool teamlib main serves, by its verb-first name, with the server's fields.
+   * The mirror in shared/ holds every tool Teamlib serves, listed or hidden, by its verb-first name, with the
+   * server's fields (lean MCP stack, PR 291's head).
    * Simulates: flow 3, step 1 (the sync step has mirrored the plan's list and the server's tools/list).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
@@ -36,6 +37,34 @@ describe('tool names', () => {
     const tools = await toolMirrorRead(repoRoot);
 
     expect(tools.filter((tool) => tool.description !== undefined).map((tool) => tool.name).toSorted()).toEqual(servedToolNames);
+  });
+
+  /**
+   * Teamlib lists only six tools and hides the rest (lean MCP design): the mirror marks every served tool but those
+   * hidden, and the six are the ones the plugin's tool list calls directly.
+   * Simulates: flow 3, step 1 (the sync step lists the server's tools, then its hidden ones).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it('marks every served tool but the listed six hidden', async () => {
+    const { toolMirrorRead } = await stepLoad<ToolMirrorReadModule>('toolMirrorRead');
+    const toolList = await jsonRead<ToolListSplit>(toolListPath);
+    const listed = (await toolMirrorRead(repoRoot)).filter((tool) => tool.description !== undefined && tool.hidden !== true);
+
+    expect(listed.map((tool) => tool.name).toSorted()).toEqual(toolList.loaded.toSorted());
+  });
+
+  /**
+   * A hidden tool is mirrored with the input schema `run_tool` checks its arguments against: `write_facts` takes an
+   * entry id and the facts, and the capture switches take no arguments.
+   * Simulates: flow 3, step 1 (the server's side of the mirror, for hidden tools).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it("mirrors each hidden tool's input schema", async () => {
+    const { toolMirrorRead } = await stepLoad<ToolMirrorReadModule>('toolMirrorRead');
+    const byName = new Map((await toolMirrorRead(repoRoot)).map((tool) => [tool.name, tool]));
+    const inputs = (name: string): string[] => Object.keys((byName.get(name)?.inputSchema?.['properties'] ?? {}) as object).toSorted();
+
+    expect([inputs('write_facts'), inputs('pause_capture'), inputs('read_capture_status')]).toEqual([['entryId', 'facts'], [], []]);
   });
 
   /**
@@ -200,5 +229,17 @@ describe('tool names', () => {
     const listed = Object.values(contract.tools).filter((tool) => toolList.loaded.includes(tool));
 
     expect([toolList.loaded.includes(contract.tool), Object.values(contract.tools).length, listed]).toEqual([true, 10, []]);
+  });
+
+  /**
+   * The capture contract says what each of its hidden tools takes, matching the server's input schemas (PR 291's
+   * head): the skills pass them through `run_tool` as `arguments`.
+   * Simulates: flow 3, variation H (a skill runs `pause_capture` with no arguments).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it('gives the arguments of every hidden capture tool', async () => {
+    const contract = await jsonRead<CaptureContract>(captureContractPath);
+
+    expect(Object.values(contract.tools).filter((tool) => contract.toolArguments[tool] === undefined)).toEqual([]);
   });
 });

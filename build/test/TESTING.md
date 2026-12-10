@@ -90,7 +90,9 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
                              |  sync step (by hand; never edited in place)
                              v
   [1] shared/ tool mirror: every canonical tool with its name and phase; each live tool also with the
-       |  server's description and schemas, its when-to-call sentence the one the description starts with
+       |  server's description and schemas, its when-to-call sentence the one the description starts with;
+       |  the tools Teamlib hides from tools/list are listed a second time from the server's own definitions
+       |  and marked hidden
        v
   [2] every tool named in shared/ and platforms/ texts
        |
@@ -118,6 +120,8 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | Step | Test file            | Test name                                                        |
 | ---- | -------------------- | ---------------------------------------------------------------- |
 | 1    | `toolNames.spec.ts`  | mirrors the tools teamlib main serves by their names             |
+| 1    | `toolNames.spec.ts`  | marks every served tool but the listed six hidden                |
+| 1    | `toolNames.spec.ts`  | mirrors each hidden tool's input schema                          |
 | 1    | `toolNames.spec.ts`  | takes each live tool's description and input schema from the server |
 | 2, 3 | `toolNames.spec.ts`  | finds only canonical tools in the committed texts                |
 | A    | `toolNames.spec.ts`  | refuses an old tool name                                         |
@@ -128,6 +132,7 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | F    | `toolNames.spec.ts`  | refuses a hidden tool named without the way to run it |
 | G    | `toolNames.spec.ts`  | refuses a capture tool named without run_tool |
 | H    | `toolNames.spec.ts`  | lists save_turn and keeps every other capture contract tool hidden |
+| H    | `toolNames.spec.ts`  | gives the arguments of every hidden capture tool |
 | I    | `toolNames.spec.ts`  | accepts the facts tool, named with run_tool, before the server serves it |
 
 ## Flow 4: version and release
@@ -557,5 +562,9 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
   `annotate_session` included, stay hidden until `find_tools` and `run_tool` ship (PR 273); `run_tool` is the
   primary path in the skills, and without it setup, status, pause and resume say plainly that the server part is
   not available yet. `save_turn` is listed, so capture itself is unaffected.
+- 2026-12-10, coordinator: checked against the lean MCP stack's head (PR 291): `run_tool` {name, arguments},
+  `find_tools` {query}, six listed tools, every other tool hidden (`write_facts` {entryId, facts}; pause, resume and
+  status {}). The mirror now holds the hidden tools too, marked hidden, so their names and when-to-call sentences
+  stay known when tools/list shows only six.
 - 2026-12-09: only the last folder name may leave the machine. MCP-tool hooks pass a value only as it is and
   cannot shorten `${cwd}`, so the hooks send no folder at all; the contract keeps `project` optional.
