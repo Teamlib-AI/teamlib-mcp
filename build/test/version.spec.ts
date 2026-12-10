@@ -14,7 +14,7 @@ describe('version', () => {
    * @see build/test/TESTING.md#flow-4-version-and-release
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#5-versioning-and-release-per-platform
    */
-  it.fails('lives only in the Claude plugin manifest', async () => {
+  it('lives only in the Claude plugin manifest', async () => {
     const { versionSources } = await stepLoad<VersionSourcesModule>('versionSources');
 
     expect(await versionSources(repoRoot, 'claude')).toEqual([claudeManifestPath]);
@@ -26,7 +26,7 @@ describe('version', () => {
    * @see build/test/TESTING.md#flow-4-version-and-release
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#5-versioning-and-release-per-platform
    */
-  it.fails('refuses changed built files without a version bump', async () => {
+  it('refuses changed built files without a version bump', async () => {
     const { versionBumpCheck } = await stepLoad<VersionBumpCheckModule>('versionBumpCheck');
     const change = {
       platform: 'claude' as const,

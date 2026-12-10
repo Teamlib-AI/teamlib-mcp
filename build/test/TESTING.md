@@ -134,11 +134,20 @@ behaviour PR after this one is reviewed.
 | 4    | `releaseTag.spec.ts`  | refuses a tag that does not match the manifest version    |
 | A    | `releaseTag.spec.ts`  | refuses a tag for a platform that is not built            |
 
-## Why each test fails today
+## Status
 
-- Marketplace and plugin tests: the files are not built (ENOENT), and `claude plugin validate --strict` finds no
-  manifest.
-- All other tests: their build step in `build/src/` does not exist yet, so loading it fails (`stepLoad.ts`).
+Every test is `it` now. The solution PRs flipped them in this order:
+
+| PR | Branch | Tests flipped |
+| -- | ------ | ------------- |
+| 3 | `tmlib-80/3-build` | build check (2); Claude plugin: validate, MCP config, setup skill (3) |
+| 4 | `tmlib-80/4-marketplace` | marketplace (3) |
+| 5 | `tmlib-80/5-tool-names` | tool names (6) |
+| 6 | `tmlib-80/6-secrets` | secrets check (2) |
+| 7 | `tmlib-80/7-versions` | version (2), release tag (3) |
+
+The Claude plugin validate test passes from PR 3 on, before the manifest exists: Claude Code loads a folder with a
+`skills/` tree and no `.claude-plugin/plugin.json` as a plugin, and `validate --strict` accepts it.
 
 ## Not covered here, on purpose
 
@@ -152,5 +161,9 @@ behaviour PR after this one is reviewed.
 
 1. **What counts as naming a tool** in a text, for flow 3: proposed, any code span in snake_case and anything after
    the `mcp__plugin_teamlib_teamlib__` prefix. A snake_case word that is not a tool would then need rewording.
+   Built as proposed (PR 5), plus: fenced code blocks don't count, and build placeholders are removed first, so
+   `{{toolPrefix}}read_entry` counts as `read_entry`. Open until Vitali confirms.
 2. **Which phase the plugin targets** is stored with the mirror or in the build; Next since teamlib main serves
-   the Next tools (`search_catalog`, `archive_entry`, `create_library`) next to the MVP four.
+   the Next tools (`search_catalog`, `archive_entry`, `create_library`) next to the MVP four. Built in the build
+   (`pluginTargetPhase`, PR 5), because the mirror is the API's list and the target is the plugin's decision. Open
+   until Vitali confirms.

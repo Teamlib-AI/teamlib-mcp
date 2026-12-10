@@ -75,3 +75,20 @@ export const secretPatterns = [
 
 /** JSON keys that carry credentials. A plugin's MCP config has no `headers` at all: one would switch OAuth off. */
 export const secretJsonKeys = /^(?:headers|authorization|api[-_]?key|x-api-key|access[-_]?token|token|secret|password)$/i;
+
+/** Every platform with a folder in `platforms/`. */
+export const platforms = ['claude', 'codex', 'cursor', 'chatgpt', 'gemini'] as const;
+
+/** The marketplace file at the repo root, where Claude looks for it. */
+export const marketplacePath = '.claude-plugin/marketplace.json';
+
+/** Each built platform's manifest, the one file that holds its version, and its member-facing changelog. */
+export const builtPlatforms = {
+  claude: {
+    manifestPath: 'platforms/claude/.claude-plugin/plugin.json',
+    changelogPath: 'platforms/claude/CHANGELOG.md',
+  },
+};
+
+/** A release tag: `<platform>-vX.Y.Z`. */
+export const releaseTagPattern = /^([a-z]+)-v(\d+\.\d+\.\d+)$/;

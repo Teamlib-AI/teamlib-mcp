@@ -14,7 +14,7 @@ describe('release tag', () => {
    * @see build/test/TESTING.md#flow-4-version-and-release
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#5-versioning-and-release-per-platform
    */
-  it.fails('maps claude-v1.2.0 to the Claude manifest', async () => {
+  it('maps claude-v1.2.0 to the Claude manifest', async () => {
     const { releaseTagRead } = await stepLoad<ReleaseTagReadModule>('releaseTagRead');
 
     expect(releaseTagRead('claude-v1.2.0')).toEqual({ platform: 'claude', version: '1.2.0', manifestPath: claudeManifestPath });
@@ -26,7 +26,7 @@ describe('release tag', () => {
    * @see build/test/TESTING.md#flow-4-version-and-release
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#7-phases
    */
-  it.fails('refuses a tag for a platform that is not built', async () => {
+  it('refuses a tag for a platform that is not built', async () => {
     const { releaseTagRead } = await stepLoad<ReleaseTagReadModule>('releaseTagRead');
 
     expect(releaseTagRead('codex-v1.0.0')).toBeNull();
@@ -38,7 +38,7 @@ describe('release tag', () => {
    * @see build/test/TESTING.md#flow-4-version-and-release
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#5-versioning-and-release-per-platform
    */
-  it.fails('refuses a tag that does not match the manifest version', async () => {
+  it('refuses a tag that does not match the manifest version', async () => {
     const { releaseTagCheck } = await stepLoad<ReleaseTagCheckModule>('releaseTagCheck');
 
     expect(releaseTagCheck('claude-v1.3.0', '1.2.0')).toEqual({

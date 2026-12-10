@@ -74,3 +74,36 @@ export interface ToolNameProblem {
   /** `unknown`: not in the canonical list. `phase-not-reached`: in it, but after the phase the plugin targets. */
   problem: 'unknown' | 'phase-not-reached';
 }
+
+/** A platform with a folder in `platforms/`; only `claude` is built. */
+export type Platform = 'claude' | 'codex' | 'cursor' | 'chatgpt' | 'gemini';
+
+/** One platform's side of a PR, as the version-bump check sees it. */
+export interface PlatformChange {
+  platform: Platform;
+  /** Repo-relative paths the PR changes. */
+  changedFiles: string[];
+  versionBefore: string;
+  versionAfter: string;
+}
+
+/** A platform whose built files a PR changes without a new version. */
+export interface VersionBumpProblem {
+  platform: Platform;
+  problem: 'version-unchanged';
+}
+
+/** What a release tag such as `claude-v1.2.0` releases. */
+export interface ReleaseTag {
+  platform: Platform;
+  version: string;
+  /** Repo-relative path of the manifest that holds the platform's version. */
+  manifestPath: string;
+}
+
+/** A release tag whose version is not the one in its platform's manifest. */
+export interface ReleaseTagProblem {
+  problem: 'version-mismatch';
+  tagVersion: string;
+  manifestVersion: string;
+}
