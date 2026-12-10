@@ -2,7 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { liveToolNames, repoRoot } from './constants.ts';
+import { liveToolNames, repoRoot, servedToolNames } from './constants.ts';
 import { repoCopy } from './repoCopy.ts';
 import { stepLoad } from './stepLoad.ts';
 import type { CanonicalTool, ToolMirrorBuildModule, ToolMirrorReadModule, ToolNamesCheckModule } from './types.ts';
@@ -16,16 +16,15 @@ const extraTextPath = 'shared/extra.md';
 
 describe('tool names', () => {
   /**
-   * The mirror in shared/ holds the seven tools teamlib main serves, by their canonical, verb-first names.
+   * The mirror in shared/ holds every tool teamlib main serves, by its verb-first name, with the server's fields.
    * Simulates: flow 3, step 1 (the sync step has mirrored the plan's list and the server's tools/list).
    * @see build/test/TESTING.md#flow-3-tool-names
-   * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/api/2026-11-28-mcp-tools.md#the-seven-tools
    */
-  it('mirrors the seven live tools by their canonical names', async () => {
+  it.fails('mirrors the tools teamlib main serves by their names', async () => {
     const { toolMirrorRead } = await stepLoad<ToolMirrorReadModule>('toolMirrorRead');
     const tools = await toolMirrorRead(repoRoot);
 
-    expect(tools.filter((tool) => tool.description !== undefined).map((tool) => tool.name)).toEqual(liveToolNames);
+    expect(tools.filter((tool) => tool.description !== undefined).map((tool) => tool.name).toSorted()).toEqual(servedToolNames);
   });
 
   /**
@@ -46,21 +45,20 @@ describe('tool names', () => {
   });
 
   /**
-   * A tool the server serves but the canonical list does not name stops the sync, so the mirror never carries a name
-   * the plan has not agreed (the plan has no tool that deletes, for example).
-   * Simulates: flow 3, variation C (the server lists `delete_entry`).
+   * A tool the server serves but the plan's table does not name is mirrored as served: the server is what the
+   * agent sees, the plan only says what is still to come.
+   * Simulates: flow 3, variation C (the server lists `read_library`, which the plan does not name).
    * @see build/test/TESTING.md#flow-3-tool-names
-   * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-api-surface/PLAN.md#canonical-tool-names
    */
-  it('refuses a served tool that is not canonical', async () => {
+  it.fails('mirrors a served tool the plan does not name', async () => {
     const { toolMirrorBuild } = await stepLoad<ToolMirrorBuildModule>('toolMirrorBuild');
     const canonical: CanonicalTool[] = [{ name: 'read_entry', phase: 'mvp', when: 'Call this to read an entry.' }];
     const served = {
       instructions: "You are the team's librarian.",
-      tools: [{ name: 'delete_entry', description: 'Call this to delete an entry.', inputSchema: { type: 'object' } }],
+      tools: [{ name: 'read_library', description: 'Call this to read a library.', inputSchema: { type: 'object' } }],
     };
 
-    expect(() => toolMirrorBuild(canonical, served)).toThrow(/delete_entry/);
+    expect(toolMirrorBuild(canonical, served).map((tool) => tool.name)).toEqual(['read_entry', 'read_library']);
   });
 
   /**
@@ -103,5 +101,19 @@ describe('tool names', () => {
     expect(await toolNamesCheck(copyRoot)).toEqual([
       { file: extraTextPath, tool: 'write_entries', problem: 'phase-not-reached' },
     ]);
+  });
+
+  /**
+   * A text may name the tools of the capture contract before the server serves them, since the contract in
+   * shared/capture.json is the one place that names them; a rename there reaches every text.
+   * Simulates: flow 3, variation D (the pause skill names `pause_capture`).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it.fails("accepts the capture contract's tools before the server serves them", async () => {
+    const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
+    const copyRoot = await repoCopy();
+    await writeFile(join(copyRoot, extraTextPath), 'Pause it with `pause_capture`.\n');
+
+    expect(await toolNamesCheck(copyRoot)).toEqual([]);
   });
 });

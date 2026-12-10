@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+
+import { capturePluginPath, librarianSkillName } from './constants.ts';
+import { hookRun } from './hookRun.ts';
+import { ordersFind } from './ordersFind.ts';
+
+// Flow 6 (session-start note): TESTING.md#flow-6-session-start-note. At the start of a session and after compaction
+// the agent gets a few factual lines (the librarian, this session's id) and the member sees one line per plugin:
+// checkpoints and how to change them, capture and how to pause it. `it.fails` until the session hooks are built.
+
+/** The session id Claude Code gives the hooks of the session the tests play. */
+const sessionId = 'test-session';
+
+describe('session-start note', () => {
+  /**
+   * A new session learns that Teamlib is there, where the librarian's rules are, and its own session id, which
+   * the agent passes when it links entries to the turns they came from.
+   * Simulates: flow 6, step 1 (SessionStart with source "startup").
+   * @see build/test/TESTING.md#flow-6-session-start-note
+   * @see https://github.com/Teamlib-AI/teamlib/pull/250
+   */
+  it.fails('gives the agent the librarian context and the session id', async () => {
+    const { context } = await hookRun('SessionStart', { source: 'startup' });
+
+    expect([context?.includes(librarianSkillName), context?.includes(sessionId)]).toEqual([true, true]);
+  });
+
+  /**
+   * Compaction drops the start of the conversation, so the context comes again after it.
+   * Simulates: flow 6, step 1 (SessionStart with source "compact").
+   * @see build/test/TESTING.md#flow-6-session-start-note
+   */
+  it.fails('gives the context again after compaction', async () => {
+    const { context } = await hookRun('SessionStart', { source: 'compact' });
+
+    expect(context).toContain(librarianSkillName);
+  });
+
+  /**
+   * The member sees one line saying checkpoints are on, how often, and where to change that (`/config`).
+   * Simulates: flow 6, step 1 (a member who changed nothing starts a session).
+   * @see build/test/TESTING.md#flow-6-session-start-note
+   */
+  it.fails('tells the member whether checkpoints are on and how to change them', async () => {
+    const { notice } = await hookRun('SessionStart', { source: 'startup' }, { checkpoint: 'true', checkpoint_interval: '15' });
+
+    expect(notice).toMatch(/checkpoint[^\n]*15[^\n]*\/config/i);
+  });
+
+  /**
+   * While the capture plugin is enabled, the member sees one line saying that this session's messages and final
+   * answers go to Teamlib and how to pause it.
+   * Simulates: flow 6, step 1 (the capture plugin's own session-start hook).
+   * @see build/test/TESTING.md#flow-6-session-start-note
+   */
+  it.fails('tells the member that capture is on and how to pause it', async () => {
+    const { notice } = await hookRun('SessionStart', { source: 'startup' }, {}, undefined, capturePluginPath);
+
+    expect(notice).toContain('/teamlib:pause');
+  });
+
+  /**
+   * The context states facts and gives no orders, since commands in injected text can trip injection defences.
+   * Simulates: flow 6, step 1 (the context is read as information, not as an instruction to obey).
+   * @see build/test/TESTING.md#flow-6-session-start-note
+   * @see https://code.claude.com/docs/en/hooks
+   */
+  it.fails('states facts and gives no orders', async () => {
+    const { context } = await hookRun('SessionStart', { source: 'startup' });
+
+    expect(ordersFind(context ?? 'Always fail while there is no context.')).toEqual([]);
+  });
+});
