@@ -11,6 +11,12 @@
       "source": "./platforms/claude",
       "description": "Connects Claude to Teamlib, your team's shared library of decisions, rules, preferences and how-tos.",
       "category": "productivity"
+    },
+    {
+      "name": "teamlib-capture",
+      "source": "./platforms/claude-capture",
+      "description": "Sends each message you type and the agent's final answer to Teamlib, word for word. Installed by Teamlib setup; disable it to pause.",
+      "category": "productivity"
     }
   ]
 }

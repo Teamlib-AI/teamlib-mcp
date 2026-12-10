@@ -2,7 +2,7 @@
 // (stepLoad.ts) and are checked against these types now. Flows: TESTING.md.
 
 /** A platform with a folder in `platforms/`; only `claude` is built. */
-export type Platform = 'claude' | 'codex' | 'cursor' | 'chatgpt' | 'gemini';
+export type Platform = 'claude' | 'claude-capture' | 'codex' | 'cursor' | 'chatgpt' | 'gemini';
 
 /** The phase in which a canonical tool ships (API surface plan, section 2). */
 export type ToolPhase = 'served' | 'mvp' | 'next' | 'later';

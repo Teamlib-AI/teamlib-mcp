@@ -76,7 +76,7 @@ export interface ToolNameProblem {
 }
 
 /** A platform with a folder in `platforms/`; only `claude` is built. */
-export type Platform = 'claude' | 'codex' | 'cursor' | 'chatgpt' | 'gemini';
+export type Platform = 'claude' | 'claude-capture' | 'codex' | 'cursor' | 'chatgpt' | 'gemini';
 
 /** One platform's side of a PR, as the version-bump check sees it. */
 export interface PlatformChange {

@@ -116,6 +116,8 @@ async function handlerRun(handler: HookHandler, stdin: string, env: NodeJS.Proce
       const code = (error as { code?: unknown } | null)?.code;
       resolve({ exitCode: typeof code === 'number' ? code : error === null ? 0 : 1, stdout, stderr });
     });
+    // A hook that never reads its input (the capture plugin's `cat` of a file) may exit before the write ends.
+    child.stdin?.on('error', () => {});
     child.stdin?.end(stdin);
   });
 }

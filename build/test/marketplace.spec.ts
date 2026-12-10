@@ -27,7 +27,7 @@ describe('Claude marketplace', () => {
    * Simulates: flow 1, step 2 (install teamlib@teamlib, and setup's install of teamlib-capture@teamlib).
    * @see build/test/TESTING.md#flow-1-install-claude
    */
-  it.fails('lists teamlib and teamlib-capture, each from its platform folder', async () => {
+  it('lists teamlib and teamlib-capture, each from its platform folder', async () => {
     const marketplace = await jsonRead<Marketplace>(marketplacePath);
     const entries = marketplace.plugins.map(({ name, source }) => ({ name, source }));
 
@@ -43,7 +43,7 @@ describe('Claude marketplace', () => {
    * Simulates: flow 1, step 2 (Claude resolves the capture plugin's dependency on install).
    * @see build/test/TESTING.md#flow-1-install-claude
    */
-  it.fails('makes the capture plugin need teamlib, so pausing capture keeps recall', async () => {
+  it('makes the capture plugin need teamlib, so pausing capture keeps recall', async () => {
     const manifest = await jsonRead<PluginManifest>(captureManifestPath);
 
     expect(manifest.dependencies).toEqual(['teamlib']);

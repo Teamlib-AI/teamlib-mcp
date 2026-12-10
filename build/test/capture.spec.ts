@@ -7,7 +7,7 @@ import type { CaptureContract } from './types.ts';
 
 // Flow 5 (capture): TESTING.md#flow-5-capture. Each test plays a real headless Claude Code session with both plugins
 // installed, a fake model (no cost) and a local stand-in for the Teamlib server, then reads what the stand-in got.
-// `it.fails` until the capture plugin is built.
+// The capture plugin is built (platforms/claude-capture).
 
 /** A session start, two plugin installs and up to three turns on the slowest runner. */
 const sessionTimeoutMs = 240_000;
@@ -24,7 +24,7 @@ describe('capture', () => {
    * @see build/test/TESTING.md#flow-5-capture
    * @see https://github.com/Teamlib-AI/teamlib/pull/250
    */
-  it.fails(
+  it(
     "sends the member's message and the final answer word for word, as one turn",
     async () => {
       const contract = await jsonRead<CaptureContract>(captureContractPath);
@@ -48,7 +48,7 @@ describe('capture', () => {
    * Simulates: flow 5, step 4 (a message, /teamlib:pause with /reload-plugins, another message).
    * @see build/test/TESTING.md#flow-5-capture
    */
-  it.fails(
+  it(
     'sends nothing more once the member pauses capture',
     async () => {
       const contract = await jsonRead<CaptureContract>(captureContractPath);
@@ -66,7 +66,7 @@ describe('capture', () => {
    * Simulates: flow 5, variation A (the server is down while the member works).
    * @see build/test/TESTING.md#flow-5-capture
    */
-  it.fails(
+  it(
     'answers the member while Teamlib is unreachable',
     async () => {
       const { answers } = await sessionPlay([{ message: memberMessage }], false);
