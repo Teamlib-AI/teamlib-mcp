@@ -5,6 +5,6 @@ marketplaces outside Anthropic's own.
   Marketplaces tab, `teamlib`, auto-update on), or you set `"autoUpdate": true` on the `teamlib` entry under
   `extraKnownMarketplaces` in `~/.claude/settings.json`, keeping every other setting as it is. If it is already
   true, say so and change nothing.
-- If they say no, show the one manual step for later, run in a terminal:
+- Without their yes, show the one manual step for later, run in a terminal:
   `claude plugin marketplace update teamlib && claude plugin update teamlib@teamlib && claude plugin update {{capturePlugin}}@teamlib`.
 - New versions load in the next session, or after `/reload-plugins`.

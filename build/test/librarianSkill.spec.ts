@@ -2,10 +2,19 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { captureContractPath, librarianSkillPath, repoRoot, toolMirrorPath } from './constants.ts';
+import {
+  captureContractPath,
+  codexSkillPath,
+  genericSkillsPath,
+  librarianSkillPath,
+  repoRoot,
+  searchSkillPath,
+  toolListPath,
+  toolMirrorPath,
+} from './constants.ts';
 import { jsonRead } from './jsonRead.ts';
 import { skillRead } from './skillRead.ts';
-import type { CanonicalTool, CaptureContract } from './types.ts';
+import type { CanonicalTool, CaptureContract, ToolListSplit } from './types.ts';
 
 // Flow 8 (librarian skill): TESTING.md#flow-8-librarian-skill. The skill fires on how members talk about past work
 // and about rules and decisions, and carries the librarian protocol: recall before answering (entries and turns),
@@ -37,21 +46,26 @@ describe('librarian skill', () => {
   it('searches entries and turns before answering about past work', async () => {
     const contract = await jsonRead<CaptureContract>(captureContractPath);
     const { body } = await skillRead(librarianSkillPath);
-    const named = ['`search_catalog`', ...contract.searchKinds.map((kind) => `"${kind}"`)].filter((part) => body.includes(part));
+    const named = ['`search`', ...contract.searchKinds.map((kind) => `"${kind}"`)].filter((part) => body.includes(part));
 
-    expect(named).toEqual(['`search_catalog`', ...contract.searchKinds.map((kind) => `"${kind}"`)]);
+    expect(named).toEqual(['`search`', ...contract.searchKinds.map((kind) => `"${kind}"`)]);
   });
 
   /**
-   * For every served tool it names, the skill says when to call it in the server's own words (the first sentence of
-   * the description the mirror took from tools/list), so the agent hears one message from both.
+   * For every listed tool it names, the skill says when to call it in the server's own words (the first sentence of
+   * the description the mirror took from tools/list), so the agent hears one message from both. A hidden tool's
+   * description reaches the agent only through find_tools, so the skill's own words carry it (lean MCP design), as
+   * do the shared note's words for `find_tools` and `run_tool` themselves.
    * Simulates: flow 8, step 2 (tool descriptions and skill agree).
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
-  it("says when to call each tool it names in the server's words", async () => {
+  it("says when to call each listed tool it names in the server's words", async () => {
     const { body } = await skillRead(librarianSkillPath);
     const mirror = JSON.parse(await readFile(join(repoRoot, toolMirrorPath), 'utf8')) as { tools: CanonicalTool[] };
-    const named = mirror.tools.filter((tool) => tool.description !== undefined && body.includes(`\`${tool.name}\``));
+    const toolList = await jsonRead<ToolListSplit & { find: string }>(toolListPath);
+    const quoted = (tool: CanonicalTool): boolean =>
+      tool.description !== undefined && tool.hidden !== true && ![toolList.find, toolList.run].includes(tool.name);
+    const named = mirror.tools.filter((tool) => quoted(tool) && body.includes(`\`${tool.name}\``));
     const missing = named.filter((tool) => !body.includes(tool.when)).map((tool) => tool.name);
 
     expect([named.length > 0, missing]).toEqual([true, []]);
@@ -94,15 +108,21 @@ describe('librarian skill', () => {
   });
 
   /**
-   * The agent sends the dated facts an entry states with `write_entry`, so the server's own extraction only fills
-   * gaps (Vitali, 2026-12-09).
+   * The agent sends the dated facts an entry states, so the server's own extraction only fills gaps (Vitali,
+   * 2026-12-09): first `write_entry`, then the hidden `write_facts` for that entry through `run_tool` (lean MCP
+   * design, PR 273). A Teamlib without `write_facts` still takes them as `facts` on `write_entry`. The Claude, Codex
+   * and generic librarians say the same.
    * Simulates: flow 8, step 3 (the librarian files "we deploy on Tuesdays from now on").
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
-  it('sends the facts with the entry', async () => {
-    const { body } = await skillRead(librarianSkillPath);
+  it('files the entry, then its facts with the facts tool', async () => {
+    const toolList = await jsonRead<ToolListSplit>(toolListPath);
+    const paths = [librarianSkillPath, codexSkillPath('librarian'), `${genericSkillsPath}/librarian/SKILL.md`];
+    const bodies = await Promise.all(paths.map(async (path) => (await skillRead(path)).body));
+    const thenFacts = new RegExp(`\`write_entry\`[^.]*\`${toolList.facts}\`[^.]*\`${toolList.run}\``);
+    const fallback = new RegExp(`without \`${toolList.facts}\`[^.]*\`facts\`[^.]*\`write_entry\``);
 
-    expect(body).toMatch(/`facts`/);
+    expect(bodies.map((body) => [thenFacts.test(body), fallback.test(body)])).toEqual(paths.map(() => [true, true]));
   });
 
   /**
@@ -127,5 +147,33 @@ describe('librarian skill', () => {
     const { body } = await skillRead(librarianSkillPath);
 
     expect(body.toLowerCase()).toMatch(/archive[^.]*only when[^.]*member[^.]*asks/);
+  });
+
+  /**
+   * A session belongs to its member and sits in their default organization, outside any library (server TMLIB-122,
+   * reworked), so a turn found by search has no library: the librarian and the search command name a turn by its
+   * member, date and session, never by a library.
+   * Simulates: flow 8, step 2 (search returns a turn with libraryId and libraryName null).
+   * @see build/test/TESTING.md#flow-8-librarian-skill
+   */
+  it('names no library for a turn', async () => {
+    const bodies = await Promise.all([librarianSkillPath, searchSkillPath].map(async (path) => (await skillRead(path)).body));
+    const saying = bodies.map((body) => /turns?[^.]*\bno library\b/i.test(body));
+
+    expect(saying).toEqual([true, true]);
+  });
+
+  /**
+   * The member's sessions carry a project and labels that only the owner sets (`annotate_session`); at a checkpoint
+   * the librarian may label this session, and it finds sessions by project or label with `list_sessions`.
+   * Simulates: flow 8, step 4 (a checkpoint in a session about the Acme renewal).
+   * @see build/test/TESTING.md#flow-8-librarian-skill
+   */
+  it('labels the session and finds sessions by project or label', async () => {
+    const contract = await jsonRead<CaptureContract>(captureContractPath);
+    const { body } = await skillRead(librarianSkillPath);
+    const named = [`\`${contract.tools.sessionAnnotate}\``, `\`${contract.tools.sessionList}\``, '`project`', '`label`'];
+
+    expect(named.filter((part) => body.includes(part))).toEqual(named);
   });
 });

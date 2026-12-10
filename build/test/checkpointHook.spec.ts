@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { captureContractPath, claudeManifestPath } from './constants.ts';
+import { captureContractPath, claudeManifestPath, toolListPath } from './constants.ts';
 import { hookPlaceMake, hookRun } from './hookRun.ts';
 import { jsonRead } from './jsonRead.ts';
-import type { CaptureContract, PluginManifest } from './types.ts';
+import type { CaptureContract, PluginManifest, ToolListSplit } from './types.ts';
 
 // Flow 7 (checkpoint): TESTING.md#flow-7-checkpoint. On by default: every 15 member messages the Stop hook asks once
 // for this session's note entry and the decision and rule entries, with facts and links to the turns, then lets the
@@ -49,6 +49,33 @@ describe('checkpoint hook', () => {
     const asked = ['session note', 'write_entry', contract.tools.link, 'run_tool'].filter((part) => stopAsk?.includes(part));
 
     expect(asked).toEqual(['session note', 'write_entry', contract.tools.link, 'run_tool']);
+  });
+
+  /**
+   * The checkpoint asks for the facts after the entries: `write_entry` first, then the facts tool for each entry,
+   * which Teamlib does not list (lean MCP design, PR 273).
+   * Simulates: flow 7, step 2 (the Nth Stop after a decision came up).
+   * @see build/test/TESTING.md#flow-7-checkpoint
+   */
+  it('asks for the facts after the entry, with the facts tool', async () => {
+    const toolList = await jsonRead<ToolListSplit>(toolListPath);
+    const { stopAsk } = await hookRun('Stop', firstStop, { checkpoint: 'true', checkpoint_interval: '1' });
+    const at = (part: string): number => stopAsk?.indexOf(part) ?? -1;
+
+    expect([at('write_entry') >= 0, at(toolList.facts) > at('write_entry')]).toEqual([true, true]);
+  });
+
+  /**
+   * The checkpoint also says the session can carry its project and labels, set with the contract's annotate tool,
+   * so the member's sessions can be found by them later (server TMLIB-122, reworked).
+   * Simulates: flow 7, step 2 (the Nth Stop in a session about one project).
+   * @see build/test/TESTING.md#flow-7-checkpoint
+   */
+  it('offers to label the session at the interval', async () => {
+    const contract = await jsonRead<CaptureContract>(captureContractPath);
+    const { stopAsk } = await hookRun('Stop', firstStop, { checkpoint: 'true', checkpoint_interval: '1' });
+
+    expect(stopAsk).toContain(contract.tools.sessionAnnotate);
   });
 
   /**

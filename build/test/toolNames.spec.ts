@@ -2,10 +2,18 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { liveToolNames, repoRoot, servedToolNames } from './constants.ts';
+import { captureContractPath, liveToolNames, repoRoot, servedToolNames, toolListPath } from './constants.ts';
+import { jsonRead } from './jsonRead.ts';
 import { repoCopy } from './repoCopy.ts';
 import { stepLoad } from './stepLoad.ts';
-import type { CanonicalTool, ToolMirrorBuildModule, ToolMirrorReadModule, ToolNamesCheckModule } from './types.ts';
+import type {
+  CanonicalTool,
+  CaptureContract,
+  ToolListSplit,
+  ToolMirrorBuildModule,
+  ToolMirrorReadModule,
+  ToolNamesCheckModule,
+} from './types.ts';
 
 // Flow 3 (tool names): TESTING.md#flow-3-tool-names. The mirror holds the API surface plan's canonical list joined
 // with what Teamlib-AI/teamlib main's MCP server serves; skills and hook texts name only canonical tools that exist in
@@ -19,7 +27,8 @@ const extraSkillPath = 'platforms/claude/skills/extra/SKILL.md';
 
 describe('tool names', () => {
   /**
-   * The mirror in shared/ holds every tool teamlib main serves, by its verb-first name, with the server's fields.
+   * The mirror in shared/ holds every tool Teamlib serves, listed or hidden, by its verb-first name, with the
+   * server's fields (lean MCP stack, PR 291's head).
    * Simulates: flow 3, step 1 (the sync step has mirrored the plan's list and the server's tools/list).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
@@ -28,6 +37,34 @@ describe('tool names', () => {
     const tools = await toolMirrorRead(repoRoot);
 
     expect(tools.filter((tool) => tool.description !== undefined).map((tool) => tool.name).toSorted()).toEqual(servedToolNames);
+  });
+
+  /**
+   * Teamlib lists only six tools and hides the rest (lean MCP design): the mirror marks every served tool but those
+   * hidden, and the six are the ones the plugin's tool list calls directly.
+   * Simulates: flow 3, step 1 (the sync step lists the server's tools, then its hidden ones).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it('marks every served tool but the listed six hidden', async () => {
+    const { toolMirrorRead } = await stepLoad<ToolMirrorReadModule>('toolMirrorRead');
+    const toolList = await jsonRead<ToolListSplit>(toolListPath);
+    const listed = (await toolMirrorRead(repoRoot)).filter((tool) => tool.description !== undefined && tool.hidden !== true);
+
+    expect(listed.map((tool) => tool.name).toSorted()).toEqual(toolList.loaded.toSorted());
+  });
+
+  /**
+   * A hidden tool is mirrored with the input schema `run_tool` checks its arguments against: `write_facts` takes an
+   * entry id and the facts, and the capture switches take no arguments.
+   * Simulates: flow 3, step 1 (the server's side of the mirror, for hidden tools).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it("mirrors each hidden tool's input schema", async () => {
+    const { toolMirrorRead } = await stepLoad<ToolMirrorReadModule>('toolMirrorRead');
+    const byName = new Map((await toolMirrorRead(repoRoot)).map((tool) => [tool.name, tool]));
+    const inputs = (name: string): string[] => Object.keys((byName.get(name)?.inputSchema?.['properties'] ?? {}) as object).toSorted();
+
+    expect([inputs('write_facts'), inputs('pause_capture'), inputs('read_capture_status')]).toEqual([['entryId', 'facts'], [], []]);
   });
 
   /**
@@ -148,5 +185,61 @@ describe('tool names', () => {
     await writeFile(join(copyRoot, extraSkillPath), 'Name the member with `list_members`.\n');
 
     expect(await toolNamesCheck(copyRoot)).toEqual([{ file: extraSkillPath, tool: 'list_members', problem: 'hidden-without-run' }]);
+  });
+
+  /**
+   * The capture tools stay hidden until the discovery path ships (Vitali, 2026-12-10: no interim listing), so a
+   * skill that names one without `run_tool` sends the agent after a tool it does not have.
+   * Simulates: flow 3, variation G (a skill says `pause_capture` and nothing about `run_tool`).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it('refuses a capture tool named without run_tool', async () => {
+    const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
+    const copyRoot = await repoCopy();
+    await mkdir(join(copyRoot, 'platforms/claude/skills/extra'), { recursive: true });
+    await writeFile(join(copyRoot, extraSkillPath), 'Pause it with `pause_capture`.\n');
+
+    expect(await toolNamesCheck(copyRoot)).toEqual([{ file: extraSkillPath, tool: 'pause_capture', problem: 'hidden-without-run' }]);
+  });
+
+  /**
+   * `write_facts` is hidden and not served yet (lean MCP design, PR 273, assumed in shared/toolList.json): a skill
+   * may name it before the server serves it, with `run_tool`, the way to reach it.
+   * Simulates: flow 3, variation I (the librarian sends facts with `write_facts` through `run_tool`).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it('accepts the facts tool, named with run_tool, before the server serves it', async () => {
+    const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
+    const copyRoot = await repoCopy();
+    await mkdir(join(copyRoot, 'platforms/claude/skills/extra'), { recursive: true });
+    await writeFile(join(copyRoot, extraSkillPath), 'Send the facts with `write_facts` through `run_tool`.\n');
+
+    expect(await toolNamesCheck(copyRoot)).toEqual([]);
+  });
+
+  /**
+   * Only `save_turn` of the capture contract is listed; the ten capture tools, `annotate_session` included, stay
+   * hidden and are reached through `run_tool` (Vitali, 2026-12-10).
+   * Simulates: flow 3, variation H (the server adds `annotate_session`, hidden like the other capture tools).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it('lists save_turn and keeps every other capture contract tool hidden', async () => {
+    const contract = await jsonRead<CaptureContract>(captureContractPath);
+    const toolList = await jsonRead<ToolListSplit>(toolListPath);
+    const listed = Object.values(contract.tools).filter((tool) => toolList.loaded.includes(tool));
+
+    expect([toolList.loaded.includes(contract.tool), Object.values(contract.tools).length, listed]).toEqual([true, 10, []]);
+  });
+
+  /**
+   * The capture contract says what each of its hidden tools takes, matching the server's input schemas (PR 291's
+   * head): the skills pass them through `run_tool` as `arguments`.
+   * Simulates: flow 3, variation H (a skill runs `pause_capture` with no arguments).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it('gives the arguments of every hidden capture tool', async () => {
+    const contract = await jsonRead<CaptureContract>(captureContractPath);
+
+    expect(Object.values(contract.tools).filter((tool) => contract.toolArguments[tool] === undefined)).toEqual([]);
   });
 });

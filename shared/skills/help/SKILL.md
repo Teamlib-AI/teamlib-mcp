@@ -14,7 +14,7 @@ Tell the member, in plain words and under twenty lines:
   decisions, rules and a note of each session there as entries.
 {{fragment.capture}}
 - **Commands:**
-  - {{command.setup}}: sign in, choose the organization, turn capture on; safe to run again.
+  - {{command.setup}}: sign in, check the organization and capture; safe to run again.
   - {{command.search}} `<words>`: search entries and captured conversations.
   - {{command.status}}: connection, capture on or paused, checkpoints.
 {{fragment.captureCommands}}

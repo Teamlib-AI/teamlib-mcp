@@ -63,14 +63,15 @@ describe('session-start note', () => {
 
   /**
    * While the capture plugin is enabled, the member sees one line saying that this session's messages and final
-   * answers go to Teamlib and how to pause it.
+   * answers go to Teamlib, who can read them, and how to pause or remove capture.
    * Simulates: flow 6, step 1 (the capture plugin's own session-start hook).
    * @see build/test/TESTING.md#flow-6-session-start-note
    */
-  it('tells the member that capture is on and how to pause it', async () => {
+  it('tells the member that capture is on, who can read it, and how to pause or remove it', async () => {
     const { notice } = await hookRun('SessionStart', { source: 'startup' }, {}, undefined, capturePluginPath);
+    const said = [/every member/i.test(notice ?? ''), notice?.includes('/teamlib:pause'), notice?.includes('claude plugin uninstall teamlib-capture@teamlib')];
 
-    expect(notice).toContain('/teamlib:pause');
+    expect(said).toEqual([true, true, true]);
   });
 
   /**

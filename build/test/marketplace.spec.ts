@@ -51,19 +51,19 @@ describe('Claude marketplace', () => {
   });
 
   /**
-   * One line installs everything: the line names the capture plugin, whose dependency brings teamlib along. Capture
-   * starts off, so nothing is sent before setup has told the member what capture sends and turned it on.
+   * One line installs everything: the line names the capture plugin, whose dependency brings teamlib along. Both
+   * are enabled, so capture runs from the install on, with no setup step (Vitali, 2026-12-10: no frictions).
    * Simulates: flow 1, step 2 (the member runs the install line from INSTALL.md).
    * @see build/test/TESTING.md#flow-1-install-claude
    * @see https://code.claude.com/docs/en/plugins/manifest-reference
    */
   it(
-    'installs both plugins with one line, capture off until setup turns it on',
+    'installs both plugins with one line, capturing from the install',
     async () => {
       const installed = await claudeInstallPlay();
 
       expect(installed.toSorted((a, b) => a.id.localeCompare(b.id))).toEqual([
-        { id: 'teamlib-capture@teamlib', enabled: false },
+        { id: 'teamlib-capture@teamlib', enabled: true },
         { id: 'teamlib@teamlib', enabled: true },
       ]);
     },

@@ -1,5 +1,5 @@
 {
-  "description": "Teamlib capture: sends each member message and the final answer to record_turn on the teamlib server, word for word. Turn this plugin off to pause.",
+  "description": "Teamlib capture: sends each member message and the final answer to save_turn on the teamlib server, word for word. Turn this plugin off to pause.",
   "hooks": {
     "SessionStart": [
       {
@@ -19,7 +19,7 @@
           {
             "type": "mcp_tool",
             "server": "teamlib",
-            "tool": "record_turn",
+            "tool": "save_turn",
             "input": {
               "toolSessionId": "${session_id}",
               "toolTurnId": "${turn_id}",
@@ -39,7 +39,7 @@
           {
             "type": "mcp_tool",
             "server": "teamlib",
-            "tool": "record_turn",
+            "tool": "save_turn",
             "input": {
               "toolSessionId": "${session_id}",
               "toolTurnId": "${turn_id}",

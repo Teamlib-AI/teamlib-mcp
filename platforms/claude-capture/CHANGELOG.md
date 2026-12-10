@@ -2,10 +2,11 @@
 
 ## 0.2.0 (not released)
 
-- Starts off when installed: `/teamlib:setup` turns it on after telling you what it sends. Installing it installs
-  `teamlib` too, so one line installs everything.
+- On from the install, with nothing to switch on; `/teamlib:setup` and the session-start line say what it sends,
+  who can read it and how to pause or remove it. Installing it installs `teamlib` too, so one line installs
+  everything.
 - Sends the working folder's path as the project; Teamlib keeps only its last folder name.
-- Sends Teamlib's renamed capture fields: the agent tool and its session and turn ids.
+- Sends to Teamlib's `save_turn` with the renamed fields: the agent tool and its session and turn ids.
 
 ## 0.1.0
 

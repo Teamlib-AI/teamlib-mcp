@@ -24,30 +24,52 @@ describe('setup skill', () => {
   });
 
   /**
-   * A member of several organizations picks once where captured sessions go; setup hands the choice to the server
-   * with the resume tool, so every machine of the member captures to the same place.
+   * Captured sessions go to the member's default organization (server PR 268, decided 18): setup names it, and a
+   * member of several organizations learns how to make another one their default. The resume tool takes no
+   * organization, so setup never passes one.
    * Simulates: flow 9, step 3 (a member in a private and a team organization).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it('asks once which organization captured sessions go to', async () => {
+  it('names the default organization as the capture organization and how to change it', async () => {
     const contract = await jsonRead<CaptureContract>(captureContractPath);
     const { body } = await skillRead(setupSkillPath);
+    const named = [/default organization[^.]*captur/i.test(body), /more than one organization[^]*change[^.]*default/i.test(body)];
 
-    expect(body).toMatch(new RegExp(`more than one organization[^]*\`${contract.tools.resume}\`[^.]*\`orgId\``, 'i'));
+    expect([...named, body.includes('`orgId`') && new RegExp(`\`${contract.tools.resume}\`[^.]*\`orgId\``).test(body)]).toEqual([
+      true,
+      true,
+      false,
+    ]);
   });
 
   /**
-   * The member reads what capture sends and who can read it before setup turns capture on by enabling the capture
-   * plugin, which the install line left off.
-   * Simulates: flow 9, step 4 (disclosure, then enable).
+   * The disclosure says that owners and admins of an organization can switch capture off for all of it, and names
+   * no retention period (none is stated for now).
+   * Simulates: flow 9, step 4 (disclosure).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it('discloses what is captured and who can read it before capture starts', async () => {
+  it('says that owners and admins can switch capture off', async () => {
     const { body } = await skillRead(setupSkillPath);
-    const disclosure = body.search(/word for word[^.]*\.[^.]*every member of/i);
-    const install = body.indexOf(`claude plugin enable ${capturePluginName}@teamlib`);
 
-    expect([disclosure >= 0, install > disclosure]).toEqual([true, true]);
+    expect(/owners? (and|or) admins?[^.]*switch capture off/i.test(body)).toBe(true);
+  });
+
+  /**
+   * Capture is on from the install (Vitali, 2026-12-10: no frictions): setup asks nothing before it, and tells the
+   * member plainly what is captured, who can read it, and how to pause it or remove it.
+   * Simulates: flow 9, step 4 (disclosure of a capture that is already on).
+   * @see build/test/TESTING.md#flow-9-setup-and-commands
+   */
+  it('tells what is captured, who can read it and how to pause or remove it, asking nothing', async () => {
+    const { body } = await skillRead(setupSkillPath);
+    const said = [
+      /word for word[^.]*\.[^.]*every member of/i.test(body),
+      body.includes('/teamlib:pause'),
+      body.includes(`claude plugin uninstall ${capturePluginName}@teamlib`),
+      /says no|unless the member|before capture starts/i.test(body),
+    ];
+
+    expect(said).toEqual([true, true, true, false]);
   });
 
   /**

@@ -19,7 +19,6 @@
   "engines": {
     "claude-code": ">=2.1.118"
   },
-  "defaultEnabled": false,
   "dependencies": [
     "teamlib"
   ],

@@ -23,13 +23,15 @@ const checkout: TeamlibCheckout =
   localCheckout === undefined ? await teamlibCheckout() : { root: resolve(localCheckout), remove: async () => {} };
 try {
   const commit = (await promisify(execFile)('git', ['-C', checkout.root, 'rev-parse', 'HEAD'])).stdout.trim();
+  // A local checkout may be a branch ahead of main, such as a server PR's head; the mirror names it.
+  const branch = localCheckout === undefined ? ref : (await promisify(execFile)('git', ['-C', checkout.root, 'rev-parse', '--abbrev-ref', 'HEAD'])).stdout.trim();
   const canonical = toolTableParse(await readFile(join(checkout.root, planPath), 'utf8'), heading);
   const served = await servedToolsList(checkout.root);
   const mirror = {
     about: 'Mirror of the canonical tools and the live server\'s tools/list. Never edit by hand: run `pnpm tools:sync`.',
     source: {
       repo,
-      ref,
+      ref: branch,
       commit,
       plan: `https://github.com/${repo}/blob/${commit}/${planPath}#canonical-tool-names`,
       server: `https://github.com/${repo}/blob/${commit}/${serverModulePath}`,

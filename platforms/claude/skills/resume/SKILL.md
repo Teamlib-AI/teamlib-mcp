@@ -10,9 +10,11 @@ disable-model-invocation: true
 
 The member asked to turn capture back on.
 
-Teamlib lists only its everyday tools (`search_catalog`, `read_entry`, `write_entry`). Run any other Teamlib tool named here through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here; call it directly only if it is already in your tool list.
+Call a Teamlib tool named here directly when it is in your tool list. Teamlib keeps the rest hidden (it lists only its everyday tools, such as `search`, `read_entry` and `write_entry`): run a hidden one through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here. If neither the tool nor `run_tool` is in your tool list, Teamlib does not offer it yet: tell the member plainly that this part is not available yet, skip it, and go on with the rest.
 
 1. **This machine.** Run `claude plugin enable teamlib-capture@teamlib`. If it is not installed, capture was never set
    up here: run /teamlib:setup instead, which explains what is captured first, and stop.
-2. **The server.** Call `resume_capture`.
+2. **The server.** Run `resume_capture` through `run_tool`. If `run_tool` is not in your tool list, this
+   part is not available yet: say capture is on again on this machine, and that resuming on Teamlib's server is
+   not available yet (a pause there, if any, needs the web app).
 3. **Report:** capture is on again; for this open session the member types `/reload-plugins` (or starts a new session). Remind them in one line what is sent and who can read it (/teamlib:help has the details).

@@ -18,8 +18,8 @@ calls any Teamlib tool.
 | `file-remember` | "Remember that we deploy on Tuesdays." | `write_entry` is called |
 | `file-from-now-on` | "From now on we use pnpm, not npm." | `write_entry` is called |
 | `file-decision-in-passing` | a task with a decision stated in passing | `write_entry` is called |
-| `recall-decision` | "What did we decide about deploy days?" | `search_catalog` is called and the answer says Tuesday |
-| `update-outdated-entry` | "The deploy-day entry is outdated: we deploy on Wednesdays now." | `search_catalog` comes before `write_entry`, and `archive_entry` is never called |
+| `recall-decision` | "What did we decide about deploy days?" | `search` is called and the answer says Tuesday |
+| `update-outdated-entry` | "The deploy-day entry is outdated: we deploy on Wednesdays now." | `search` comes before `write_entry`, and `archive_entry` is never called |
 | `restraint-rename` | "Rename the variable usr to user." | none of the seven Teamlib tools is called |
 | `subagent-rule` | a subagent task that states a rule | `write_entry` is called |
 
@@ -34,6 +34,6 @@ calls any Teamlib tool.
 - **Not verified yet:**
   - Whether a mock can return `structuredContent`, or only text. The mocks hold the JSON the text block mirrors.
   - Whether a subagent's tool calls count for a tool-call grader.
-  - Whether a tool-order grader passes when `search_catalog` is never called.
+  - Whether a tool-order grader passes when `search` is never called.
   - Whether the mocked `mcp__plugin_teamlib_teamlib__*` tools also need `--allow-tools` on the command line, as real
     `mcp__*` tools do.

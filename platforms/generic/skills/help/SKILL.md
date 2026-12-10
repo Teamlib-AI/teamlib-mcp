@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 # Teamlib help
 
-Teamlib lists only its everyday tools (`search_catalog`, `read_entry`, `write_entry`). Run any other Teamlib tool named here through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here; call it directly only if it is already in your tool list.
+Call a Teamlib tool named here directly when it is in your tool list. Teamlib keeps the rest hidden (it lists only its everyday tools, such as `search`, `read_entry` and `write_entry`): run a hidden one through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here. If neither the tool nor `run_tool` is in your tool list, Teamlib does not offer it yet: tell the member plainly that this part is not available yet, skip it, and go on with the rest.
 
 Tell the member, in plain words and under twenty lines:
 
@@ -20,7 +20,7 @@ Tell the member, in plain words and under twenty lines:
   sub-agents, attachments. The working folder's path is sent so the project can be named; only its last folder
   name is kept.
 - **Commands:**
-  - the Teamlib setup file (`platforms/generic/SETUP.md` of Teamlib-AI/teamlib-mcp): sign in, choose the organization, turn capture on; safe to run again.
+  - the Teamlib setup file (`platforms/generic/SETUP.md` of Teamlib-AI/teamlib-mcp): sign in, check the organization and capture; safe to run again.
   - the `search` skill `<words>`: search entries and captured conversations.
   - the `status` skill: connection, capture on or paused, checkpoints.
   - the pause step of the Teamlib setup file (`pause_capture`) and `resume_capture`: stop or restart capture.

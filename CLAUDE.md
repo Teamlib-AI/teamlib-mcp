@@ -23,7 +23,8 @@ The process is Teamlib's own: Teamlib-AI/teamlib `CLAUDE.md`, `docs/2026-11-26-e
   archived, never deleted.
 - MCP tool names are the ones the server serves (mirrored in `shared/tools.json`), canonical ones from the API surface
   plan (Teamlib-AI/teamlib PR 43), or those of the capture contract; verb-first, such as `list_libraries`,
-  `write_entry`, `record_turn`. Never the old `knowledge_base_*` or `memory_item_*` names.
+  `write_entry`, `save_turn`. `search` (was `search_catalog`) and `save_turn` (was `record_turn`) follow server PRs
+  268 and 273. Never the old `knowledge_base_*` or `memory_item_*` names.
 - pnpm workspace on Node 26 or later. Versions: see "Always use the latest version of tools and packages".
 - Work items are `TMLIB-nnn`; name them in the branch and the PR, not in code comments.
 

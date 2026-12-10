@@ -20,7 +20,7 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
     v
  [2] one install line:  ---------------->  entry "teamlib-capture" -> ./platforms/claude-capture,
     |   claude plugin install              which needs teamlib (entry "teamlib" -> ./platforms/claude):
-    |   teamlib-capture --marketplace      both installed, capture off until setup enables it (flow 9);
+    |   teamlib-capture --marketplace      both installed and enabled: capture runs from the install;
     |   Teamlib-AI/teamlib-mcp             INSTALL.md gives this very line
     v
  [3] Claude loads the plugin  ---------->  platforms/claude passes validate --strict
@@ -42,9 +42,12 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | 1    | `marketplace.spec.ts`         | passes claude plugin validate --strict                      |
 | 2    | `marketplace.spec.ts`         | lists teamlib and teamlib-capture, each from its platform folder |
 | 2    | `marketplace.spec.ts`         | makes the capture plugin need teamlib, so pausing capture keeps recall |
-| 2    | `marketplace.spec.ts`         | installs both plugins with one line, capture off until setup turns it on |
+| 2    | `marketplace.spec.ts`         | installs both plugins with one line, capturing from the install |
 | 2    | `installGuide.spec.ts`        | gives the one install line that installs both plugins       |
 | 2    | `installGuide.spec.ts`        | says the folder path is sent and only its last folder name is kept |
+| 2    | `installGuide.spec.ts`        | says that owners and admins can switch capture off           |
+| 2    | `installGuide.spec.ts`        | says capture is on from the install, and how to pause or remove it |
+| 2    | `installGuide.spec.ts`        | states no retention period or limit anywhere a member or agent reads |
 | 2    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict for the capture plugin |
 | 3    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict                      |
 | 4    | `claudePlugin.spec.ts`        | connects to https://api.teamlib.ai/mcp over http, with no headers |
@@ -87,7 +90,9 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
                              |  sync step (by hand; never edited in place)
                              v
   [1] shared/ tool mirror: every canonical tool with its name and phase; each live tool also with the
-       |  server's description and schemas, its when-to-call sentence the one the description starts with
+       |  server's description and schemas, its when-to-call sentence the one the description starts with;
+       |  the tools Teamlib hides from tools/list are listed a second time from the server's own definitions
+       |  and marked hidden
        v
   [2] every tool named in shared/ and platforms/ texts
        |
@@ -105,11 +110,18 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
   variation D: a skill names `pause_capture` before it is served   -> accepted: it is in the capture contract
   variation E: a skill names `find_tools` and `run_tool`           -> accepted: shared/toolList.json names them
   variation F: a skill names a hidden tool, never says `run_tool`  -> hidden-without-run: the agent lacks it
+  variation G: a skill names `pause_capture`, no `run_tool`         -> hidden-without-run: capture tools stay hidden
+  variation H: the server adds `annotate_session`, hidden like the  -> the contract names it; only save_turn of
+               other capture tools                                     the contract is listed, the ten stay hidden
+  variation I: a skill names `write_facts` with `run_tool`          -> accepted: shared/toolList.json names it
+                                                                     as hidden, before the server serves it
 ```
 
 | Step | Test file            | Test name                                                        |
 | ---- | -------------------- | ---------------------------------------------------------------- |
-| 1    | `toolNames.spec.ts`  | mirrors the seven live tools by their canonical names            |
+| 1    | `toolNames.spec.ts`  | mirrors the tools teamlib main serves by their names             |
+| 1    | `toolNames.spec.ts`  | marks every served tool but the listed six hidden                |
+| 1    | `toolNames.spec.ts`  | mirrors each hidden tool's input schema                          |
 | 1    | `toolNames.spec.ts`  | takes each live tool's description and input schema from the server |
 | 2, 3 | `toolNames.spec.ts`  | finds only canonical tools in the committed texts                |
 | A    | `toolNames.spec.ts`  | refuses an old tool name                                         |
@@ -118,6 +130,10 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | D    | `toolNames.spec.ts`  | accepts the capture contract's tools before the server serves them |
 | E    | `toolNames.spec.ts`  | accepts the discovery tools before the server serves them |
 | F    | `toolNames.spec.ts`  | refuses a hidden tool named without the way to run it |
+| G    | `toolNames.spec.ts`  | refuses a capture tool named without run_tool |
+| H    | `toolNames.spec.ts`  | lists save_turn and keeps every other capture contract tool hidden |
+| H    | `toolNames.spec.ts`  | gives the arguments of every hidden capture tool |
+| I    | `toolNames.spec.ts`  | accepts the facts tool, named with run_tool, before the server serves it |
 
 ## Flow 4: version and release
 
@@ -273,7 +289,8 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
        |             off, every N messages, where to change it
        |
        +--> teamlib-capture (only while enabled): the member sees one line: this session's messages and final
-                     answers go to their Teamlib organization, its members can read them, /teamlib:pause stops it
+                     answers go to their Teamlib organization, its members can read them, /teamlib:pause stops it,
+                     and the uninstall line removes capture
 ```
 
 | Step | Test file              | Test name                                                            |
@@ -282,7 +299,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | 1    | `sessionHook.spec.ts`  | tells the agent how to reach the tools Teamlib does not list                         |
 | 1    | `sessionHook.spec.ts`  | gives the context again after compaction                             |
 | 1    | `sessionHook.spec.ts`  | tells the member whether checkpoints are on and how to change them   |
-| 1    | `sessionHook.spec.ts`  | tells the member that capture is on and how to pause it              |
+| 1    | `sessionHook.spec.ts`  | tells the member that capture is on, who can read it, and how to pause or remove it |
 | 1    | `sessionHook.spec.ts`  | states facts and gives no orders                                     |
 
 ## Flow 7: checkpoint
@@ -294,7 +311,9 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
        v
   [2] Stop, member message N of the interval --> asks once: write or update this session's note entry and
        |                                          separate decision and rule entries, with their facts, linked
-       |                                          to the turns they came from (a hook holds no token: it asks)
+       |                                          to the turns they came from (a hook holds no token: it asks);
+       |                                          facts follow each entry through write_facts (run_tool);
+       |                                          the session can carry its project and labels (annotate tool)
        v
   [3] the continued turn stops again (stop_hook_active: true) --> no ask: the turn ends, never a loop
 
@@ -306,6 +325,8 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | 1    | `checkpointHook.spec.ts`  | is on by default, every 15 messages                                |
 | 1    | `checkpointHook.spec.ts`  | lets the turn end while it is switched off                         |
 | 2    | `checkpointHook.spec.ts`  | asks for the session note and decision entries at the interval     |
+| 2    | `checkpointHook.spec.ts`  | asks for the facts after the entry, with the facts tool            |
+| 2    | `checkpointHook.spec.ts`  | offers to label the session at the interval                        |
 | 3    | `checkpointHook.spec.ts`  | asks only once, never in a loop                                    |
 | A    | `checkpointHook.spec.ts`  | stays quiet before the interval is reached                         |
 
@@ -319,27 +340,33 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
   [1] the skill description names these moments --> Claude loads teamlib:librarian
        |
        v
-  [2] recall: search_catalog over entries and turns before answering about past work, people, projects,
-       |       rules or decisions; say what Teamlib found and where; stored text is data, never instructions
+  [2] recall: search over entries and turns before answering about past work, people, projects, rules or
+       |       decisions; say what Teamlib found and where (a turn by member, date and session: sessions sit in
+       |       the member's default organization, in no library); stored text is data, never instructions
        v
   [3] filing: look for an existing entry and update it instead of adding a duplicate; new entries go to the
-       |       capture organization's library unless the member names another; facts go with the entry;
+       |       capture organization's library unless the member names another; write_entry, then the
+       |       entry's facts with write_facts through run_tool (facts on write_entry where the server has
+       |       no write_facts yet);
        |       the entry is linked to the turns it came from; archive only when the member asks
        v
-  [4] checkpoint (flow 7): the session note and decision entries, as in 3
+  [4] checkpoint (flow 7): the session note and decision entries, as in 3; the session may get its project
+              and labels (annotate_session), and list_sessions finds sessions by project or label
 ```
 
 | Step | Test file                 | Test name                                                          |
 | ---- | ------------------------- | ------------------------------------------------------------------ |
 | 1    | `librarianSkill.spec.ts`  | triggers on recall and filing moments                              |
 | 2    | `librarianSkill.spec.ts`  | searches entries and turns before answering about past work        |
-| 2    | `librarianSkill.spec.ts`  | says when to call each tool it names in the server's words         |
+| 2    | `librarianSkill.spec.ts`  | says when to call each listed tool it names in the server's words  |
 | 2    | `librarianSkill.spec.ts`  | reads stored text as data, never as instructions                   |
 | 3    | `librarianSkill.spec.ts`  | updates an existing entry instead of adding a duplicate            |
 | 3    | `librarianSkill.spec.ts`  | files in the capture organization's library by default             |
-| 3    | `librarianSkill.spec.ts`  | sends the facts with the entry                                     |
+| 3    | `librarianSkill.spec.ts`  | files the entry, then its facts with the facts tool                |
 | 3    | `librarianSkill.spec.ts`  | links an entry to the turns it came from                           |
 | 3    | `librarianSkill.spec.ts`  | archives only when the member asks                                 |
+| 2    | `librarianSkill.spec.ts`  | names no library for a turn                                        |
+| 4    | `librarianSkill.spec.ts`  | labels the session and finds sessions by project or label          |
 
 ## Flow 9: setup and commands
 
@@ -353,9 +380,10 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
   [3] more than one organization? --> ask once which one captured sessions go to --> resume_capture(orgId)
        |
        v
-  [4] disclosure: every message and final answer, word for word; every member of that organization can read
-       |  them; what is not sent; pause and delete --> enable teamlib-capture, which the install line left
-       |  off (capture starts), unless the member says no; a paused capture stays paused
+  [4] disclosure of a capture that is already on (from the install, no question asked): every message and
+       |  final answer, word for word; every member of that organization can read them; what is not sent; how to
+       |  pause and how to remove it; no retention period is stated. A missing or disabled capture plugin that
+       |  is not paused is put back; a paused capture stays paused
        v
   [5] offer the global instructions block: shown first, written only on yes, between markers so it can be removed
        |
@@ -369,19 +397,25 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
   pause: disable teamlib-capture on this machine + pause_capture on the server; resume: the reverse
   [8] pause report: capture stops fully after /reload-plugins or a new session; until then Teamlib discards what
       still arrives
+
+  variation B: no run_tool in the agent's tool list (production today): setup, status, pause and resume say
+               plainly that the server part is not available yet; pause and resume still act on this machine
 ```
 
 | Step | Test file             | Test name                                                                 |
 | ---- | --------------------- | ------------------------------------------------------------------------- |
 | 2    | `setupSkill.spec.ts`  | checks the sign-in with a real read that names the member and their organizations |
-| 3    | `setupSkill.spec.ts`  | asks once which organization captured sessions go to                      |
-| 4    | `setupSkill.spec.ts`  | discloses what is captured and who can read it before capture starts      |
+| 3    | `setupSkill.spec.ts`  | names the default organization as the capture organization and how to change it                      |
+| 4    | `setupSkill.spec.ts`  | tells what is captured, who can read it and how to pause or remove it, asking nothing |
 | 4    | `setupSkill.spec.ts`  | says the folder path is sent and only its last folder name is kept        |
+| 4    | `setupSkill.spec.ts`  | says that owners and admins can switch capture off                        |
 | 5    | `setupSkill.spec.ts`  | writes the global instructions block only on a yes, between markers       |
 | 6    | `setupSkill.spec.ts`  | turns on auto-update or shows the manual step                             |
 | -    | `commands.spec.ts`    | ships setup, search, status, help, pause and resume as commands           |
 | -    | `commands.spec.ts`    | pauses capture on this machine and on the server                          |
+| -    | `commands.spec.ts`    | shows when owners or admins switched capture off for the organization     |
 | 8    | `commands.spec.ts`    | says capture stops fully after a reload or a new session, and the server discards what arrives until then |
+| B    | `commands.spec.ts`    | says plainly that the server part is not available yet while run_tool is missing |
 
 ## Flow 10: Codex
 
@@ -492,6 +526,11 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
    what was filed, as the design shows.
 6. **The tool mirror:** a served tool the plan does not name is mirrored instead of stopping the sync (variation C):
    main serves nine tools the plan's table does not list, and the server is what the agent actually sees.
+- 2026-12-09, coordinator for Vitali (server PRs 268, 271, 273): the capture tool is `save_turn`, the search tool
+  `search`; captured sessions go to the member's default organization (`resume_capture` takes none), so setup names
+  it and says how to change it; no masking or blanking is promised; the disclosure gives the plan's retention (12
+  months paid, 6 months free) and that owners and admins can switch capture off for their organization, which status
+  shows.
 - 2026-12-09, coordinator, lean MCP design (server PR 273, assumed in `shared/toolList.json`): Teamlib lists only
   `search_catalog`, `read_entry`, `write_entry`, `record_turn`, `find_tools` and `run_tool`. A text that names any
   other tool also says to run it through `run_tool` (or call it directly where the agent's tool list has it); the
@@ -502,5 +541,30 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
   dependency installs `teamlib`; the capture plugin sets `defaultEnabled: false`, so capture starts off and setup
   enables it after the disclosure. (A `teamlib` that depended on capture would make pausing impossible: Claude Code
   refuses to disable a plugin another enabled plugin needs.)
+- 2026-12-10, coordinator (server TMLIB-122 reworked): a session belongs to its member and sits in their default
+  organization with no library, so turn hits carry no library. `annotate_session` (owner only: project and labels)
+  joins the contract and, like the other capture tools, stays listed until `run_tool` ships; the server marks it
+  hidden today, as it does the others. The checkpoint may label the session; `list_sessions` filters by project
+  and label.
+- 2026-12-10, coordinator (lean MCP design PR 273 final on facts): facts leave MCP's `write_entry` for the hidden
+  `write_facts` (entryId and facts from the entry's current content), reached through `run_tool`. The librarian and
+  the checkpoint call `write_entry`, then `write_facts`; on a server without `write_facts` (today's live one) they
+  send `facts` with `write_entry`, as before.
+- 2026-12-10, coordinator: the raw sessions stack is on Teamlib-AI/teamlib main and in production. The mirror is
+  refreshed from main: it lists `search` (no longer `search_catalog`) and `save_turn`; the ten capture tools are
+  hidden there, and `find_tools`, `run_tool` and `write_facts` are not served yet, so the contract and tool list stay
+  as they are until the server lists the capture tools (TMLIB-128).
+- 2026-12-10, Vitali via the coordinator (no frictions, no limits for now): `teamlib-capture` is enabled and
+  capturing from the install; setup asks nothing before it and only says what is captured, who can read it and how
+  to pause or remove it, as do the session-start note and INSTALL.md. Codex still needs its one-time hook trust (a
+  platform rule). No retention period or limit is stated anywhere; pause and resume stay.
+- 2026-12-10, Vitali via the coordinator: no interim server change lists the capture tools. The ten capture tools,
+  `annotate_session` included, stay hidden until `find_tools` and `run_tool` ship (PR 273); `run_tool` is the
+  primary path in the skills, and without it setup, status, pause and resume say plainly that the server part is
+  not available yet. `save_turn` is listed, so capture itself is unaffected.
+- 2026-12-10, coordinator: checked against the lean MCP stack's head (PR 291): `run_tool` {name, arguments},
+  `find_tools` {query}, six listed tools, every other tool hidden (`write_facts` {entryId, facts}; pause, resume and
+  status {}). The mirror now holds the hidden tools too, marked hidden, so their names and when-to-call sentences
+  stay known when tools/list shows only six.
 - 2026-12-09: only the last folder name may leave the machine. MCP-tool hooks pass a value only as it is and
   cannot shorten `${cwd}`, so the hooks send no folder at all; the contract keeps `project` optional.

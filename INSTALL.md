@@ -16,10 +16,13 @@ tool, run its steps in order, and check the result where it says so.
 | [Other agents](#other-agents) | connector and skill text | no |
 
 **What capture sends, everywhere it runs:** each message you send and the agent's final answer, word for word, into
-one Teamlib organization of yours, the capture organization. **Every member of that organization can read them**,
+your default Teamlib organization, the capture organization (make another organization your default in the Teamlib
+web app and capture follows from your next new session). **Every member of that organization can read them**,
 search them and see that they are yours. The working folder's path is sent too, so the project can be named, and
 only the last folder name is kept. Tool calls and their output, thinking, the agent's in-between text, sub-agents
-and attachments are not sent. Everything else Teamlib receives is what the agent's own Teamlib tool calls
+and attachments are not sent. Owners and admins of an organization can switch capture off for the whole
+organization. Capture is on from the install; pause it with the pause command of your tool, or remove the capture
+plugin, as each section below says. Everything else Teamlib receives is what the agent's own Teamlib tool calls
 send, such as an entry it files or a search it runs. Sign-in is OAuth through Teamlib's server
 (`https://api.teamlib.ai/mcp`); nothing on your machine holds a Teamlib token or key.
 
@@ -36,13 +39,14 @@ and capture don't run (search and filing still work). Windows without Git Bash i
    ```
 
    It adds the marketplace `teamlib` to your user settings and installs both plugins for every project on this
-   machine: `teamlib-capture`, and `teamlib`, which it needs. Capture starts **off**: nothing is sent until setup
-   has told you what it sends and turned it on. In an open session, run `/reload-plugins`, or start a new session.
+   machine: `teamlib-capture`, and `teamlib`, which it needs. Capture starts **on**: once you are signed in, each
+   message and final answer is sent as described above. In an open session, run `/reload-plugins`, or start a new
+   session.
 2. **Sign in**: in a session run `/mcp`, pick `plugin:teamlib:teamlib`, choose Authenticate and sign in in the
    browser with the account your team invited.
 3. **Set up**: run `/teamlib:setup`. It checks the sign-in with a real read and names you and your organizations,
-   asks once which organization your sessions go to (only if you are in more than one), tells you what capture sends,
-   then turns capture on (enables `teamlib-capture`) unless you say no. It also offers a short block for your
+   names your default organization, where your sessions go, and how to change it, and tells you what capture sends,
+   who can read it and how to pause or remove it. It also offers a short block for your
    global instructions (shown first, written only on your yes) and auto-update. Running it again changes nothing that
    already works. Run `/reload-plugins` once more when it asks.
 4. **Check**: `/teamlib:status` shows the sign-in, the capture organization, capture on or paused, and checkpoints.
@@ -113,12 +117,11 @@ adds both, then signs you in right away.
 
    Sign in in the browser with the account your team invited.
 
-2. **Set up**: start `codex` and type `$teamlib:setup`. It checks the sign-in by naming you, asks which organization
-   your sessions go to, says what capture sends and who can read it, and offers the global instructions block.
-3. **Trust the hooks once**: Codex runs a plugin's hooks only after you trust them. Open `/hooks` (in the desktop
-   app: Settings, Hooks) and trust the Teamlib hooks: the session-start note, the checkpoint and the session end of
-   `teamlib`, and the two capture hooks of `teamlib-capture`. Capture and checkpoints start in the next session. Say
-   no to capture in setup and it turns `teamlib-capture` off instead.
+2. **Set up**: start `codex` and type `$teamlib:setup`. It checks the sign-in by naming you, names your default
+   organization, where your sessions go, says what capture sends, who can read it and how to pause or remove it,
+   and offers the global instructions block.
+3. **Trust the hooks once**, as Codex requires: open `/hooks` (desktop app: Settings, Hooks) and trust the Teamlib
+   hooks. Capture and checkpoints start in the next session.
 
 **Compared with Claude Code:** the checkpoint interval is fixed at 15 messages (switch checkpoints off by disabling
 the Teamlib Stop hook in `/hooks`); a pause takes effect in the next session; Codex asks you to trust the hooks again
@@ -136,7 +139,8 @@ codex plugin marketplace upgrade teamlib && codex plugin add teamlib@teamlib && 
 
 Then trust any changed hook in `/hooks` and start a new session.
 
-**Remove**: `codex plugin remove teamlib@teamlib && codex plugin remove teamlib-capture@teamlib`, then
+**Remove**: capture only with `codex plugin remove teamlib-capture@teamlib`; everything with
+`codex plugin remove teamlib@teamlib && codex plugin remove teamlib-capture@teamlib`, then
 `codex plugin marketplace remove teamlib`.
 
 **The plugin directory**: a version without capture, checkpoints or hooks is built for the public plugin directory,
@@ -163,7 +167,7 @@ Set up Teamlib: follow https://github.com/Teamlib-AI/teamlib-mcp/blob/main/platf
 
 [`platforms/generic/SETUP.md`](platforms/generic/SETUP.md) has the agent add the server `https://api.teamlib.ai/mcp`
 with OAuth sign-in (never a token or header), install the skills from `platforms/generic/skills` (plain tool names),
-set up capture only if the agent's tool has hooks that call an MCP tool and only after saying what capture sends,
+set up capture only if the agent's tool has hooks that call an MCP tool, saying what capture sends,
 offer the global instructions block, and finish with a sign-in check that names you.
 
 **Updates**: the tools update with the server; follow the file again to refresh the skills. **Remove**: delete the
