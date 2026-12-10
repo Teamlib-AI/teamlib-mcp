@@ -115,7 +115,7 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 
 | Step | Test file            | Test name                                                        |
 | ---- | -------------------- | ---------------------------------------------------------------- |
-| 1    | `toolNames.spec.ts`  | mirrors the seven live tools by their canonical names            |
+| 1    | `toolNames.spec.ts`  | mirrors the tools teamlib main serves by their names             |
 | 1    | `toolNames.spec.ts`  | takes each live tool's description and input schema from the server |
 | 2, 3 | `toolNames.spec.ts`  | finds only canonical tools in the committed texts                |
 | A    | `toolNames.spec.ts`  | refuses an old tool name                                         |
@@ -537,5 +537,9 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
   `write_facts` (entryId and facts from the entry's current content), reached through `run_tool`. The librarian and
   the checkpoint call `write_entry`, then `write_facts`; on a server without `write_facts` (today's live one) they
   send `facts` with `write_entry`, as before.
+- 2026-12-10, coordinator: the raw sessions stack is on Teamlib-AI/teamlib main and in production. The mirror is
+  refreshed from main: it lists `search` (no longer `search_catalog`) and `save_turn`; the ten capture tools are
+  hidden there, and `find_tools`, `run_tool` and `write_facts` are not served yet, so the contract and tool list stay
+  as they are until the server lists the capture tools (TMLIB-128).
 - 2026-12-09: only the last folder name may leave the machine. MCP-tool hooks pass a value only as it is and
   cannot shorten `${cwd}`, so the hooks send no folder at all; the contract keeps `project` optional.

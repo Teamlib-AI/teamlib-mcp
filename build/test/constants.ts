@@ -22,15 +22,15 @@ export const claudeMcpConfigPath = 'platforms/claude/.mcp.json';
 export const mcpUrl = 'https://api.teamlib.ai/mcp';
 
 /**
- * The seven tools Teamlib-AI/teamlib main serves at `/mcp`, by their canonical names, in the order of the API surface
- * plan's list (section 2): the MVP four and the Next three. `docs/api/2026-11-28-mcp-tools.md` on main.
+ * The seven tools the plugin started with, as Teamlib-AI/teamlib main serves them at `/mcp` (2026-12-10, after the
+ * raw sessions stack): the MVP four and the Next three, `search_catalog` now served as `search`.
  */
 export const liveToolNames = [
   'list_libraries',
   'list_entries',
   'read_entry',
   'write_entry',
-  'search_catalog',
+  'search',
   'archive_entry',
   'create_library',
 ];
@@ -39,8 +39,9 @@ export const liveToolNames = [
 export const claudeHooksPath = 'platforms/claude/hooks/hooks.json';
 
 /**
- * The twenty tools Teamlib-AI/teamlib main serves at `/mcp` (`apiTools` on main, 2026-12-09), sorted: the seven
- * the plugin started with and thirteen more, nine of them not in the API surface plan's table.
+ * The twenty-one tools Teamlib-AI/teamlib main lists at `/mcp` (`apiTools` on main, 2026-12-10, after the raw
+ * sessions stack), sorted: the seven the plugin started with (`search_catalog` now `search`), thirteen more, and
+ * `save_turn`. The ten capture tools are served but hidden from tools/list, so the mirror does not hold them.
  */
 export const servedToolNames = [
   'archive_entry',
@@ -60,7 +61,8 @@ export const servedToolNames = [
   'read_organization',
   'rename_library',
   'restore_entry_version',
-  'search_catalog',
+  'save_turn',
+  'search',
   'unlink_entries',
   'write_entry',
 ];
