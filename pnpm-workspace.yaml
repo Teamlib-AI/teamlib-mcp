@@ -5,3 +5,6 @@ allowBuilds:
   '@anthropic-ai/claude-code': true
   # Its postinstall only checks the binary, which comes as a platform package anyway.
   esbuild: false
+minimumReleaseAgeExclude:
+  # The newest Codex CLI, for the Codex tests; younger than the release-age wait (rule: always the latest version).
+  - '@openai/codex@0.175.0-darwin-arm64 || 0.175.0-darwin-x64 || 0.175.0-linux-arm64 || 0.175.0-linux-x64 || 0.175.0-win32-arm64 || 0.175.0-win32-x64 || 0.175.0'

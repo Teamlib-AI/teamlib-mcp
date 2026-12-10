@@ -374,6 +374,85 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | -    | `commands.spec.ts`    | pauses capture on this machine and on the server                          |
 | 8    | `commands.spec.ts`    | says capture stops fully after a reload or a new session, and the server discards what arrives until then |
 
+## Flow 10: Codex
+
+The same behaviour as in Claude Code, as far as Codex allows, from the same shared texts and hook scripts. Codex
+runs plugin hooks only after the member trusts them once, has no plugin options (the checkpoint is switched off
+by disabling its hook in `/hooks`) and updates by hand. The tests play real `codex exec` sessions of the pinned
+Codex CLI with a fake Responses API, so they cost nothing.
+
+```text
+  member                         Codex                          this repo / Teamlib (stand-in)
+    |
+ [1] marketplace add  ---------> .agents/plugins/marketplace.json "teamlib": teamlib -> ./platforms/codex,
+    |                            teamlib-capture -> ./platforms/codex-capture
+ [2] one install line: marketplace add && plugin add teamlib && plugin add teamlib-capture && mcp login
+    |                            both installed and enabled; their hooks wait for trust
+ [3] codex mcp login teamlib --> OAuth sign-in, right after install; .mcp.json: teamlib, no headers
+    v
+ [4] session starts  ----------> SessionStart (teamlib): librarian context + session id to the agent
+    |                            commands are skills Codex never invokes on its own
+ [5] $teamlib:setup  ----------> sign-in check, capture organization, disclosure, then: trust the Teamlib hooks
+    |                            once in /hooks (capture starts), global block on a yes, manual updates
+ [6] message + answer ---------> UserPromptSubmit / Stop (teamlib-capture): record_turn, word for word, Codex's
+    |                            turn_id on both parts, no path
+ [7] every 15 messages --------> Stop (teamlib): checkpoint ask once, then the turn ends
+ [8] $teamlib:pause  ----------> teamlib-capture enabled = false in ~/.codex/config.toml + pause_capture;
+    |                            the next session sends nothing
+ [9] updates: codex plugin marketplace upgrade teamlib, plugin add again, trust changed hooks again
+
+  variation A: the public directory takes no plugin with hooks -> platforms/codex-directory, a build output:
+               the teamlib plugin without hooks, pause or resume
+```
+
+| Step | Test file                  | Test name                                                                 |
+| ---- | -------------------------- | ------------------------------------------------------------------------- |
+| 1    | `codexMarketplace.spec.ts` | lists teamlib and teamlib-capture, each from its Codex platform folder    |
+| 2    | `codexMarketplace.spec.ts` | installs both plugins with the one install line                           |
+| 2    | `installGuide.spec.ts`     | gives the Codex install line, with the sign-in right after                |
+| 3    | `codexPlugin.spec.ts`      | connects to https://api.teamlib.ai/mcp with no headers                    |
+| 4    | `codexSession.spec.ts`     | gives the agent the librarian context and the session id                  |
+| 4    | `codexPlugin.spec.ts`      | keeps every command out of implicit invocation                            |
+| 3, 5 | `codexPlugin.spec.ts`      | tells the member to sign in right after install and to trust the hooks once |
+| 6    | `codexCapture.spec.ts`     | sends the member's message and the final answer word for word, as one turn |
+| 6    | `codexCapture.spec.ts`     | sends only the turn, never the working folder                             |
+| 7    | `codexSession.spec.ts`     | asks for the checkpoint once, then lets the turn end                      |
+| 8    | `codexCapture.spec.ts`     | sends nothing more once the member pauses capture                         |
+| 8    | `codexPlugin.spec.ts`      | pauses capture in the Codex config and on the server                      |
+| 9    | `codexPlugin.spec.ts`      | explains the manual update                                                |
+| A    | `codexDirectory.spec.ts`   | has no hooks                                                              |
+| A    | `codexDirectory.spec.ts`   | leaves out pause and resume                                               |
+
+Not covered: the trust step itself (headless runs stand in for it with `--dangerously-bypass-hook-trust`), the
+desktop app's plugin browser, and a live sign-in.
+
+## Flow 11: generic entry point
+
+For any other agent: one instruction file, built from the shared texts, that an agent follows end to end, and the
+skills built with plain tool names. A person pastes one line into their agent; INSTALL.md links both.
+
+```text
+  person: "Set up Teamlib: follow platforms/generic/SETUP.md in Teamlib-AI/teamlib-mcp"
+    |
+ [1] add the MCP server teamlib at https://api.teamlib.ai/mcp (streamable HTTP), OAuth, never a token or header
+ [2] sign in through the agent's own OAuth flow
+ [3] install the skills from platforms/generic/skills (plain tool names), or put the librarian text in the
+    |  agent's instructions
+ [4] only if the tool has MCP-tool hooks on a prompt event and a stop event: the disclosure, then two hooks
+    |  calling record_turn with session_id, turn_id, part, text, client; otherwise no capture
+ [5] offer the global instructions block: shown first, written only on a yes, between markers
+ [6] sign-in check: list_organizations, list_members (isSelf) names the member
+```
+
+| Step | Test file               | Test name                                                          |
+| ---- | ----------------------- | ------------------------------------------------------------------ |
+| 0    | `genericEntry.spec.ts`  | is linked from INSTALL.md                                          |
+| 1, 2 | `genericEntry.spec.ts`  | adds the MCP endpoint with OAuth sign-in and no token              |
+| 3    | `genericEntry.spec.ts`  | installs the skills, built with plain tool names                   |
+| 4    | `genericEntry.spec.ts`  | sets up capture hooks only after the disclosure, with the contract arguments |
+| 5    | `genericEntry.spec.ts`  | offers the global instructions block only on a yes, between markers |
+| 6    | `genericEntry.spec.ts`  | finishes with a sign-in check that names the member                |
+
 ## Phase 2: measured by evals, not by tests
 
 The eval cases in `platforms/claude/evals/` measure whether the agent acts: filing, recall, update instead of

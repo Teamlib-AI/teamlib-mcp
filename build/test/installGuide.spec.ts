@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { claudeInstallLine, installGuidePath, repoRoot } from './constants.ts';
+import { claudeInstallLine, codexInstallLine, installGuidePath, repoRoot } from './constants.ts';
 
 // Flow 1 (install), the guide: TESTING.md#flow-1-install-claude. INSTALL.md is the one place with install steps;
 // its Claude Code line is the one the install test runs.
@@ -18,5 +18,16 @@ describe('install guide', () => {
     const guide = await readFile(join(repoRoot, installGuidePath), 'utf8');
 
     expect(guide).toContain(claudeInstallLine);
+  });
+
+  /**
+   * The Codex line in INSTALL.md is the one the Codex install test runs, sign-in included.
+   * Simulates: flow 10, step 2 (the member reads the guide).
+   * @see build/test/TESTING.md#flow-10-codex
+   */
+  it.fails('gives the Codex install line, with the sign-in right after', async () => {
+    const guide = await readFile(join(repoRoot, installGuidePath), 'utf8');
+
+    expect(guide).toContain(codexInstallLine);
   });
 });
