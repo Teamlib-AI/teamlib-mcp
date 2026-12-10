@@ -1,0 +1,16 @@
+{
+  "name": "teamlib",
+  "owner": {
+    "name": "Teamlib",
+    "url": "https://github.com/Teamlib-AI"
+  },
+  "description": "Teamlib's plugins: your team's shared library of decisions, rules and how-tos, in your agent.",
+  "plugins": [
+    {
+      "name": "teamlib",
+      "source": "./platforms/claude",
+      "description": "Connects Claude to Teamlib, your team's shared library of decisions, rules, preferences and how-tos.",
+      "category": "productivity"
+    }
+  ]
+}
