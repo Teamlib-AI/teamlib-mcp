@@ -12,5 +12,6 @@
   "find": "find_tools",
   "run": "run_tool",
   "findArguments": "query: plain words for what the agent wants, such as \"who is in my org\"; returns matching tools with their inputs.",
-  "runArguments": "name: a hidden tool's name; arguments: its input object. Answers exactly as that tool does; refuses a listed tool's name."
+  "runArguments": "name: a hidden tool's name; arguments: its input object. Answers exactly as that tool does; refuses a listed tool's name.",
+  "served": "Checked against Teamlib-AI/teamlib PRs 277 and 278 (final names, 2026-12-09): save_turn (any object, checked inside), search (kinds entries and turns), write_entry with turnIds, resume_capture with no arguments match. The nine capture tools other than save_turn are hidden there, but find_tools and run_tool (PR 273) are not built yet, and every other tool is still listed. Until run_tool ships, an agent cannot reach pause_capture, resume_capture, read_capture_status, read_session, read_turn, list_sessions, link_entry_to_turns, unlink_entry_from_turns or list_entry_turns; the skills call a tool directly when it is in the agent's list, so listing them would also work. No tool sets the default organization (REST POST /v1/orgs/{orgId}/default and the web app only)."
 }
