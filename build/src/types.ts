@@ -19,3 +19,58 @@ export interface PlatformBuild {
 
 /** Placeholder name to the text it stands for, such as `connector.url`. */
 export type TemplateValues = Record<string, string>;
+
+/** The phase in which a canonical tool ships (API surface plan, section 2). */
+export type ToolPhase = 'mvp' | 'next' | 'later';
+
+/** One tool of the canonical list, as mirrored in `shared/tools.json`. */
+export interface CanonicalTool {
+  name: string;
+  phase: ToolPhase;
+  /** The description's first sentence: when to call the tool. The server's own words once the tool is live. */
+  when: string;
+  /** Live tools only, as the server lists them in `tools/list`: its title, full description and schemas. */
+  title?: string;
+  description?: string;
+  inputSchema?: JsonSchema;
+  outputSchema?: JsonSchema;
+  annotations?: Record<string, unknown>;
+}
+
+/** A JSON Schema as MCP's `tools/list` carries it; the root of a tool's schema is always an object. */
+export interface JsonSchema {
+  type: string;
+  [keyword: string]: unknown;
+}
+
+/** One tool as Teamlib-AI/teamlib main's MCP server lists it in `tools/list`, every field kept as served. */
+export interface ServedTool {
+  name: string;
+  title?: string;
+  description: string;
+  inputSchema: JsonSchema;
+  outputSchema?: JsonSchema;
+  annotations?: Record<string, unknown>;
+  [field: string]: unknown;
+}
+
+/** What the sync step reads from Teamlib-AI/teamlib main's MCP server: its instructions and its `tools/list`. */
+export interface ServedToolList {
+  instructions: string;
+  tools: ServedTool[];
+}
+
+/** A checkout of Teamlib-AI/teamlib with the MCP server's dependencies installed, and how to clean it up. */
+export interface TeamlibCheckout {
+  root: string;
+  remove(): Promise<void>;
+}
+
+/** A tool named in a shared or platform text that the plugin may not use. */
+export interface ToolNameProblem {
+  /** Repo-relative path of the text. */
+  file: string;
+  tool: string;
+  /** `unknown`: not in the canonical list. `phase-not-reached`: in it, but after the phase the plugin targets. */
+  problem: 'unknown' | 'phase-not-reached';
+}
