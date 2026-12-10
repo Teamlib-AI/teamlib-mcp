@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 Check each of these and report them in a short list. Change nothing.
 
-Teamlib lists only its everyday tools (`search`, `read_entry`, `write_entry`). Run any other Teamlib tool named here through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here; call it directly only if it is already in your tool list.
+Call a Teamlib tool named here directly when it is in your tool list. One that is not (Teamlib may list only its everyday tools, such as `search`, `read_entry` and `write_entry`) runs through `run_tool` with its `name` and `arguments`; ask `find_tools` in plain words for its inputs or for a tool not named here.
 
 1. **Sign-in.** Call `list_organizations`. An answer means connected; name the organizations. A sign-in error
    means not connected: point at the Teamlib setup file (`platforms/generic/SETUP.md` of Teamlib-AI/teamlib-mcp).

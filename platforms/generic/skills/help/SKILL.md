@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 # Teamlib help
 
-Teamlib lists only its everyday tools (`search`, `read_entry`, `write_entry`). Run any other Teamlib tool named here through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here; call it directly only if it is already in your tool list.
+Call a Teamlib tool named here directly when it is in your tool list. One that is not (Teamlib may list only its everyday tools, such as `search`, `read_entry` and `write_entry`) runs through `run_tool` with its `name` and `arguments`; ask `find_tools` in plain words for its inputs or for a tool not named here.
 
 Tell the member, in plain words and under twenty lines:
 
