@@ -24,17 +24,17 @@ Call a Teamlib tool named here directly when it is in your tool list. Teamlib ke
 
 ## 1. Recall: look before answering
 
-Call this before you answer anything about past work, decisions, rules, people or projects, and before you write, to find what the team already knows.
+Call this before you answer about past work, decisions, rules, people or projects, and before you write.
 
 - Call `search` with `kinds` `["entries", "turns"]`: entries rank first; a turn shows who said it, in which
   session and when, which answers "who worked on this" and "have we done this before".
-- Read what looks relevant before answering: `read_entry` for one entry (Call this when a catalog or list result looks relevant and you need its full text before you answer or change it.), `read_turn`
+- Read what looks relevant before answering: `read_entry` for one entry (Call this when a search or list result looks relevant and you need its full text to answer or change it.), `read_turn`
   for one turn and its neighbours.
 - To show where an entry came from ("when did we decide that, and who said it?"), `list_entry_turns` lists the
   turns it was written from.
 - To find whole sessions, `list_sessions` filters the member's and their teammates' sessions by `project`
   or `label`; `read_session` reads one.
-- Call this to learn what is true now about a person, team, project or system, and how it changed: give its name as about (or an entryId for what Teamlib read from that entry). Use `list_facts` for "what is true now" questions.
+- Call this to learn what is true now about a person, team, project or system, and how it changed: give its name as about, or an entryId. Use `list_facts` for "what is true now" questions.
 - Call this when the member asks who is in an Organization, or who wrote or changed an Entry (createdBy and updatedBy are member ids); it returns ids, names and roles, no emails. `list_members` turns the member ids in results into names.
 - Say what Teamlib found and where ("Teamlib: the deploy entry in the Acme library, updated by Dana on 3 Dec"; a
   turn by its member, date and session, since turns have no library), and say plainly when it found nothing. An answer that can be checked beats no
@@ -43,7 +43,7 @@ Call this before you answer anything about past work, decisions, rules, people o
 
 ## 2. Filing: entries from what happened
 
-Call this when the member states a decision, rule, preference or fact worth keeping ("remember", "from now on", "we decided"), or when you finish work others will need.
+Call this when the member states a decision, rule or fact to keep, or finishes work others need; search first.
 
 1. **Where.** Run `read_capture_status` through `run_tool` once per session to learn the capture organization:
    the organization the member's sessions go to (without `run_tool`, take the member's default

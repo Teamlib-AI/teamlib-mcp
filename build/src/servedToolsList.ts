@@ -1,3 +1,4 @@
+import { access } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,7 +18,7 @@ interface McpClient {
 interface ServerModules {
   Client: new (info: { name: string; version: string }) => McpClient;
   InMemoryTransport: { createLinkedPair: () => [unknown, unknown] };
-  apiServerCreate: (context: { pool: undefined; userId: string }) => { connect(transport: unknown): Promise<void> };
+  apiServerCreate: (context: { pool: undefined; userId: string }) => ListableServer;
 }
 
 // The SDK is loaded from the checkout's own dependencies, so the client speaks the server's SDK version.
@@ -43,10 +44,47 @@ async function serverModulesLoad(checkoutRoot: string): Promise<ServerModules> {
  * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/api/2026-11-28-mcp-tools.md
  */
 export async function servedToolsList(checkoutRoot: string): Promise<ServedToolList> {
-  const { Client, InMemoryTransport, apiServerCreate } = await serverModulesLoad(checkoutRoot);
+  const modules = await serverModulesLoad(checkoutRoot);
+  const listed = await toolsListRead(modules, modules.apiServerCreate({ pool: undefined, userId: '' }));
+  const all = await allToolsServerCreate(checkoutRoot);
+  if (all === null) return listed;
+  // Teamlib hides most tools from tools/list (tool discovery); they still run by name through run_tool. The same
+  // definitions, none hidden, listed by the server's own factory, give each its served fields; marked hidden here.
+  const listedNames = new Set(listed.tools.map((tool) => tool.name));
+  const hidden = (await toolsListRead(modules, all)).tools
+    .filter((tool) => !listedNames.has(tool.name))
+    .map((tool): ServedTool => ({ ...tool, hidden: true }));
+  return { instructions: listed.instructions, tools: [...listed.tools, ...hidden] };
+}
+
+/** A server, as the listing connects to it. */
+interface ListableServer {
+  connect(transport: unknown): Promise<void>;
+}
+
+/**
+ * Creates a server over every tool definition of the checkout with none hidden, the way its own server is created,
+ * or null for a checkout without those modules (one from before tool discovery hid any tool).
+ */
+async function allToolsServerCreate(checkoutRoot: string): Promise<ListableServer | null> {
+  const { toolsModulePath, toolServerModulePath } = toolListSource;
+  const paths = [toolsModulePath, toolServerModulePath].map((path) => join(checkoutRoot, path));
+  const present = await Promise.all(paths.map(async (path) => access(path).then(() => true, () => false)));
+  if (present.includes(false)) return null;
+  const [toolsModule, serverModule] = (await Promise.all(paths.map(async (path) => import(pathToFileURL(path).href)))) as [
+    { apiTools: readonly Record<string, unknown>[] },
+    { toolServerCreate: (instructions: string, definitions: unknown[], context: unknown, options: unknown) => ListableServer },
+  ];
+  const definitions = toolsModule.apiTools.map(({ hidden: _hidden, ...definition }) => definition);
+  return serverModule.toolServerCreate('', definitions, { pool: undefined, userId: '' }, { list: 'lean' });
+}
+
+/** Connects the SDK's client to `server` in memory and reads its instructions and every tool of `tools/list`. */
+async function toolsListRead(modules: ServerModules, server: ListableServer): Promise<ServedToolList> {
+  const { Client, InMemoryTransport } = modules;
   // A static factory of the SDK's class; it uses no `this`.
   const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
-  await apiServerCreate({ pool: undefined, userId: '' }).connect(serverSide);
+  await server.connect(serverSide);
   const client = new Client({ name: 'teamlib-mcp-tools-sync', version: '0.0.0' });
   await client.connect(clientSide);
   try {

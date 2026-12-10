@@ -28,12 +28,15 @@
     "entryTurns": "list_entry_turns"
   },
   "toolArguments": {
-    "resume_capture": "No arguments. Captured sessions go to the member's default organization.",
-    "read_capture_status": "No arguments. Returns paused, captureOrgId (the member's default organization), captureOn (false when owners or admins switched capture off for it, null without a default organization), lastCaptureAt and drops by reason.",
+    "pause_capture": "No arguments ({}). Teamlib then drops anything sent until resume_capture.",
+    "resume_capture": "No arguments ({}). Captured sessions go to the member's default organization.",
+    "read_capture_status": "No arguments ({}). Returns paused, captureOrgId (the member's default organization), captureOn (false when owners or admins switched capture off for it, null without a default organization), lastCaptureAt and drops by reason.",
     "list_sessions": "Optional mine, project, label, toolSessionId, limit, cursor. Returns sessions newest first, each with its id, agent tool, project, labels and number of turns.",
     "annotate_session": "sessionId and project (a string, or null to clear it), labels (the whole new set, [] clears them) or both. Owner only: another member's session is refused. REST twin: PATCH /v1/sessions/{sessionId}.",
-    "read_session": "agentTool and toolSessionId as the hooks send them (the session-start note names both), or a sessionId. Returns the session (its id is the sessionId annotate_session takes) and its turns in order, each with the id that link_entry_to_turns and write_entry's turnIds take.",
+    "read_session": "sessionId, or agentTool and toolSessionId as the hooks send them (the session-start note names both); optional fromOrdinal, limit, cursor. Returns the session (its id is the sessionId annotate_session takes) and its turns in order, each with the id that link_entry_to_turns and write_entry's turnIds take.",
+    "read_turn": "turnId; returns the turn and its neighbours.",
     "link_entry_to_turns": "entryId and turnIds: the turns an entry was written from. write_entry takes the same turnIds when it files the entry.",
+    "unlink_entry_from_turns": "entryId and turnIds: the links to end.",
     "list_entry_turns": "entryId; returns the turns an entry was written from."
   },
   "searchKinds": [

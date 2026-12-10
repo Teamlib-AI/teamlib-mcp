@@ -35,6 +35,8 @@ export interface CanonicalTool {
   inputSchema?: JsonSchema;
   outputSchema?: JsonSchema;
   annotations?: Record<string, unknown>;
+  /** Left out of tools/list; still run by its name through `run_tool`. */
+  hidden?: true;
 }
 
 /** A JSON Schema as MCP's `tools/list` carries it; the root of a tool's schema is always an object. */
@@ -51,6 +53,8 @@ export interface ServedTool {
   inputSchema: JsonSchema;
   outputSchema?: JsonSchema;
   annotations?: Record<string, unknown>;
+  /** Left out of tools/list; still run by its name through `run_tool`. */
+  hidden?: true;
   [field: string]: unknown;
 }
 

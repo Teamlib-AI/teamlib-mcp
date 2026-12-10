@@ -52,15 +52,20 @@ describe('librarian skill', () => {
   });
 
   /**
-   * For every served tool it names, the skill says when to call it in the server's own words (the first sentence of
-   * the description the mirror took from tools/list), so the agent hears one message from both.
+   * For every listed tool it names, the skill says when to call it in the server's own words (the first sentence of
+   * the description the mirror took from tools/list), so the agent hears one message from both. A hidden tool's
+   * description reaches the agent only through find_tools, so the skill's own words carry it (lean MCP design), as
+   * do the shared note's words for `find_tools` and `run_tool` themselves.
    * Simulates: flow 8, step 2 (tool descriptions and skill agree).
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
-  it("says when to call each tool it names in the server's words", async () => {
+  it("says when to call each listed tool it names in the server's words", async () => {
     const { body } = await skillRead(librarianSkillPath);
     const mirror = JSON.parse(await readFile(join(repoRoot, toolMirrorPath), 'utf8')) as { tools: CanonicalTool[] };
-    const named = mirror.tools.filter((tool) => tool.description !== undefined && body.includes(`\`${tool.name}\``));
+    const toolList = await jsonRead<ToolListSplit & { find: string }>(toolListPath);
+    const quoted = (tool: CanonicalTool): boolean =>
+      tool.description !== undefined && tool.hidden !== true && ![toolList.find, toolList.run].includes(tool.name);
+    const named = mirror.tools.filter((tool) => quoted(tool) && body.includes(`\`${tool.name}\``));
     const missing = named.filter((tool) => !body.includes(tool.when)).map((tool) => tool.name);
 
     expect([named.length > 0, missing]).toEqual([true, []]);

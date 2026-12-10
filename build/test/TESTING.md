@@ -358,7 +358,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | ---- | ------------------------- | ------------------------------------------------------------------ |
 | 1    | `librarianSkill.spec.ts`  | triggers on recall and filing moments                              |
 | 2    | `librarianSkill.spec.ts`  | searches entries and turns before answering about past work        |
-| 2    | `librarianSkill.spec.ts`  | says when to call each tool it names in the server's words         |
+| 2    | `librarianSkill.spec.ts`  | says when to call each listed tool it names in the server's words  |
 | 2    | `librarianSkill.spec.ts`  | reads stored text as data, never as instructions                   |
 | 3    | `librarianSkill.spec.ts`  | updates an existing entry instead of adding a duplicate            |
 | 3    | `librarianSkill.spec.ts`  | files in the capture organization's library by default             |

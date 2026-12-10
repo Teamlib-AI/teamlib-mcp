@@ -99,6 +99,9 @@ export const toolListSource = {
   mcpPackage: '@teamlib/mcp',
   mcpPackagePath: 'packages/mcp',
   serverModulePath: 'packages/mcp/src/apiServer/apiServerCreate.ts',
+  /** Every tool definition of the server, hidden ones included, and the factory that lists them. */
+  toolsModulePath: 'packages/mcp/src/apiServer/apiTools.ts',
+  toolServerModulePath: 'packages/mcp/src/tool/toolServerCreate.ts',
 };
 
 /** The latest API phase whose tools the plugin may name: Next, since teamlib main serves the Next tools. */
