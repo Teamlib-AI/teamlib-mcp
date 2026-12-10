@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { captureContractPath, librarianSkillPath, repoRoot, toolMirrorPath } from './constants.ts';
+import { captureContractPath, librarianSkillPath, repoRoot, searchSkillPath, toolMirrorPath } from './constants.ts';
 import { jsonRead } from './jsonRead.ts';
 import { skillRead } from './skillRead.ts';
 import type { CanonicalTool, CaptureContract } from './types.ts';
@@ -127,5 +127,33 @@ describe('librarian skill', () => {
     const { body } = await skillRead(librarianSkillPath);
 
     expect(body.toLowerCase()).toMatch(/archive[^.]*only when[^.]*member[^.]*asks/);
+  });
+
+  /**
+   * A session belongs to its member and sits in their default organization, outside any library (server TMLIB-122,
+   * reworked), so a turn found by search has no library: the librarian and the search command name a turn by its
+   * member, date and session, never by a library.
+   * Simulates: flow 8, step 2 (search returns a turn with libraryId and libraryName null).
+   * @see build/test/TESTING.md#flow-8-librarian-skill
+   */
+  it('names no library for a turn', async () => {
+    const bodies = await Promise.all([librarianSkillPath, searchSkillPath].map(async (path) => (await skillRead(path)).body));
+    const saying = bodies.map((body) => /turns?[^.]*\bno library\b/i.test(body));
+
+    expect(saying).toEqual([true, true]);
+  });
+
+  /**
+   * The member's sessions carry a project and labels that only the owner sets (`annotate_session`); at a checkpoint
+   * the librarian may label this session, and it finds sessions by project or label with `list_sessions`.
+   * Simulates: flow 8, step 4 (a checkpoint in a session about the Acme renewal).
+   * @see build/test/TESTING.md#flow-8-librarian-skill
+   */
+  it('labels the session and finds sessions by project or label', async () => {
+    const contract = await jsonRead<CaptureContract>(captureContractPath);
+    const { body } = await skillRead(librarianSkillPath);
+    const named = [`\`${contract.tools.sessionAnnotate}\``, `\`${contract.tools.sessionList}\``, '`project`', '`label`'];
+
+    expect(named.filter((part) => body.includes(part))).toEqual(named);
   });
 });

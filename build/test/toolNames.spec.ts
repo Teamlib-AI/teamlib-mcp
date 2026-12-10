@@ -2,10 +2,18 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { liveToolNames, repoRoot, servedToolNames } from './constants.ts';
+import { captureContractPath, liveToolNames, repoRoot, servedToolNames, toolListPath } from './constants.ts';
+import { jsonRead } from './jsonRead.ts';
 import { repoCopy } from './repoCopy.ts';
 import { stepLoad } from './stepLoad.ts';
-import type { CanonicalTool, ToolMirrorBuildModule, ToolMirrorReadModule, ToolNamesCheckModule } from './types.ts';
+import type {
+  CanonicalTool,
+  CaptureContract,
+  ToolListSplit,
+  ToolMirrorBuildModule,
+  ToolMirrorReadModule,
+  ToolNamesCheckModule,
+} from './types.ts';
 
 // Flow 3 (tool names): TESTING.md#flow-3-tool-names. The mirror holds the API surface plan's canonical list joined
 // with what Teamlib-AI/teamlib main's MCP server serves; skills and hook texts name only canonical tools that exist in
@@ -163,5 +171,19 @@ describe('tool names', () => {
     await writeFile(join(copyRoot, extraSkillPath), 'Pause it with `pause_capture`.\n');
 
     expect(await toolNamesCheck(copyRoot)).toEqual([]);
+  });
+
+  /**
+   * Every tool of the capture contract, `annotate_session` included, is either listed for good or one of the capture
+   * tools the server lists until `run_tool` ships, so the skills reach each the same way.
+   * Simulates: flow 3, variation H (the server adds `annotate_session`, hidden like the other capture tools).
+   * @see build/test/TESTING.md#flow-3-tool-names
+   */
+  it('lists every capture contract tool the way the server lists the capture tools', async () => {
+    const contract = await jsonRead<CaptureContract>(captureContractPath);
+    const toolList = await jsonRead<ToolListSplit>(toolListPath);
+    const unplaced = Object.values(contract.tools).filter((tool) => ![...toolList.loaded, ...toolList.listedUntilRun].includes(tool));
+
+    expect([toolList.listedUntilRun.includes(contract.tools.sessionAnnotate), unplaced]).toEqual([true, []]);
   });
 });

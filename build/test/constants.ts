@@ -87,6 +87,9 @@ export const installGuidePath = 'INSTALL.md';
 /** The one shared definition of the capture contract with the server (tool names and arguments). */
 export const captureContractPath = 'shared/capture.json';
 
+/** Which Teamlib tools the server lists and which an agent reaches through run_tool. */
+export const toolListPath = 'shared/toolList.json';
+
 /** The Claude plugin's manifest key of the server the capture hooks call, as hooks name it. */
 export const captureServerName = 'plugin:teamlib:teamlib';
 
@@ -101,6 +104,9 @@ export const librarianSkillPath = 'platforms/claude/skills/librarian/SKILL.md';
 
 /** The generated Claude setup skill. */
 export const setupSkillPath = 'platforms/claude/skills/setup/SKILL.md';
+
+/** The built search command skill of the Claude plugin. */
+export const searchSkillPath = 'platforms/claude/skills/search/SKILL.md';
 
 /** The canonical tool list mirrored in shared/ (phase 1). */
 export const toolMirrorPath = 'shared/tools.json';

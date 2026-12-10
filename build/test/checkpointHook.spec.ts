@@ -52,6 +52,19 @@ describe('checkpoint hook', () => {
   });
 
   /**
+   * The checkpoint also says the session can carry its project and labels, set with the contract's annotate tool,
+   * so the member's sessions can be found by them later (server TMLIB-122, reworked).
+   * Simulates: flow 7, step 2 (the Nth Stop in a session about one project).
+   * @see build/test/TESTING.md#flow-7-checkpoint
+   */
+  it('offers to label the session at the interval', async () => {
+    const contract = await jsonRead<CaptureContract>(captureContractPath);
+    const { stopAsk } = await hookRun('Stop', firstStop, { checkpoint: 'true', checkpoint_interval: '1' });
+
+    expect(stopAsk).toContain(contract.tools.sessionAnnotate);
+  });
+
+  /**
    * After the ask, the turn the hook continued must end: no second ask, no loop.
    * Simulates: flow 7, step 3 (Stop with stop_hook_active true).
    * @see build/test/TESTING.md#flow-7-checkpoint

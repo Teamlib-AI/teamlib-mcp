@@ -201,8 +201,23 @@ export interface PluginManifest {
 /** The capture contract in shared/capture.json, as far as the tests read it. */
 export interface CaptureContract {
   tool: string;
-  tools: { pause: string; resume: string; status: string; sessionRead: string; turnRead: string; link: string };
+  tools: {
+    pause: string;
+    resume: string;
+    status: string;
+    sessionList: string;
+    sessionRead: string;
+    sessionAnnotate: string;
+    turnRead: string;
+    link: string;
+  };
   searchKinds: string[];
+}
+
+/** The split of Teamlib's tools in shared/toolList.json, as far as the tests read it. */
+export interface ToolListSplit {
+  loaded: string[];
+  listedUntilRun: string[];
 }
 
 /** One call the Teamlib stand-in received: the tool's name and its arguments. */
