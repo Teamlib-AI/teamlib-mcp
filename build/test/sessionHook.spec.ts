@@ -6,7 +6,7 @@ import { ordersFind } from './ordersFind.ts';
 
 // Flow 6 (session-start note): TESTING.md#flow-6-session-start-note. At the start of a session and after compaction
 // the agent gets a few factual lines (the librarian, this session's id) and the member sees one line per plugin:
-// checkpoints and how to change them, capture and how to pause it. `it.fails` until the session hooks are built.
+// checkpoints and how to change them, capture and how to pause it. The session hooks are built.
 
 /** The session id Claude Code gives the hooks of the session the tests play. */
 const sessionId = 'test-session';
@@ -19,7 +19,7 @@ describe('session-start note', () => {
    * @see build/test/TESTING.md#flow-6-session-start-note
    * @see https://github.com/Teamlib-AI/teamlib/pull/250
    */
-  it.fails('gives the agent the librarian context and the session id', async () => {
+  it('gives the agent the librarian context and the session id', async () => {
     const { context } = await hookRun('SessionStart', { source: 'startup' });
 
     expect([context?.includes(librarianSkillName), context?.includes(sessionId)]).toEqual([true, true]);
@@ -30,7 +30,7 @@ describe('session-start note', () => {
    * Simulates: flow 6, step 1 (SessionStart with source "compact").
    * @see build/test/TESTING.md#flow-6-session-start-note
    */
-  it.fails('gives the context again after compaction', async () => {
+  it('gives the context again after compaction', async () => {
     const { context } = await hookRun('SessionStart', { source: 'compact' });
 
     expect(context).toContain(librarianSkillName);
@@ -41,7 +41,7 @@ describe('session-start note', () => {
    * Simulates: flow 6, step 1 (a member who changed nothing starts a session).
    * @see build/test/TESTING.md#flow-6-session-start-note
    */
-  it.fails('tells the member whether checkpoints are on and how to change them', async () => {
+  it('tells the member whether checkpoints are on and how to change them', async () => {
     const { notice } = await hookRun('SessionStart', { source: 'startup' }, { checkpoint: 'true', checkpoint_interval: '15' });
 
     expect(notice).toMatch(/checkpoint[^\n]*15[^\n]*\/config/i);
@@ -65,7 +65,7 @@ describe('session-start note', () => {
    * @see build/test/TESTING.md#flow-6-session-start-note
    * @see https://code.claude.com/docs/en/hooks
    */
-  it.fails('states facts and gives no orders', async () => {
+  it('states facts and gives no orders', async () => {
     const { context } = await hookRun('SessionStart', { source: 'startup' });
 
     expect(ordersFind(context ?? 'Always fail while there is no context.')).toEqual([]);

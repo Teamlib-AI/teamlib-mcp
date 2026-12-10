@@ -1,3 +1,4 @@
+import { claudeHooksBuild } from './claudeHooksBuild.ts';
 import { claudeFolder, claudeGeneratedRoots, claudeToolPrefix } from './constants.ts';
 import { connectorRead } from './connectorRead.ts';
 import { skillsBuild } from './skillsBuild.ts';
@@ -29,5 +30,6 @@ export async function claudeBuild(repoRoot: string): Promise<PlatformBuild> {
   for (const [path, content] of await skillsBuild(repoRoot, 'claude', values)) {
     files.set(`${claudeFolder}/skills/${path}`, content);
   }
+  for (const [path, content] of await claudeHooksBuild(repoRoot)) files.set(path, content);
   return { generatedRoots: claudeGeneratedRoots.map((root) => `${claudeFolder}/${root}`), files };
 }
