@@ -7,8 +7,7 @@ package for every tool, all built from the same shared texts in `shared/`.
 
 **Install, update, pause and remove: [INSTALL.md](INSTALL.md).** It is the only place with install steps.
 
-**This repo is private for now**, so readers need access to it. It is MIT-licensed ([LICENSE](LICENSE)) and holds
-no secrets ([SECURITY.md](SECURITY.md)), so making it public is one switch, which the Teamlib team decides.
+This repo is public and MIT-licensed ([LICENSE](LICENSE)). It holds no secrets ([SECURITY.md](SECURITY.md)).
 
 ## What is in it
 
