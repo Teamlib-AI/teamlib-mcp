@@ -33,15 +33,16 @@ describe('commands', () => {
   });
 
   /**
-   * The capture tools are hidden until `run_tool` ships (Vitali, 2026-12-10). Setup and status reach them through
-   * `run_tool`; while it is missing they say plainly that this part is not available yet instead of failing.
-   * Simulates: flow 9, variation B (a server without `run_tool`, as production is today).
+   * The capture tools are hidden (Vitali, 2026-12-10). Setup and status reach `read_capture_status` through
+   * `exec_read_tool` (server PR 292); while it is missing they say plainly that this part is not available yet
+   * instead of failing.
+   * Simulates: flow 9, variation B (a server without `exec_read_tool`, as production is today).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it('says plainly that the server part is not available yet while run_tool is missing', async () => {
+  it('says plainly that the server part is not available yet while exec_read_tool is missing', async () => {
     const paths = [setupSkillPath, skillPath('status')];
     const bodies = await Promise.all(paths.map(async (path) => (await skillRead(path)).body));
-    const saying = bodies.map((body) => /`run_tool`[^.]*not[^.]*tool list[^]*not available yet/i.test(body));
+    const saying = bodies.map((body) => /`exec_read_tool`[^.]*tool list[^]*not available yet/i.test(body));
 
     expect(saying).toEqual(paths.map(() => true));
   });

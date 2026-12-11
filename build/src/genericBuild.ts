@@ -13,7 +13,7 @@ import type { PlatformBuild, TemplateValues } from './types.ts';
 export async function genericBuild(repoRoot: string): Promise<PlatformBuild> {
   const skillsPath = `${genericFolder}/skills`;
   const values: TemplateValues = {
-    ...(await skillValues(repoRoot, 'codex')),
+    ...(await skillValues(repoRoot, 'codex', false)),
     'command.setup': 'the install guide (INSTALL.md of Teamlib-AI/teamlib-mcp)',
     'command.search': 'the `search` skill',
     'command.status': 'the `status` skill',

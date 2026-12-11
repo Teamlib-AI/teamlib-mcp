@@ -32,14 +32,14 @@ describe('session-start note', () => {
 
   /**
    * Teamlib lists only its everyday tools; the agent learns at the start that it finds the others with `find_tools`
-   * and runs them with `run_tool` (server PR 273).
+   * and runs them with `exec_read_tool` or `exec_write_tool` (server PRs 273 and 292).
    * Simulates: flow 6, step 1 (SessionStart with source "startup").
    * @see build/test/TESTING.md#flow-6-session-start-note
    */
   it('tells the agent how to reach the tools Teamlib does not list', async () => {
     const { context } = await hookRun('SessionStart', { source: 'startup' });
 
-    expect([context?.includes('find_tools'), context?.includes('run_tool')]).toEqual([true, true]);
+    expect(['find_tools', 'exec_read_tool', 'exec_write_tool'].map((tool) => context?.includes(tool))).toEqual([true, true, true]);
   });
 
   /**

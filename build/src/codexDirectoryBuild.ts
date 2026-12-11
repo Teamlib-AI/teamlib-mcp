@@ -24,7 +24,7 @@ export async function codexDirectoryBuild(repoRoot: string): Promise<PlatformBui
     [`${codexDirectoryFolder}/.codex-plugin/plugin.json`, `${JSON.stringify(manifest, null, 2)}\n`],
     [`${codexDirectoryFolder}/.mcp.json`, mcpConfig('codex', connector.server, connector.url)],
   ]);
-  const values = await skillValues(repoRoot, 'codex');
+  const values = await skillValues(repoRoot, 'codex', false);
   const skills = await skillsBuild(repoRoot, 'codex-directory', values, { fallback: 'codex' });
   for (const [path, content] of skills) {
     files.set(`${codexDirectoryFolder}/skills/${path}`, content);

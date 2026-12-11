@@ -37,8 +37,10 @@ export interface CanonicalTool {
   inputSchema?: JsonSchema;
   outputSchema?: JsonSchema;
   annotations?: Record<string, unknown>;
-  /** Left out of tools/list; still run by its name through `run_tool`. */
+  /** Left out of tools/list; still run by its name through `exec_read_tool` or `exec_write_tool`. */
   hidden?: true;
+  /** Served only to the plugin's connection (its client header): the capture tools. */
+  pluginOnly?: true;
 }
 
 /** A JSON Schema as MCP's `tools/list` carries it; the root of a tool's schema is always an object. */
@@ -55,8 +57,10 @@ export interface ServedTool {
   inputSchema: JsonSchema;
   outputSchema?: JsonSchema;
   annotations?: Record<string, unknown>;
-  /** Left out of tools/list; still run by its name through `run_tool`. */
+  /** Left out of tools/list; still run by its name through `exec_read_tool` or `exec_write_tool`. */
   hidden?: true;
+  /** Served only to the plugin's connection (its client header): the capture tools. */
+  pluginOnly?: true;
   [field: string]: unknown;
 }
 
@@ -79,7 +83,7 @@ export interface ToolNameProblem {
   tool: string;
   /**
    * `unknown`: not in the canonical list. `phase-not-reached`: in it, but after the phase the plugin targets.
-   * `hidden-without-run`: a tool Teamlib does not list, named in a text that never says how to run it.
+   * `hidden-without-run`: a tool Teamlib does not list, named in a text that never names its runner.
    */
   problem: 'unknown' | 'phase-not-reached' | 'hidden-without-run';
 }
@@ -142,12 +146,15 @@ export interface CaptureContract {
 /** An agent host that gets the plugin pair built from the shared texts: a key of `hosts` in constants. */
 export type Host = 'claude' | 'codex';
 
-/** `shared/toolList.json`: the tools Teamlib lists and the two that find and run the hidden rest. */
+/** `shared/toolList.json`: the tools Teamlib lists, the one that finds the hidden rest and the two that run them. */
 export interface ToolList {
   status: string;
   loaded: string[];
   find: string;
-  run: string;
+  /** The runner for a hidden tool that only reads (`readOnlyHint: true`). */
+  runRead: string;
+  /** The runner for a hidden tool that changes data. */
+  runWrite: string;
   /** The hidden tool that takes an entry's facts after `write_entry`. */
   facts: string;
   /** Hidden tools the plugin names before the server serves them, each with what it takes. */

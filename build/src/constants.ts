@@ -84,7 +84,7 @@ export const genericFolder = 'platforms/generic';
 export const genericSkippedSkills = ['setup'];
 
 /**
- * The skill that lists the hidden tools `run_tool` runs, generated from the tool mirror. Capture can't be paused for
+ * The skill that lists the hidden tools the runners run, generated from the tool mirror. Capture can't be paused for
  * now (Vitali, 2026-12-11: no pause or resume in the MVP), so the list leaves out the server's pause and resume tools.
  */
 export const hiddenToolsLeftOut = ['pause_capture', 'resume_capture'];
@@ -118,6 +118,8 @@ export const toolListSource = {
   /** Every tool definition of the server, hidden ones included, and the factory that lists them. */
   toolsModulePath: 'packages/mcp/src/apiServer/apiTools.ts',
   toolServerModulePath: 'packages/mcp/src/tool/toolServerCreate.ts',
+  /** The tools a connection without the plugin's client header gets; the rest are the plugin's only (capture). */
+  directoryToolsModulePath: 'packages/mcp/src/apiServer/apiToolsDirectory.ts',
 };
 
 /** The latest API phase whose tools the plugin may name: Next, since teamlib main serves the Next tools. */

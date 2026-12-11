@@ -1,21 +1,23 @@
 {
-  "about": "Which Teamlib tools the server lists and how an agent reaches the rest: the one place the plugin names that split. Teamlib lists only its everyday tools; every other tool is hidden from tools/list, still callable by name over tools/call, found with the find tool and run with the run tool. Agents only call listed tools, so skills and hook texts reach hidden tools through the run tool, and say plainly that a part is not available yet while the run tool is missing; the capture hooks call only save_turn, which is listed. Status: assumed, from Teamlib-AI/teamlib PR 273 (TMLIB-123 design; search_catalog is now search, record_turn now save_turn), pending approval; not served yet.",
-  "status": "assumed",
+  "about": "Which Teamlib tools the server lists and how an agent reaches the rest: the one place the plugin names that split. Teamlib lists only its everyday tools; every other tool is hidden from tools/list, still callable by name, found with the find tool and run with one of two runners: the read runner for a tool that only reads, the write runner for one that changes data (find_tools names it as runWith). Agents only call listed tools, so skills and hook texts reach hidden tools through the runners, and say plainly that a part is not available yet while a runner is missing or refuses the tool. The capture hooks call only save_turn, which the server lists for the plugin's connection only (header X-Teamlib-Client: plugin), as it does the other capture tools. Status: from Teamlib-AI/teamlib PR 292 (TMLIB-148: run_tool split into exec_read_tool and exec_write_tool), approved, not deployed yet.",
+  "status": "approved",
   "loaded": [
     "search",
     "read_entry",
     "write_entry",
     "save_turn",
     "find_tools",
-    "run_tool"
+    "exec_read_tool",
+    "exec_write_tool"
   ],
   "find": "find_tools",
-  "run": "run_tool",
+  "runRead": "exec_read_tool",
+  "runWrite": "exec_write_tool",
   "facts": "write_facts",
   "hidden": {
-    "write_facts": "entryId and facts: the dated facts read from that entry's current content, with the same checks and typed answer as write_entry's old facts field. Called right after write_entry; a checked set replaces Teamlib's own extraction for that content. Hidden, reached through run_tool. Not on today's live server, whose write_entry still takes facts (and REST entry writes keep them)."
+    "write_facts": "entryId and facts: the dated facts read from that entry's current content, with the same checks and typed answer as write_entry's old facts field. Called right after write_entry; a checked set replaces Teamlib's own extraction for that content. Hidden, reached through exec_write_tool. Not on today's live server, whose write_entry still takes facts (and REST entry writes keep them)."
   },
-  "findArguments": "query: plain words for what the agent wants, such as \"who is in my org\"; returns matching tools with their inputs.",
-  "runArguments": "name: a hidden tool's name; arguments: its input object. Answers exactly as that tool does; refuses a listed tool's name.",
-  "served": "Checked against Teamlib-AI/teamlib PRs 277 and 278 (final names, 2026-12-09): save_turn (any object, checked inside), search (kinds entries and turns), write_entry with turnIds, resume_capture with no arguments match. annotate_session (owner sets a session's project and labels) came with the TMLIB-122 rework (2026-12-10). The ten capture tools stay hidden: no interim server change lists them (Vitali, 2026-12-10); they become reachable once find_tools and run_tool ship (PR 273). No tool sets the default organization (REST POST /v1/orgs/{orgId}/default and the web app only). PR 273 is final on facts (coordinator, 2026-12-10): the loaded tools are confirmed, MCP's write_entry loses facts, and write_facts (hidden) takes them; set_default_organization is parked."
+  "findArguments": "query: plain words for what the agent wants, such as \"who is in my org\"; returns matching tools with their inputs and, for a hidden tool, runWith: the runner that runs it.",
+  "runArguments": "name: a hidden tool's name; arguments: its input object. Answers exactly as that tool does; exec_read_tool refuses a tool that changes data and exec_write_tool one that only reads, each naming the other; both refuse a listed tool's name.",
+  "served": "Checked against Teamlib-AI/teamlib PRs 277 and 278 (final names, 2026-12-09): save_turn (any object, checked inside), search (kinds entries and turns), write_entry with turnIds, resume_capture with no arguments match. annotate_session (owner sets a session's project and labels) came with the TMLIB-122 rework (2026-12-10). The ten capture tools stay hidden: no interim server change lists them (Vitali, 2026-12-10); they become reachable once find_tools and run_tool ship (PR 273). No tool sets the default organization (REST POST /v1/orgs/{orgId}/default and the web app only). PR 273 is final on facts (coordinator, 2026-12-10): the loaded tools are confirmed, MCP's write_entry loses facts, and write_facts (hidden) takes them; set_default_organization is parked. PR 292 (TMLIB-148, 2026-12-11) splits run_tool into exec_read_tool (read only) and exec_write_tool (writes), and offers save_turn and the capture tools only to the plugin's connection."
 }

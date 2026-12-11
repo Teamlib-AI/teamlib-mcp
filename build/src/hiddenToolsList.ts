@@ -1,5 +1,5 @@
 import { hiddenToolsLeftOut } from './constants.ts';
-import type { CanonicalTool, JsonSchema } from './types.ts';
+import type { CanonicalTool, JsonSchema, ToolList } from './types.ts';
 
 /** One argument's schema, as far as the list reads it. */
 interface ArgumentSchema {
@@ -12,20 +12,24 @@ interface ArgumentSchema {
 }
 
 /**
- * Writes the hidden tools `run_tool` runs as a Markdown list, straight from the server's own `tools/list` in the
- * mirror: each tool's name and description, then its arguments with type, whether required, and the server's words
- * for each, nested arguments indented under their parent. The list fills the working-with-entries skill, so an
- * agent can call `run_tool` without asking `find_tools` first, and a `pnpm tools:sync` that changes a tool changes
- * the skill on the next build. Leaves out `hiddenToolsLeftOut`.
+ * Writes the hidden tools the runners run as a Markdown list, straight from the server's own `tools/list` in the
+ * mirror: each tool's name, its runner (`exec_read_tool` for a tool marked read only, else `exec_write_tool`, as the
+ * server and MCP read a missing hint) and description, then its arguments with type, whether required, and the
+ * server's words for each, nested arguments indented under their parent. The list fills the working-with-entries
+ * skill, so an agent can run a tool without asking `find_tools` first, and a `pnpm tools:sync` that changes a tool
+ * changes the skill on the next build. Leaves out `hiddenToolsLeftOut`, and the plugin's own tools (capture) unless
+ * `pluginConnection`: a connection without the plugin's client header is not offered them.
  * Used by: skillValues (flow 2, step 1).
  * @see build/test/TESTING.md#flow-2-build-check
  */
-export function hiddenToolsList(tools: CanonicalTool[]): string {
+export function hiddenToolsList(tools: CanonicalTool[], toolList: ToolList, pluginConnection: boolean): string {
   return tools
     .filter((tool) => tool.hidden === true && tool.description !== undefined && !hiddenToolsLeftOut.includes(tool.name))
+    .filter((tool) => pluginConnection || tool.pluginOnly !== true)
     .map((tool) => {
       const lines = argumentLines(tool.inputSchema, '  ');
-      const head = `- \`${tool.name}\`: ${tool.description}`;
+      const runner = tool.annotations?.readOnlyHint === true ? toolList.runRead : toolList.runWrite;
+      const head = `- \`${tool.name}\` (through \`${runner}\`): ${tool.description}`;
       return lines.length === 0 ? `${head} No arguments.` : [head, ...lines].join('\n');
     })
     .join('\n');

@@ -14,7 +14,7 @@ server at `https://api.teamlib.ai/mcp`.
 **Safe to run again.** Every step first looks at what is already there and changes only what is missing. Never
 reinstall, reconfigure or ask again about something that already works or was already answered.
 
-Call a Teamlib tool named here directly when it is in your tool list. Teamlib keeps the rest hidden (it lists only its everyday tools, such as `search`, `read_entry` and `write_entry`): run a hidden one through `run_tool` with its `name` and `arguments` (the working-with-entries skill lists each hidden tool with its arguments), and ask `find_tools` in plain words for its inputs or for a tool not named here. If neither the tool nor `run_tool` is in your tool list, Teamlib does not offer it yet: tell the member plainly that this part is not available yet, skip it, and go on with the rest.
+Call a Teamlib tool named here directly when it is in your tool list. Teamlib keeps the rest hidden (it lists only its everyday tools, such as `search`, `read_entry` and `write_entry`): run a hidden one with its `name` and `arguments` through `exec_read_tool` when it only reads or `exec_write_tool` when it changes data (the working-with-entries skill lists each hidden tool with its arguments and runner), and ask `find_tools` in plain words for its inputs or for a tool not named here; its answer names the runner as `runWith`. If neither the tool nor its runner is in your tool list, or the runner does not know the tool, Teamlib does not offer it here yet: tell the member plainly that this part is not available yet, skip it, and go on with the rest.
 
 Teamlib receives only what is sent to it: the tool calls the agent makes, such as the entry being filed or the search being run, and, while capture is on, each message the member sends and the agent's final answer. Sign-in is OAuth through the server; nothing on the machine holds a Teamlib token or key.
 
@@ -56,9 +56,9 @@ If either call fails, go to step 8.
 Captured sessions go to the member's default organization, the same on every machine; it is the capture
 organization. Nothing here picks another one.
 
-1. Run `read_capture_status` through `run_tool` and note whether `captureOn` is false. If `run_tool` is not
-   in your tool list, this part is not available yet: tell the member that Teamlib cannot show capture's state on
-   its server from the agent yet, and go on.
+1. Run `read_capture_status` through `exec_read_tool` and note whether `captureOn` is false. When there is no
+   `exec_read_tool` in your tool list, or it does not know the tool, this part is not available yet: tell the
+   member that Teamlib cannot show capture's state on its server from the agent yet, and go on.
 2. From step 3's `list_organizations`, name the default organization (`defaultOrgId`) with its kind (private or
    team): "Your sessions go to <default organization>, your default organization."
 3. With more than one organization, say how to change it: the member makes another organization their default in

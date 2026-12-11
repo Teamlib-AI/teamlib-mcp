@@ -40,12 +40,12 @@ describe('tool names', () => {
   });
 
   /**
-   * Teamlib lists only six tools and hides the rest (lean MCP design): the mirror marks every served tool but those
-   * hidden, and the six are the ones the plugin's tool list calls directly.
+   * Teamlib lists only seven tools to the plugin and hides the rest (lean MCP design, PR 292): the mirror marks every
+   * served tool but those hidden, and the seven are the ones the plugin's tool list calls directly.
    * Simulates: flow 3, step 1 (the sync step lists the server's tools, then its hidden ones).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
-  it('marks every served tool but the listed six hidden', async () => {
+  it('marks every served tool but the listed seven hidden', async () => {
     const { toolMirrorRead } = await stepLoad<ToolMirrorReadModule>('toolMirrorRead');
     const toolList = await jsonRead<ToolListSplit>(toolListPath);
     const listed = (await toolMirrorRead(repoRoot)).filter((tool) => tool.description !== undefined && tool.hidden !== true);
@@ -54,7 +54,7 @@ describe('tool names', () => {
   });
 
   /**
-   * A hidden tool is mirrored with the input schema `run_tool` checks its arguments against: `write_facts` takes an
+   * A hidden tool is mirrored with the input schema its runner checks its arguments against: `write_facts` takes an
    * entry id and the facts, and the capture switches take no arguments.
    * Simulates: flow 3, step 1 (the server's side of the mirror, for hidden tools).
    * @see build/test/TESTING.md#flow-3-tool-names
@@ -152,30 +152,30 @@ describe('tool names', () => {
   it("accepts the capture contract's tools before the server serves them", async () => {
     const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
     const copyRoot = await repoCopy();
-    await writeFile(join(copyRoot, extraTextPath), 'Check it with `read_capture_status`, through `run_tool`.\n');
+    await writeFile(join(copyRoot, extraTextPath), 'Check it with `read_capture_status`, through `exec_read_tool`.\n');
 
     expect(await toolNamesCheck(copyRoot)).toEqual([]);
   });
 
   /**
-   * Teamlib lists only its everyday tools and the two discovery tools (server PR 273, assumed in
-   * shared/toolList.json); a text may name `find_tools` and `run_tool` before the server serves them.
+   * Teamlib lists only its everyday tools, `find_tools` and the two runners (server PR 292, in shared/toolList.json);
+   * a text may name them before the server serves them.
    * Simulates: flow 3, variation E (a skill says how to reach the other tools).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
   it('accepts the discovery tools before the server serves them', async () => {
     const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
     const copyRoot = await repoCopy();
-    await writeFile(join(copyRoot, extraTextPath), 'Find it with `find_tools`, then run it with `run_tool`.\n');
+    await writeFile(join(copyRoot, extraTextPath), 'Find it with `find_tools`, then run it with `exec_read_tool` or `exec_write_tool`.\n');
 
     expect(await toolNamesCheck(copyRoot)).toEqual([]);
   });
 
   /**
    * A hidden tool is not in the agent's tool list, so a text the agent reads (a built skill, the generic SETUP.md)
-   * that names one must also say to run it through `run_tool`; otherwise the agent looks for a tool it does not have.
+   * that names one must also name its runner; otherwise the agent looks for a tool it does not have.
    * Eval graders and READMEs name tools for people, so they are not held to this.
-   * Simulates: flow 3, variation F (a skill says `list_members` and nothing about `run_tool`).
+   * Simulates: flow 3, variation F (a skill says `list_members` and nothing about `exec_read_tool`).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
   it('refuses a hidden tool named without the way to run it', async () => {
@@ -188,38 +188,39 @@ describe('tool names', () => {
   });
 
   /**
-   * The capture tools stay hidden until the discovery path ships (Vitali, 2026-12-10: no interim listing), so a
-   * skill that names one without `run_tool` sends the agent after a tool it does not have.
-   * Simulates: flow 3, variation G (a skill says `read_capture_status` and nothing about `run_tool`).
+   * Each hidden tool has one runner: `exec_read_tool` for a tool the server marks read only, `exec_write_tool` for
+   * the rest, and the other refuses it (server PR 292). A skill that names a read tool only with the write runner
+   * sends the agent to a runner that refuses.
+   * Simulates: flow 3, variation G (a skill runs `read_capture_status` through `exec_write_tool`).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
-  it('refuses a capture tool named without run_tool', async () => {
+  it('refuses a read tool named with the write runner', async () => {
     const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
     const copyRoot = await repoCopy();
     await mkdir(join(copyRoot, 'platforms/claude/skills/extra'), { recursive: true });
-    await writeFile(join(copyRoot, extraSkillPath), 'Check it with `read_capture_status`.\n');
+    await writeFile(join(copyRoot, extraSkillPath), 'Check it with `read_capture_status` through `exec_write_tool`.\n');
 
     expect(await toolNamesCheck(copyRoot)).toEqual([{ file: extraSkillPath, tool: 'read_capture_status', problem: 'hidden-without-run' }]);
   });
 
   /**
    * `write_facts` is hidden and not served yet (lean MCP design, PR 273, assumed in shared/toolList.json): a skill
-   * may name it before the server serves it, with `run_tool`, the way to reach it.
-   * Simulates: flow 3, variation I (the librarian sends facts with `write_facts` through `run_tool`).
+   * may name it with `exec_write_tool`, the way to reach a tool that changes data.
+   * Simulates: flow 3, variation I (the librarian sends facts with `write_facts` through `exec_write_tool`).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
-  it('accepts the facts tool, named with run_tool, before the server serves it', async () => {
+  it('accepts the facts tool, named with exec_write_tool', async () => {
     const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
     const copyRoot = await repoCopy();
     await mkdir(join(copyRoot, 'platforms/claude/skills/extra'), { recursive: true });
-    await writeFile(join(copyRoot, extraSkillPath), 'Send the facts with `write_facts` through `run_tool`.\n');
+    await writeFile(join(copyRoot, extraSkillPath), 'Send the facts with `write_facts` through `exec_write_tool`.\n');
 
     expect(await toolNamesCheck(copyRoot)).toEqual([]);
   });
 
   /**
    * Only `save_turn` of the capture contract is listed; the eight capture tools, `annotate_session` included, stay
-   * hidden and are reached through `run_tool` (Vitali, 2026-12-10).
+   * hidden and are reached through the runners (Vitali, 2026-12-10).
    * Simulates: flow 3, variation H (the server adds `annotate_session`, hidden like the other capture tools).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
@@ -233,7 +234,7 @@ describe('tool names', () => {
 
   /**
    * The capture contract says what each of its hidden tools takes, matching the server's input schemas (PR 291's
-   * head): the skills pass them through `run_tool` as `arguments`.
+   * head): the skills pass them through a runner as `arguments`.
    * Simulates: flow 3, variation H (a skill runs `read_capture_status` with no arguments).
    * @see build/test/TESTING.md#flow-3-tool-names
    */

@@ -107,19 +107,20 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
   variation C: the server lists a tool the plan does not name     -> mirrored as served: the server is the truth
                                                                      for what is live, the plan for what is to come
   variation D: a skill names `read_capture_status` before it is served -> accepted: it is in the capture contract
-  variation E: a skill names `find_tools` and `run_tool`           -> accepted: shared/toolList.json names them
-  variation F: a skill names a hidden tool, never says `run_tool`  -> hidden-without-run: the agent lacks it
-  variation G: a skill names `read_capture_status`, no `run_tool`   -> hidden-without-run: capture tools stay hidden
+  variation E: a skill names `find_tools` and the two runners      -> accepted: shared/toolList.json names them
+  variation F: a skill names a hidden tool, never names its runner -> hidden-without-run: the agent lacks it
+  variation G: a skill runs `read_capture_status` through          -> hidden-without-run: that runner refuses a
+               `exec_write_tool`                                      read tool; exec_read_tool runs it
   variation H: the server adds `annotate_session`, hidden like the  -> the contract names it; only save_turn of
                other capture tools                                     the contract is listed, the ten stay hidden
-  variation I: a skill names `write_facts` with `run_tool`          -> accepted: shared/toolList.json names it
+  variation I: a skill names `write_facts` with `exec_write_tool`   -> accepted: shared/toolList.json names it
                                                                      as hidden, before the server serves it
 ```
 
 | Step | Test file            | Test name                                                        |
 | ---- | -------------------- | ---------------------------------------------------------------- |
 | 1    | `toolNames.spec.ts`  | mirrors the tools teamlib main serves by their names             |
-| 1    | `toolNames.spec.ts`  | marks every served tool but the listed six hidden                |
+| 1    | `toolNames.spec.ts`  | marks every served tool but the listed seven hidden              |
 | 1    | `toolNames.spec.ts`  | mirrors each hidden tool's input schema                          |
 | 1    | `toolNames.spec.ts`  | takes each live tool's description and input schema from the server |
 | 2, 3 | `toolNames.spec.ts`  | finds only canonical tools in the committed texts                |
@@ -129,10 +130,10 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | D    | `toolNames.spec.ts`  | accepts the capture contract's tools before the server serves them |
 | E    | `toolNames.spec.ts`  | accepts the discovery tools before the server serves them |
 | F    | `toolNames.spec.ts`  | refuses a hidden tool named without the way to run it |
-| G    | `toolNames.spec.ts`  | refuses a capture tool named without run_tool |
+| G    | `toolNames.spec.ts`  | refuses a read tool named with the write runner |
 | H    | `toolNames.spec.ts`  | lists save_turn and keeps every other capture contract tool hidden |
 | H    | `toolNames.spec.ts`  | gives the arguments of every hidden capture tool |
-| I    | `toolNames.spec.ts`  | accepts the facts tool, named with run_tool, before the server serves it |
+| I    | `toolNames.spec.ts`  | accepts the facts tool, named with exec_write_tool |
 
 ## Flow 4: version and release
 
@@ -310,7 +311,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
   [2] Stop, member message N of the interval --> asks once: write or update this session's note entry and
        |                                          separate decision and rule entries, with their facts, linked
        |                                          to the turns they came from (a hook holds no token: it asks);
-       |                                          facts follow each entry through write_facts (run_tool);
+       |                                          facts follow each entry through write_facts (exec_write_tool);
        |                                          the session can carry its project and labels (annotate tool)
        v
   [3] the continued turn stops again (stop_hook_active: true) --> no ask: the turn ends, never a loop
@@ -345,7 +346,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
        v
   [3] filing: look for an existing entry and update it instead of adding a duplicate; new entries go to the
        |       capture organization's library unless the member names another; write_entry, then the
-       |       entry's facts with write_facts through run_tool (facts on write_entry where the server has
+       |       entry's facts with write_facts through exec_write_tool (facts on write_entry where the server has
        |       no write_facts yet);
        |       the entry is linked to the turns it came from; archive only when the member asks
        v
@@ -395,7 +396,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 
   commands: /teamlib:setup, /teamlib:search, /teamlib:status, /teamlib:help; no pause or resume (2026-12-11)
 
-  variation B: no run_tool in the agent's tool list: setup and status say plainly that the server part is not
+  variation B: no exec_read_tool in the agent's tool list: setup and status say plainly that the server part is not
                available yet
 ```
 
@@ -410,7 +411,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | 6    | `setupSkill.spec.ts`  | turns on auto-update or shows the manual step                             |
 | -    | `commands.spec.ts`    | ships setup, search, status and help as commands, and no pause or resume  |
 | -    | `commands.spec.ts`    | shows when owners or admins switched capture off for the organization     |
-| B    | `commands.spec.ts`    | says plainly that the server part is not available yet while run_tool is missing |
+| B    | `commands.spec.ts`    | says plainly that the server part is not available yet while exec_read_tool is missing |
 
 ## Flow 10: Codex
 
@@ -472,12 +473,15 @@ For any other app (the Claude app, ChatGPT, Cursor and the rest): the agent adds
     |  app, a link that opens Add custom connector filled in)
  [2] the person signs in through the app's own OAuth flow
  [3] the agent installs the skills from platforms/generic/skills (plain tool names), or tells the person how
+ [4] the agent runs a hidden tool through the runner its list names; without the plugin's client header Teamlib
+     offers no capture tools, so the list leaves them out
 ```
 
 | Step | Test file                | Test name                                                          |
 | ---- | ------------------------ | ------------------------------------------------------------------ |
 | 1    | `installGuide.spec.ts`   | gives any other app the server URL and a link to skills that exist |
 | 3    | `genericSkills.spec.ts`  | ships the librarian and working-with-entries, with plain tool names |
+| 4    | `genericSkills.spec.ts`  | lists the hidden tools without the capture tools, each with its runner |
 
 ## Phase 2: measured by evals, not by tests
 
@@ -571,6 +575,14 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
   `pluginHeaders`; Claude `headers`, Codex `http_headers`); it is plain, not a credential, and OAuth is unchanged.
   `platforms/codex-directory` has no hooks, so it sends none. The session tests keep the built headers and swap only
   the URL, so the stand-in sees what the server would.
+- 2026-12-11, coordinator (Teamlib-AI/teamlib PR 292, merge this only after it deploys): `run_tool` is split into
+  `exec_read_tool` (marked read only, runs only tools marked read only) and `exec_write_tool` (runs the rest); each
+  refuses the other kind and names the other runner, and `find_tools` names it as `runWith` for a hidden tool. The
+  mirror is synced from PR 292's branch, read as the plugin's connection, and marks the tools a connection without
+  the plugin header does not get (`pluginOnly`: `save_turn` and the capture tools). Skills and hook texts name each
+  hidden tool's own runner, and the tool-name check holds them to it (from the mirror's `readOnlyHint`; either runner
+  for a tool not served yet). working-with-entries names each tool's runner; the Codex directory and generic copies
+  leave out the capture tools.
 - 2026-12-11, flaky Codex capture test (TMLIB-146): every Codex start syncs OpenAI's curated plugins in the
   background with `git`, and `codex exec` exits without waiting for it. The orphaned `git` went on writing into the
   throwaway Codex home while the test removed it (`ENOTEMPTY`), about one full run in eight. `codexCliRun` now runs

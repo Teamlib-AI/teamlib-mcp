@@ -10,10 +10,12 @@ Claude versions only, in the words members see. Released as `claude-vX.Y.Z` tags
   claude plugin uninstall teamlib-capture@teamlib`). Until you do, both send each message, and Teamlib keeps it once.
 - No pause or resume for now: `/teamlib:pause` and `/teamlib:resume` are gone. Capture stops when Teamlib is
   removed (`claude plugin uninstall teamlib@teamlib`).
-- The `teamlib:working-with-entries` skill lists every Teamlib tool that runs through `run_tool`, with what it does
-  and its arguments, so the agent runs it straight away instead of searching for it first.
+- The `teamlib:working-with-entries` skill lists every Teamlib tool that runs through `exec_read_tool` or
+  `exec_write_tool`, with its runner, what it does and its arguments, so the agent runs it straight away instead of searching for it first.
 - The plugin tells Teamlib it is the plugin (header `X-Teamlib-Client: plugin`, no credential), so Teamlib offers it
   the tools that save each turn. Sign-in is unchanged.
+- Teamlib runs a hidden tool through one of two runners: `exec_read_tool` for a tool that only reads,
+  `exec_write_tool` for one that changes data. Skills and the session notes name the right one.
 
 ## 0.4.1 (not released)
 
@@ -25,8 +27,8 @@ Claude versions only, in the words members see. Released as `claude-vX.Y.Z` tags
 - `/teamlib:setup` does the whole setup and is safe to run again: checks your sign-in by naming you and your
   organizations, names your default organization (where your sessions go) and how to change it, tells you what
   capture sends and who can read it, and offers a global instructions block and auto-update, each only on your yes.
-- Reaches Teamlib's tools that are not in the tool list through `find_tools` and `run_tool`; searches with `search`.
-- Until Teamlib serves `run_tool`, setup, status, pause and resume say plainly which part is not available yet;
+- Reaches Teamlib's tools that are not in the tool list through `find_tools` and a runner; searches with `search`.
+- Until Teamlib serves its runners, setup, status, pause and resume say plainly which part is not available yet;
   pause and resume still act on this machine, and capture itself is unaffected.
 - The disclosure says that owners and admins can switch capture off for their organization; status shows when they
   have. `/teamlib:setup` no longer turns capture on: it is on from the install, and setup says what it sends, who
