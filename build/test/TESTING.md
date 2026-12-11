@@ -301,6 +301,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | 1    | `sessionHook.spec.ts`  | tells the member whether checkpoints are on and how to change them   |
 | 1    | `sessionHook.spec.ts`  | tells the member that capture is on, who can read it, and how to pause or remove it |
 | 1    | `sessionHook.spec.ts`  | states facts and gives no orders                                     |
+| A    | `sessionHook.spec.ts`  | names other Teamlib tools and the one-time sign-in for when the plugin is not signed in |
 
 ## Flow 7: checkpoint
 
@@ -329,6 +330,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | 2    | `checkpointHook.spec.ts`  | offers to label the session at the interval                        |
 | 3    | `checkpointHook.spec.ts`  | asks only once, never in a loop                                    |
 | A    | `checkpointHook.spec.ts`  | stays quiet before the interval is reached                         |
+| B    | `checkpointHook.spec.ts`  | works with other Teamlib tools, else asks for the one-time sign-in |
 
 ## Flow 8: librarian skill
 
@@ -367,6 +369,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | 3    | `librarianSkill.spec.ts`  | archives only when the member asks                                 |
 | 2    | `librarianSkill.spec.ts`  | names no library for a turn                                        |
 | 4    | `librarianSkill.spec.ts`  | labels the session and finds sessions by project or label          |
+| A    | `librarianSkill.spec.ts`  | works with any Teamlib tools present, else asks for the one-time sign-in |
 
 ## Flow 9: setup and commands
 
@@ -566,5 +569,9 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
   `find_tools` {query}, six listed tools, every other tool hidden (`write_facts` {entryId, facts}; pause, resume and
   status {}). The mirror now holds the hidden tools too, marked hidden, so their names and when-to-call sentences
   stay known when tools/list shows only six.
+- 2026-12-10, dogfood: a checkpoint fired while the plugin's server was not signed in, and named only the plugin's
+  tools. The session-start note, the checkpoint and the librarian now say that other Teamlib tools present (such as
+  a claude.ai Teamlib connector) serve under their real names, and that with none at all the agent tells the member
+  in one line about the plugin's one-time sign-in and does nothing else.
 - 2026-12-09: only the last folder name may leave the machine. MCP-tool hooks pass a value only as it is and
   cannot shorten `${cwd}`, so the hooks send no folder at all; the contract keeps `project` optional.

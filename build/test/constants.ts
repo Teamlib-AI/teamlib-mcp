@@ -103,6 +103,9 @@ export const installGuidePath = 'INSTALL.md';
 /** The one shared definition of the capture contract with the server (tool names and arguments). */
 export const captureContractPath = 'shared/capture.json';
 
+/** How a Claude Code member signs the plugin's server in, once: the steps the texts name when no Teamlib tool works. */
+export const claudeSignInSteps = ['/mcp', 'plugin:teamlib:teamlib', 'Authenticate'];
+
 /** Which Teamlib tools the server lists and which an agent reaches through run_tool. */
 export const toolListPath = 'shared/toolList.json';
 
