@@ -33,6 +33,10 @@ export const hosts = {
     commandPrefix: '/teamlib:',
     /** The line that removes the capture plugin for good. */
     captureRemove: 'claude plugin uninstall teamlib-capture@teamlib',
+    /** The plugin server's one-time sign-in, in plain text (hook texts are shell-quoted, so no backticks). */
+    signIn: '/mcp, then plugin:teamlib:teamlib, then Authenticate',
+    /** Teamlib tools a member may have besides the plugin's own. */
+    otherTeamlib: 'a claude.ai Teamlib connector',
     checkpointSwitch: '/config, Teamlib',
   },
   codex: {
@@ -48,6 +52,8 @@ export const hosts = {
     rootVariable: '${PLUGIN_ROOT}',
     commandPrefix: '$teamlib:',
     captureRemove: 'codex plugin remove teamlib-capture@teamlib',
+    signIn: 'codex mcp login teamlib, in a terminal',
+    otherTeamlib: 'a Teamlib server added to Codex another way',
     checkpointSwitch: 'disable the Teamlib Stop hook in /hooks',
   },
 } as const;

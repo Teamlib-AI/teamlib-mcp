@@ -25,6 +25,13 @@ export async function hookValues(repoRoot: string, host: Host): Promise<Template
     'agent.tool': contract.platforms[host]?.agentTool ?? 'other',
     'skill.librarian': 'teamlib:librarian',
     'switch.checkpoint': hosts[host].checkpointSwitch,
+    'connector.signIn': hosts[host].signIn,
+    'connector.other': hosts[host].otherTeamlib,
+    'note.otherTools':
+      "If Teamlib's tools named here are missing, or answer that they are not signed in, use whichever Teamlib tools are " +
+      `present instead, such as ${hosts[host].otherTeamlib}, under their real names and with the inputs they list. If ` +
+      'no Teamlib tools are present at all, tell the member in one line that Teamlib needs its one-time sign-in ' +
+      `(${hosts[host].signIn}), and do nothing else for Teamlib.`,
     'runtime.session': '$session',
     'runtime.interval': '$interval',
     'runtime.count': '$count',

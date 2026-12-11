@@ -38,6 +38,13 @@ export async function genericBuild(repoRoot: string): Promise<PlatformBuild> {
     'skill.librarian': 'librarian',
     'agent.tool': 'other',
     'switch.checkpoint': 'none',
+    'connector.signIn': "the Teamlib server's sign-in in this agent's MCP settings",
+    'connector.other': 'a Teamlib connector added to this agent another way',
+    'note.otherTools':
+      "If Teamlib's tools named here are missing, or answer that they are not signed in, use whichever Teamlib tools " +
+      'are present instead, such as a Teamlib connector added another way, under their real names and with the inputs ' +
+      'they list. If no Teamlib tools are present at all, tell the member in one line that Teamlib needs its one-time ' +
+      "sign-in (the Teamlib server's sign-in in this agent's MCP settings), and do nothing else for Teamlib.",
     'capture.tool': contract.tool,
     'generic.skillsPath': skillsPath,
   };
