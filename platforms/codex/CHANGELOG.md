@@ -2,6 +2,11 @@
 
 Codex versions only, in the words members see. Released as `codex-vX.Y.Z` tags.
 
+## 0.2.1 (not released)
+
+- Teamlib runs a hidden tool through one of two runners: `exec_read_tool` for a tool that only reads,
+  `exec_write_tool` for one that changes data. Skills and the session notes name the right one.
+
 ## 0.2.0 (not released)
 
 - One plugin: capture is now part of `teamlib`, on from the install once you trust its hooks in `/hooks`. The
@@ -13,8 +18,6 @@ Codex versions only, in the words members see. Released as `codex-vX.Y.Z` tags.
   `exec_write_tool`, with its runner, what it does and its arguments, so the agent runs it straight away instead of searching for it first.
 - The plugin tells Teamlib it is the plugin (header `X-Teamlib-Client: plugin`, no credential), so Teamlib offers it
   the tools that save each turn. Sign-in is unchanged.
-- Teamlib runs a hidden tool through one of two runners: `exec_read_tool` for a tool that only reads,
-  `exec_write_tool` for one that changes data. Skills and the session notes name the right one.
 
 ## 0.1.1 (not released)
 
