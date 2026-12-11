@@ -1,8 +1,7 @@
 # Install Teamlib
 
-**The repo is private for now.** Every step that reads it (the Claude Code marketplace, the Codex marketplace, the
-skill files) needs read access to `Teamlib-AI/teamlib-mcp` on GitHub, with your git credentials already on the
-machine (for example after `gh auth login`). Ask the Teamlib team for access.
+The repo is public, so the steps that read it (the Claude Code marketplace, the Codex marketplace, the skill files)
+need no GitHub access or sign-in.
 
 This file is the only place with install steps. A person or an agent can follow it from top to bottom: pick your
 tool, run its steps in order, and check the result where it says so.

@@ -30,8 +30,8 @@ The process is Teamlib's own: Teamlib-AI/teamlib `CLAUDE.md`, `docs/2026-11-26-e
 
 ## Safety
 
-- This repo is **private**. Never make it public, publish it to a marketplace or directory, or add it to anyone's
-  settings; Vitali decides when.
+- This repo is **public** (since 2026-12-11). Everything in it, PRs and commit messages included, is readable by
+  anyone. Never publish it to a marketplace or directory, or add it to anyone's settings; Vitali decides when.
 - No secrets anywhere: no tokens, no `Authorization` headers, no keys. Sign-in is the MCP server's OAuth.
 - Free plans and services only. `claude plugin eval` and anything else that makes model calls costs money: write
   eval cases, but run them only with Vitali's OK. `claude plugin validate --strict` is free.
