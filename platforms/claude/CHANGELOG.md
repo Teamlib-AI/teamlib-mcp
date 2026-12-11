@@ -2,6 +2,11 @@
 
 Claude versions only, in the words members see. Released as `claude-vX.Y.Z` tags.
 
+## 0.4.1 (not released)
+
+- Without the plugin's sign-in, the agent uses whichever Teamlib tools you have, such as a claude.ai Teamlib connector, under their own
+  names; with none at all, it tells you in one line how to sign the plugin in once (`/mcp`, `plugin:teamlib:teamlib`, Authenticate).
+
 ## 0.4.0 (not released)
 
 - `/teamlib:setup` does the whole setup and is safe to run again: checks your sign-in by naming you and your

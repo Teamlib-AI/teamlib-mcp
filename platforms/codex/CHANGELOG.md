@@ -2,6 +2,11 @@
 
 Codex versions only, in the words members see. Released as `codex-vX.Y.Z` tags.
 
+## 0.1.1 (not released)
+
+- Without the plugin's sign-in, the agent uses whichever Teamlib tools you have, such as another Teamlib server in Codex, under their own
+  names; with none at all, it tells you in one line how to sign the plugin in once (`codex mcp login teamlib`).
+
 ## 0.1.0 (not released)
 
 - Connects Codex to Teamlib at `https://api.teamlib.ai/mcp`; sign in with `codex mcp login teamlib`.
