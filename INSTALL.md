@@ -1,16 +1,50 @@
 # Install Teamlib
 
-The repo is public, so the steps that read it (the Claude Code marketplace, the Codex marketplace, the skill files)
-need no GitHub access or sign-in.
+**Paste this into your agent** (Claude chat, Cowork, Claude Code, Codex or any other):
 
-This file is the only place with install steps. A person or an agent can follow it from top to bottom: pick your
-tool, run its steps in order, and check the result where it says so.
+```text
+Install Teamlib for me: read https://raw.githubusercontent.com/Teamlib-AI/teamlib-mcp/main/INSTALL.md and follow its "For the agent" steps.
+```
+
+The agent does what it can itself and gives you only the few taps or commands it can't do. You can also follow your
+tool's section below yourself. The repo is public, so nothing here needs GitHub access or sign-in.
+
+## For the agent
+
+You were asked to install Teamlib. Do every step you can yourself. Give the person only the steps you can't do, with
+the exact menu path or command, and wait for them to say it's done.
+
+1. **Already connected?** If a Teamlib tool such as `list_libraries` is in your tool list and you are not Claude
+   Code or Codex (there the plugin adds capture), go to step 4.
+2. **Find where you run** and follow that section:
+   - **Claude Code** (you run commands on the person's own machine): [Claude Code](#claude-code). If
+     `claude plugin list` already shows `teamlib` (a copy synced from claude.ai counts), skip the install. Otherwise
+     run the install line yourself and tell the person in two lines what capture sends and who can read it
+     ([what capture sends](#which-tool-gets-what)). Then ask the person to type `/reload-plugins` and do the `/mcp`
+     sign-in; you can't type those.
+   - **Claude chat** (claude.ai, desktop or mobile app) **or Cowork**:
+     [Claude chat and Cowork](#claude-chat-and-cowork). You can't add connectors or plugins: they are account
+     settings the person taps. A code sandbox you may have is not their computer, so install nothing there.
+   - **Codex**: [Codex](#codex). Run the install line yourself; the person signs in in the browser.
+   - **Any other agent**: [Other agents](#other-agents).
+3. **Blocked?** On a Claude Team or Enterprise plan only an Owner can add a custom connector, and the Owner decides
+   whether members can add marketplaces. If the person doesn't see an option, say so plainly and give them the Owner
+   steps to pass on.
+4. **Check with a real read**: call `list_libraries` (in Claude Code its full name is
+   `mcp__plugin_teamlib_teamlib__list_libraries`) and name the libraries in one line. If it answers 401 or asks for
+   sign-in, the sign-in step isn't done yet. If the tool isn't in your list yet, the person reloads (Claude Code),
+   switches Teamlib on in the chat's **+** menu (chat), or starts a new session (Codex, Cowork).
+
+Never ask for a token, key or password, and never write one into a configuration: Teamlib signs in with OAuth in the
+browser.
+
+## Which tool gets what
 
 | Tool | Teamlib tools and skills | Automatic capture |
 | --- | --- | --- |
 | [Claude Code](#claude-code) (terminal, desktop app Code tab, VS Code, JetBrains) | yes | yes |
 | [Claude chat and Cowork](#claude-chat-and-cowork) | yes, by connector | no |
-| [Codex](#codex) | connector now, plugin coming | coming |
+| [Codex](#codex) | yes | yes, after you trust the hooks |
 | [ChatGPT](#chatgpt) | connector, added by a workspace admin | no |
 | [Other agents](#other-agents) | connector and skill text | no |
 
@@ -27,9 +61,10 @@ send, such as an entry it files or a search it runs. Sign-in is OAuth through Te
 
 ## Claude Code
 
-Needs Claude Code 2.1.292 or later for the one-line install (capture works from 2.1.118); `claude --version` shows
-yours. On Windows, Claude Code needs Git Bash for Teamlib's hooks: without it, the session-start note, checkpoints
-and capture don't run (search and filing still work). Windows without Git Bash is not supported at launch.
+An agent can run step 1 itself; the person does the sign-in. Needs Claude Code 2.1.292 or later for the one-line
+install (capture works from 2.1.118); `claude --version` shows yours. On Windows, Claude Code needs Git Bash for
+Teamlib's hooks: without it, the session-start note, checkpoints and capture don't run (search and filing still
+work). Windows without Git Bash is not supported at launch.
 
 1. **Install** everything with one line, in a terminal:
 
@@ -90,23 +125,29 @@ the plugin by hand (`claude plugin disable teamlib-capture@teamlib`, or in `/plu
 
 ## Claude chat and Cowork
 
-Hooks do not run here, so nothing is captured: the agent only reads and writes Teamlib through its tools.
+Chat runs no hooks, so nothing is captured there: the agent only reads and writes Teamlib through its tools. These
+are taps in claude.ai or the Claude desktop app; an agent can't do them for you.
 
-1. **Add the connector**: in Claude, Settings, Connectors, Add custom connector. Name `Teamlib`, URL
-   `https://api.teamlib.ai/mcp`. On a Team or Enterprise plan an Owner may have to add it for the organization first.
-2. **Sign in**: choose Connect on the new connector and sign in in the browser.
-3. **Check**: ask "Which Teamlib organizations can I reach?"; the answer names them.
-4. **Optional skill**: to give the agent the librarian's rules, upload the `teamlib` plugin's skills: the files in
-   `platforms/claude/skills/librarian/` and `platforms/claude/skills/search/` of this repo.
+1. **Add the connector**: Customize > Connectors > Add > Add custom connector. Name `Teamlib`, URL
+   `https://api.teamlib.ai/mcp`, then Add. Select Connect and sign in in the browser with the account your team
+   invited. On a Team or Enterprise plan, members can't add custom connectors: an Owner adds it once under
+   Organization settings > Connectors > Add (custom, type Web) with the same URL, and then each member finds Teamlib
+   under Customize > Connectors and selects Connect.
+2. **Add the skills** (recommended): Customize > Plugins > Add > Add marketplace, enter `Teamlib-AI/teamlib-mcp`,
+   then open the `teamlib` plugin and select Add. It brings the librarian's rules and the commands, and it reaches
+   Cowork and, signed in with the same account, Claude Code too (there it needs `/reload-plugins` and its own `/mcp`
+   sign-in once). On Team and Enterprise plans the Owner decides whether members can add marketplaces.
+3. **Check**: in a chat, make sure Teamlib is on in the **+** menu under Connectors, then ask "List my Teamlib
+   libraries."; the answer names them.
 
-**Updates** arrive by themselves: the connector is the server. **Remove**: delete the connector in Settings,
-Connectors.
+**Updates** arrive by themselves: the connector is the server, and the plugin follows the repo. **Remove**: remove
+the connector in Customize > Connectors, and the marketplace under Customize > Plugins > Add > Manage marketplaces.
 
 ## Codex
 
 The Teamlib plugins come from this repo's own Codex marketplace: `teamlib` (connector, librarian skill, commands,
 session-start note and checkpoints) and `teamlib-capture` (capture). Codex has no plugin dependencies, so the line
-adds both, then signs you in right away.
+adds both, then signs you in right away. An agent can run that line itself.
 
 1. **Install and sign in**, in a terminal:
 

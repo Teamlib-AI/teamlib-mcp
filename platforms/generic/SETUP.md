@@ -6,6 +6,10 @@ For an AI agent to follow end to end, in order, when a person asks it to set up 
 server at `https://api.teamlib.ai/mcp`. Each step first looks at what is already there and changes only what is missing, so
 following this file again is safe. Tell the person what each step did in a line or two.
 
+If you are Claude (chat, Cowork or Claude Code) or Codex, stop here and follow the "For the agent" steps of
+https://raw.githubusercontent.com/Teamlib-AI/teamlib-mcp/main/INSTALL.md instead: those tools install Teamlib their
+own way, and in Claude chat the person adds the connector in their settings.
+
 Call a Teamlib tool named here directly when it is in your tool list. Teamlib keeps the rest hidden (it lists only its everyday tools, such as `search`, `read_entry` and `write_entry`): run a hidden one through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here. If neither the tool nor `run_tool` is in your tool list, Teamlib does not offer it yet: tell the member plainly that this part is not available yet, skip it, and go on with the rest.
 
 Teamlib keeps your team's decisions, rules, preferences and how-tos as entries in shared libraries, so every member's agent can find them and file new ones.

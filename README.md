@@ -1,5 +1,11 @@
 # Teamlib MCP: agent plugins and marketplace
 
+**Paste this into your agent** (Claude chat, Cowork, Claude Code, Codex or any other) to install Teamlib:
+
+```text
+Install Teamlib for me: read https://raw.githubusercontent.com/Teamlib-AI/teamlib-mcp/main/INSTALL.md and follow its "For the agent" steps.
+```
+
 Teamlib is your team's shared memory. One install on the agent tool a member uses gives them Teamlib there: the
 connector to `https://api.teamlib.ai/mcp`, the librarian's rules for when to search and when to file an entry, the
 commands and, where the tool runs hooks, automatic capture of each message and final answer. This repo holds that
