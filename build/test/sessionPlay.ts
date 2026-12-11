@@ -6,15 +6,17 @@ import { createInterface } from 'node:readline';
 
 import { claudeCliRun } from './claudeCliRun.ts';
 import { claudeEnv } from './claudeEnv.ts';
-import { buildRoot, captureContractPath, capturePluginName, claudeInstallLine } from './constants.ts';
+import { buildRoot, captureContractPath, claudeInstallLine } from './constants.ts';
 import { fakeModelStart } from './fakeModelStart.ts';
 import { jsonRead } from './jsonRead.ts';
 import { repoCopy } from './repoCopy.ts';
 import { teamlibStandInStart } from './teamlibStandInStart.ts';
 import type { CaptureContract, StandInCall } from './types.ts';
 
-/** One step of a played session: the member sends a message, or pauses capture as `/teamlib:pause` does. */
-export type SessionStep = { message: string } | { pause: true };
+/** One step of a played session: the member sends a message. */
+export interface SessionStep {
+  message: string;
+}
 
 /** What a played session left: the calls the Teamlib stand-in got and the answers the member saw. */
 export interface SessionPlayed {
@@ -34,10 +36,9 @@ const settleMs = 3_000;
 /**
  * Plays a headless Claude Code session with this repo's plugins installed, the way a member would, at no cost: the
  * pinned CLI, a throwaway config folder, a local fake model (fakeModelStart), and a local Teamlib stand-in
- * (teamlibStandInStart) in place of the `teamlib` server of a copy of this repo. It installs both plugins with the
- * member's one install line from the copy's marketplace, enables capture as setup does, sends each message and waits
- * for its answer; a pause step disables teamlib-capture with the CLI and reloads plugins, as the pause command
- * tells the member to. With `teamlibUp` false the stand-in is stopped before the session, so Teamlib is unreachable.
+ * (teamlibStandInStart) in place of the `teamlib` server of a copy of this repo. It installs the plugin with the
+ * member's one install line from the copy's marketplace, and nothing else, then sends each message and waits for its
+ * answer. With `teamlibUp` false the stand-in is stopped before the session, so Teamlib is unreachable.
  * Used by: the capture spec.
  * @see build/test/TESTING.md#flow-5-capture
  */
@@ -67,8 +68,7 @@ export async function sessionPlay(steps: SessionStep[], teamlibUp = true): Promi
 
 /**
  * Runs one headless session that reads its messages as stream-json, plays the steps in order and returns the
- * answers. Each message waits for its `result` line; a pause step runs the CLI's plugin disable, then sends
- * `/reload-plugins` and waits for it the same way.
+ * answers. Each message waits for its `result` line.
  * Used by: sessionPlay.
  */
 async function stepsPlay(steps: SessionStep[], env: NodeJS.ProcessEnv, workDir: string): Promise<string[]> {
@@ -94,15 +94,7 @@ async function stepsPlay(steps: SessionStep[], env: NodeJS.ProcessEnv, workDir: 
     });
 
   try {
-    for (const step of steps) {
-      if ('message' in step) {
-        await send(step.message);
-        continue;
-      }
-      await claudeCliRun(['plugin', 'disable', `${capturePluginName}@teamlib`], env);
-      await send('/reload-plugins');
-      answers.pop();
-    }
+    for (const step of steps) await send(step.message);
   } finally {
     child.stdin.end();
     child.kill();

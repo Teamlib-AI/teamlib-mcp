@@ -16,8 +16,7 @@ Tell the member, in plain words and under twenty lines:
 - **Commands:**
   - {{command.setup}}: sign in, check the organization and capture; safe to run again.
   - {{command.search}} `<words>`: search entries and captured conversations.
-  - {{command.status}}: connection, capture on or paused, checkpoints.
-{{fragment.captureCommands}}
+  - {{command.status}}: connection, capture, checkpoints.
   - {{command.help}}: this.
 {{fragment.switches}}
-- **Install, update and removal:** the INSTALL.md file of the Teamlib-AI/teamlib-mcp repository.
+- **Install and update:** the INSTALL.md file of the Teamlib-AI/teamlib-mcp repository. **Remove:** {{command.remove}}.

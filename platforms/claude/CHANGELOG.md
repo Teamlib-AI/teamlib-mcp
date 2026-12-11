@@ -2,6 +2,17 @@
 
 Claude versions only, in the words members see. Released as `claude-vX.Y.Z` tags.
 
+## 0.5.0 (not released)
+
+- One plugin: capture is now part of `teamlib`, on from the install, so `claude plugin install teamlib --marketplace
+  Teamlib-AI/teamlib-mcp` is the whole install. The `teamlib-capture` plugin is retired: if you still have it, the
+  session-start note gives the line that removes it and keeps `teamlib` (`claude plugin install teamlib@teamlib &&
+  claude plugin uninstall teamlib-capture@teamlib`). Until you do, both send each message, and Teamlib keeps it once.
+- No pause or resume for now: `/teamlib:pause` and `/teamlib:resume` are gone. Capture stops when Teamlib is
+  removed (`claude plugin uninstall teamlib@teamlib`).
+- The `teamlib:working-with-entries` skill lists every Teamlib tool that runs through `run_tool`, with what it does
+  and its arguments, so the agent runs it straight away instead of searching for it first.
+
 ## 0.4.1 (not released)
 
 - Without the plugin's sign-in, the agent uses whichever Teamlib tools you have, such as a claude.ai Teamlib connector, under their own

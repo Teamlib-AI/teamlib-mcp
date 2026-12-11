@@ -8,16 +8,17 @@ The process is Teamlib's own: Teamlib-AI/teamlib `CLAUDE.md`, `docs/2026-11-26-e
 
 - One repo holds Teamlib's package for every agent platform, built from the same shared texts:
   - `shared/` the sources, edited by hand (skills, connector, capture contract, hook texts, tool-list mirror)
-  - `platforms/<platform>/` what each platform reads; `platforms/claude/` and `platforms/claude-capture/` are built,
+  - `platforms/<platform>/` what each platform reads; `claude`, `codex`, `codex-directory` and `generic` are built,
     the others hold a README
-  - `.claude-plugin/marketplace.json` the Claude marketplace `teamlib`: plugins `teamlib` and `teamlib-capture`
+  - `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`, the Claude and Codex marketplaces
+    `teamlib`: one plugin each, `teamlib`
   - `build/` the build from `shared/` and the repo checks (`build/test/TESTING.md`)
-- Marketplace, plugin and MCP server are all named `teamlib`. The capture hooks are a second plugin,
-  `teamlib-capture`, so that disabling it pauses capture on the machine. The capture contract with the server
-  (`shared/capture.json`) is the only place that names the capture, pause and turn tools.
+- Marketplace, plugin and MCP server are all named `teamlib`. One plugin holds the connector, the skills and the
+  hooks, capture included: capture is on from the install, with no pause (TMLIB-146). The capture contract with the
+  server (`shared/capture.json`) is the only place that names the capture, status and turn tools.
 - Generated platform files are committed; never edit them by hand, change `shared/` and rebuild.
 - Each platform has one version, in its own manifest only (Claude: `platforms/claude/.claude-plugin/plugin.json`).
-  Release tags are `<platform>-vX.Y.Z`, such as `claude-v1.2.0` or `claude-capture-v0.1.0`; the repo itself has no
+  Release tags are `<platform>-vX.Y.Z`, such as `claude-v1.2.0` or `codex-v0.2.0`; the repo itself has no
   version.
 - Product words: organization, member, library, entry, catalog, librarian, reading list, archive. Entries are
   archived, never deleted.

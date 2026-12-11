@@ -10,11 +10,14 @@ tag check and the secrets check. The expected behaviour is in `test/*.spec.ts`, 
 `pnpm build` (from the repo root) rebuilds every built platform from `shared/` and lists the files it wrote. Commit
 them with the change to `shared/`.
 
-- Two Claude plugins are built. The build owns `platforms/claude/.mcp.json` and `platforms/claude/skills/`, and
-  `platforms/claude-capture/hooks/`; everything else in those folders (manifest, README, CHANGELOG) is written by hand.
+- One `teamlib` plugin is built for Claude and one for Codex, plus the hook-free Codex directory variant and the
+  generic skills. The build owns each plugin's `.mcp.json`, `skills/` and `hooks/`; everything else in those folders
+  (manifest, README, CHANGELOG) is written by hand.
 - `shared/capture.json` is the capture contract with the server: the capture tool, its input per platform and the
-  pause, status and turn tools. The capture plugin's hooks are written from it, with the plugin's version in the
-  `client` field, so a version bump rewrites them. `shared/hooks/texts.json` holds the hook texts, written once.
+  status, session and turn tools. The plugin's two capture hooks are written from it, next to its shell hooks.
+  `shared/hooks/texts.json` holds the hook texts, written once.
+- The `working-with-entries` skill's tool list is written from `shared/tools.json`: every hidden tool the server
+  serves, with its description and arguments, so a `pnpm tools:sync` reaches the skill on the next build.
 - `shared/connector.json` gives the MCP server's name and URL and the connector wording.
 - `shared/skills/<skill>/SKILL.md` is platform-neutral. `{{name}}` placeholders take the platform's values (such
   as `{{connector.url}}` or `{{toolPrefix}}`), and a fragment next to it, `<name>.<platform>.md`, fills

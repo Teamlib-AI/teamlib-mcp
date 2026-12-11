@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { captureContractPath, capturePluginName, setupSkillPath } from './constants.ts';
-import { jsonRead } from './jsonRead.ts';
+import { setupSkillPath } from './constants.ts';
 import { skillRead } from './skillRead.ts';
-import type { CaptureContract } from './types.ts';
 
 // Flow 9 (setup and commands), steps 2 to 6: TESTING.md#flow-9-setup-and-commands. Setup checks the sign-in with a
-// real read, asks once which organization captured sessions go to, discloses capture before turning it on, offers
+// real read, names the organization captured sessions go to, says what capture sends (on from the install), offers
 // the global instructions block and auto-update. Running it again changes nothing that works.
 
 describe('setup skill', () => {
@@ -25,21 +23,15 @@ describe('setup skill', () => {
 
   /**
    * Captured sessions go to the member's default organization (server PR 268, decided 18): setup names it, and a
-   * member of several organizations learns how to make another one their default. The resume tool takes no
-   * organization, so setup never passes one.
+   * member of several organizations learns how to make another one their default.
    * Simulates: flow 9, step 3 (a member in a private and a team organization).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
   it('names the default organization as the capture organization and how to change it', async () => {
-    const contract = await jsonRead<CaptureContract>(captureContractPath);
     const { body } = await skillRead(setupSkillPath);
     const named = [/default organization[^.]*captur/i.test(body), /more than one organization[^]*change[^.]*default/i.test(body)];
 
-    expect([...named, body.includes('`orgId`') && new RegExp(`\`${contract.tools.resume}\`[^.]*\`orgId\``).test(body)]).toEqual([
-      true,
-      true,
-      false,
-    ]);
+    expect(named).toEqual([true, true]);
   });
 
   /**
@@ -56,20 +48,19 @@ describe('setup skill', () => {
 
   /**
    * Capture is on from the install (Vitali, 2026-12-10: no frictions): setup asks nothing before it, and tells the
-   * member plainly what is captured, who can read it, and how to pause it or remove it.
+   * member plainly what is captured, who can read it, and that it stops only when Teamlib is removed.
    * Simulates: flow 9, step 4 (disclosure of a capture that is already on).
    * @see build/test/TESTING.md#flow-9-setup-and-commands
    */
-  it('tells what is captured, who can read it and how to pause or remove it, asking nothing', async () => {
+  it('tells what is captured, who can read it and how to remove it, asking nothing', async () => {
     const { body } = await skillRead(setupSkillPath);
     const said = [
       /word for word[^.]*\.[^.]*every member of/i.test(body),
-      body.includes('/teamlib:pause'),
-      body.includes(`claude plugin uninstall ${capturePluginName}@teamlib`),
-      /says no|unless the member|before capture starts/i.test(body),
+      body.includes('claude plugin uninstall teamlib@teamlib'),
+      /says no|unless the member|before capture starts|\/teamlib:pause/i.test(body),
     ];
 
-    expect(said).toEqual([true, true, true, false]);
+    expect(said).toEqual([true, true, false]);
   });
 
   /**

@@ -146,13 +146,13 @@ describe('tool names', () => {
   /**
    * A text may name the tools of the capture contract before the server serves them, since the contract in
    * shared/capture.json is the one place that names them; a rename there reaches every text.
-   * Simulates: flow 3, variation D (the pause skill names `pause_capture`).
+   * Simulates: flow 3, variation D (the status skill names `read_capture_status`).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
   it("accepts the capture contract's tools before the server serves them", async () => {
     const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
     const copyRoot = await repoCopy();
-    await writeFile(join(copyRoot, extraTextPath), 'Pause it with `pause_capture`, through `run_tool`.\n');
+    await writeFile(join(copyRoot, extraTextPath), 'Check it with `read_capture_status`, through `run_tool`.\n');
 
     expect(await toolNamesCheck(copyRoot)).toEqual([]);
   });
@@ -190,16 +190,16 @@ describe('tool names', () => {
   /**
    * The capture tools stay hidden until the discovery path ships (Vitali, 2026-12-10: no interim listing), so a
    * skill that names one without `run_tool` sends the agent after a tool it does not have.
-   * Simulates: flow 3, variation G (a skill says `pause_capture` and nothing about `run_tool`).
+   * Simulates: flow 3, variation G (a skill says `read_capture_status` and nothing about `run_tool`).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
   it('refuses a capture tool named without run_tool', async () => {
     const { toolNamesCheck } = await stepLoad<ToolNamesCheckModule>('toolNamesCheck');
     const copyRoot = await repoCopy();
     await mkdir(join(copyRoot, 'platforms/claude/skills/extra'), { recursive: true });
-    await writeFile(join(copyRoot, extraSkillPath), 'Pause it with `pause_capture`.\n');
+    await writeFile(join(copyRoot, extraSkillPath), 'Check it with `read_capture_status`.\n');
 
-    expect(await toolNamesCheck(copyRoot)).toEqual([{ file: extraSkillPath, tool: 'pause_capture', problem: 'hidden-without-run' }]);
+    expect(await toolNamesCheck(copyRoot)).toEqual([{ file: extraSkillPath, tool: 'read_capture_status', problem: 'hidden-without-run' }]);
   });
 
   /**
@@ -218,7 +218,7 @@ describe('tool names', () => {
   });
 
   /**
-   * Only `save_turn` of the capture contract is listed; the ten capture tools, `annotate_session` included, stay
+   * Only `save_turn` of the capture contract is listed; the eight capture tools, `annotate_session` included, stay
    * hidden and are reached through `run_tool` (Vitali, 2026-12-10).
    * Simulates: flow 3, variation H (the server adds `annotate_session`, hidden like the other capture tools).
    * @see build/test/TESTING.md#flow-3-tool-names
@@ -228,13 +228,13 @@ describe('tool names', () => {
     const toolList = await jsonRead<ToolListSplit>(toolListPath);
     const listed = Object.values(contract.tools).filter((tool) => toolList.loaded.includes(tool));
 
-    expect([toolList.loaded.includes(contract.tool), Object.values(contract.tools).length, listed]).toEqual([true, 10, []]);
+    expect([toolList.loaded.includes(contract.tool), Object.values(contract.tools).length, listed]).toEqual([true, 8, []]);
   });
 
   /**
    * The capture contract says what each of its hidden tools takes, matching the server's input schemas (PR 291's
    * head): the skills pass them through `run_tool` as `arguments`.
-   * Simulates: flow 3, variation H (a skill runs `pause_capture` with no arguments).
+   * Simulates: flow 3, variation H (a skill runs `read_capture_status` with no arguments).
    * @see build/test/TESTING.md#flow-3-tool-names
    */
   it('gives the arguments of every hidden capture tool', async () => {

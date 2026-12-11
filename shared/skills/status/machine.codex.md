@@ -1,4 +1,3 @@
-Read `~/.codex/config.toml` and find `[plugins."{{capturePlugin}}@teamlib"]`:
-   - missing: capture was never installed here (point at {{command.setup}});
-   - `enabled = false`: paused on this machine; nothing leaves it (point at {{command.resume}});
-   - `enabled = true`: on, once its hooks are trusted in `/hooks`.
+Capture runs whenever the `teamlib` plugin is enabled and its hooks are trusted in
+   `/hooks`. If `~/.codex/config.toml` still has `[plugins."teamlib-capture@teamlib"]` enabled, say that retired
+   plugin is no longer needed and give the line that removes it: `{{command.legacyCaptureRemove}}`.

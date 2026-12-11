@@ -9,30 +9,41 @@ export const connectorPath = 'shared/connector.json';
 /** The shared skills, one folder per skill, each with a platform-neutral `SKILL.md`. */
 export const sharedSkillsPath = 'shared/skills';
 
-/** The capture plugin's name on every host: setup turns it on, pause turns it off. */
-export const capturePluginName = 'teamlib-capture';
+/**
+ * The retired capture plugin's name. Capture now lives in the `teamlib` plugin (TMLIB-146); the name stays only so
+ * the session-start note can tell a member who still has the old plugin installed to remove it.
+ */
+export const legacyCapturePluginName = 'teamlib-capture';
 
 /**
- * Each agent host that gets the plugin pair, `teamlib` and `teamlib-capture`, built from the same shared texts and
- * hook scripts. What differs: folders, how a host names the plugin's MCP tools and server, how a member types a
- * command, the MCP config's shape, and where the checkpoint is switched.
+ * Each agent host that gets the one `teamlib` plugin (connector, skills, capture and session hooks), built from the
+ * same shared texts and hook scripts. What differs: folders, how a host names the plugin's MCP tools and server, how
+ * a member types a command, the MCP config's shape, and where the checkpoint is switched.
  */
 export const hosts = {
   claude: {
     /** The teamlib plugin folder; the build owns `generatedRoots` in it, the manifest, README and CHANGELOG are hand-written. */
     folder: 'platforms/claude',
     generatedRoots: ['.mcp.json', 'skills', 'hooks'],
-    captureFolder: 'platforms/claude-capture',
-    captureManifestPath: 'platforms/claude-capture/.claude-plugin/plugin.json',
     /** Claude names a plugin's MCP tools `mcp__plugin_<plugin>_<server>__<tool>`; plugin and server are both `teamlib`. */
     toolPrefix: 'mcp__plugin_teamlib_teamlib__',
-    /** How the capture hooks name the teamlib plugin's server: `plugin:<plugin>:<server>`. */
+    /** How the capture hooks name the plugin's own server: `plugin:<plugin>:<server>`. */
     hookServer: 'plugin:teamlib:teamlib',
     /** The plugin root in a hook command; Claude Code fills it in. */
     rootVariable: '${CLAUDE_PLUGIN_ROOT}',
     commandPrefix: '/teamlib:',
-    /** The line that removes the capture plugin for good. */
-    captureRemove: 'claude plugin uninstall teamlib-capture@teamlib',
+    /** The line that removes Teamlib, capture included, for good. */
+    pluginRemove: 'claude plugin uninstall teamlib@teamlib',
+    /**
+     * A shell test, true while the retired capture plugin is still enabled on this machine: Claude Code records it in
+     * the user settings' `enabledPlugins`.
+     */
+    legacyCaptureCheck: `grep -Eqs '"${legacyCapturePluginName}@teamlib"[[:space:]]*:[[:space:]]*true' "\${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"`,
+    /**
+     * The line that removes the retired capture plugin. It installs `teamlib` first: the old capture plugin brought it
+     * in as a dependency, and Claude Code would otherwise offer to prune it once the capture plugin is gone.
+     */
+    legacyCaptureRemove: 'claude plugin install teamlib@teamlib && claude plugin uninstall teamlib-capture@teamlib',
     /** The plugin server's one-time sign-in, in plain text (hook texts are shell-quoted, so no backticks). */
     signIn: '/mcp, then plugin:teamlib:teamlib, then Authenticate',
     /** Teamlib tools a member may have besides the plugin's own. */
@@ -42,8 +53,6 @@ export const hosts = {
   codex: {
     folder: 'platforms/codex',
     generatedRoots: ['.mcp.json', 'skills', 'hooks'],
-    captureFolder: 'platforms/codex-capture',
-    captureManifestPath: 'platforms/codex-capture/.codex-plugin/plugin.json',
     /** Codex puts a server's tools in the namespace `mcp__<server>`, as `mcp__<server>__<tool>`. */
     toolPrefix: 'mcp__teamlib__',
     /** Codex hooks name a plugin's server by its own key. */
@@ -51,7 +60,10 @@ export const hosts = {
     /** Codex sets PLUGIN_ROOT for a plugin's hook commands; the shell fills it in. */
     rootVariable: '${PLUGIN_ROOT}',
     commandPrefix: '$teamlib:',
-    captureRemove: 'codex plugin remove teamlib-capture@teamlib',
+    pluginRemove: 'codex plugin remove teamlib@teamlib',
+    /** True while the retired capture plugin is still enabled: Codex keeps it as a section of its config file. */
+    legacyCaptureCheck: `grep -A2 -Fs '[plugins."${legacyCapturePluginName}@teamlib"]' "\${CODEX_HOME:-$HOME/.codex}/config.toml" | grep -Eq '^enabled[[:space:]]*=[[:space:]]*true'`,
+    legacyCaptureRemove: 'codex plugin remove teamlib-capture@teamlib',
     signIn: 'codex mcp login teamlib, in a terminal',
     otherTeamlib: 'a Teamlib server added to Codex another way',
     checkpointSwitch: 'disable the Teamlib Stop hook in /hooks',
@@ -64,20 +76,18 @@ export const codexDirectoryFolder = 'platforms/codex-directory';
 /** The Codex plugin's manifest, the base of the directory variant's. */
 export const codexManifestPath = 'platforms/codex/.codex-plugin/plugin.json';
 
-/** Skills the directory variant leaves out: without capture there is nothing to pause or resume. */
-export const codexDirectorySkippedSkills = ['pause', 'resume'];
 
-/** The generic entry point for any other agent: one instruction file and the skills with plain tool names. */
+/** The skills for any other agent or chat app, with plain tool names: INSTALL.md links them. */
 export const genericFolder = 'platforms/generic';
 
-/** The generic instruction file's source. */
-export const genericSetupSourcePath = 'shared/generic/SETUP.md';
+/** Skills the generic set leaves out: setup works a plugin on Claude Code or Codex, and INSTALL.md does the rest. */
+export const genericSkippedSkills = ['setup'];
 
-/** Skills the generic entry point leaves out: its SETUP.md does setup, pause and resume. */
-export const genericSkippedSkills = ['setup', 'pause', 'resume'];
-
-/** The setup skill, whose global instructions block the generic SETUP.md offers too. */
-export const setupSkillSourcePath = 'shared/skills/setup/SKILL.md';
+/**
+ * The skill that lists the hidden tools `run_tool` runs, generated from the tool mirror. Capture can't be paused for
+ * now (Vitali, 2026-12-11: no pause or resume in the MVP), so the list leaves out the server's pause and resume tools.
+ */
+export const hiddenToolsLeftOut = ['pause_capture', 'resume_capture'];
 
 /** The shared hook scripts (POSIX sh templates), written once for every platform that runs command hooks. */
 export const hookScriptsPath = 'shared/hooks';
@@ -147,7 +157,7 @@ export const secretPatterns = [
 export const secretJsonKeys = /^(?:headers|authorization|api[-_]?key|x-api-key|access[-_]?token|token|secret|password)$/i;
 
 /** Every platform with a folder in `platforms/`. */
-export const platforms = ['claude', 'claude-capture', 'codex', 'codex-capture', 'codex-directory', 'generic', 'cursor', 'chatgpt', 'gemini'] as const;
+export const platforms = ['claude', 'codex', 'codex-directory', 'generic', 'cursor', 'chatgpt', 'gemini'] as const;
 
 /** The marketplace file at the repo root, where Claude looks for it. */
 export const marketplacePath = '.claude-plugin/marketplace.json';
@@ -158,24 +168,16 @@ export const builtPlatforms = {
     manifestPath: 'platforms/claude/.claude-plugin/plugin.json',
     changelogPath: 'platforms/claude/CHANGELOG.md',
   },
-  'claude-capture': {
-    manifestPath: 'platforms/claude-capture/.claude-plugin/plugin.json',
-    changelogPath: 'platforms/claude-capture/CHANGELOG.md',
-  },
   codex: {
     manifestPath: 'platforms/codex/.codex-plugin/plugin.json',
     changelogPath: 'platforms/codex/CHANGELOG.md',
-  },
-  'codex-capture': {
-    manifestPath: 'platforms/codex-capture/.codex-plugin/plugin.json',
-    changelogPath: 'platforms/codex-capture/CHANGELOG.md',
   },
 };
 
 /** A release tag: `<platform>-vX.Y.Z`. */
 export const releaseTagPattern = /^([a-z]+(?:-[a-z]+)*)-v(\d+\.\d+\.\d+)$/;
 
-/** The capture contract with the server: the capture tool and the pause, status and turn tools it assumes. */
+/** The capture contract with the server: the capture tool and the status, session and turn tools it assumes. */
 export const captureContractPath = 'shared/capture.json';
 
 /** Which tools Teamlib lists, and the find and run tools that reach the rest (server PR 273). */

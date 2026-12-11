@@ -4,9 +4,7 @@
 /** A platform with a folder in `platforms/`. */
 export type Platform =
   | 'claude'
-  | 'claude-capture'
   | 'codex'
-  | 'codex-capture'
   | 'codex-directory'
   | 'generic'
   | 'cursor'
@@ -206,8 +204,6 @@ export interface PluginManifest {
 export interface CaptureContract {
   tool: string;
   tools: {
-    pause: string;
-    resume: string;
     status: string;
     sessionList: string;
     sessionRead: string;

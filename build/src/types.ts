@@ -85,9 +85,7 @@ export interface ToolNameProblem {
 /** A platform with a folder in `platforms/`. */
 export type Platform =
   | 'claude'
-  | 'claude-capture'
   | 'codex'
-  | 'codex-capture'
   | 'codex-directory'
   | 'generic'
   | 'cursor'

@@ -1,5 +1,5 @@
 {
-  "description": "Teamlib: session-start note, checkpoint and session end. Local only: no hook here sends conversation text.",
+  "description": "Teamlib: session-start note, checkpoint, session end, and capture: each member message and the final answer go to save_turn on the teamlib server, word for word.",
   "hooks": {
     "SessionStart": [
       {
@@ -22,6 +22,24 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:teamlib:teamlib",
+            "tool": "save_turn",
+            "input": {
+              "toolSessionId": "${session_id}",
+              "toolTurnId": "${prompt_id}",
+              "part": "answer",
+              "text": "${last_assistant_message}",
+              "project": "${cwd}",
+              "agentTool": "claude-code"
+            },
+            "timeout": 5
+          }
+        ]
       }
     ],
     "SessionEnd": [
@@ -31,6 +49,26 @@
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/session-end.sh\"",
             "timeout": 1
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:teamlib:teamlib",
+            "tool": "save_turn",
+            "input": {
+              "toolSessionId": "${session_id}",
+              "toolTurnId": "${prompt_id}",
+              "part": "prompt",
+              "text": "${prompt}",
+              "project": "${cwd}",
+              "agentTool": "claude-code"
+            },
+            "timeout": 5
           }
         ]
       }

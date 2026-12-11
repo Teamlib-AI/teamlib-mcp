@@ -1,7 +1,7 @@
 /** A shell variable the hook scripts fill in at run time. */
 const runtimeVariable = /\$(?:session|interval|count)\b/g;
 
-/** A Codex command as a member types it, such as `$teamlib:pause`: its `$` is escaped, so the shell prints it. */
+/** A Codex command as a member types it, such as `$teamlib:status`: its `$` is escaped, so the shell prints it. */
 const codexCommand = /\$(?=teamlib:)/g;
 
 /**

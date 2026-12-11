@@ -2,6 +2,16 @@
 
 Codex versions only, in the words members see. Released as `codex-vX.Y.Z` tags.
 
+## 0.2.0 (not released)
+
+- One plugin: capture is now part of `teamlib`, on from the install once you trust its hooks in `/hooks`. The
+  `teamlib-capture` plugin is retired: if you still have it, the session-start note gives the line that removes it
+  (`codex plugin remove teamlib-capture@teamlib`). Until you do, both send each message, and Teamlib keeps it once.
+- No pause or resume for now: `$teamlib:pause` and `$teamlib:resume` are gone. Capture stops when Teamlib is
+  removed (`codex plugin remove teamlib@teamlib`).
+- The `teamlib:working-with-entries` skill lists every Teamlib tool that runs through `run_tool`, with what it does
+  and its arguments, so the agent runs it straight away instead of searching for it first.
+
 ## 0.1.1 (not released)
 
 - Without the plugin's sign-in, the agent uses whichever Teamlib tools you have, such as another Teamlib server in Codex, under their own

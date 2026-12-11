@@ -13,15 +13,17 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 ## Flow 1: install (Claude)
 
 ```text
-  member                                  this repo
+  person or their agent                   this repo
     |
- [1] /plugin marketplace add  ---------->  .claude-plugin/marketplace.json, name "teamlib",
-    |    Teamlib-AI/teamlib-mcp            passes claude plugin validate --strict
+ [0] pastes the line at the top -------->  INSTALL.md: the agent reads it and does the one section
+    |   of INSTALL.md into any agent       for its app; every section the line names exists
     v
- [2] one install line:  ---------------->  entry "teamlib-capture" -> ./platforms/claude-capture,
-    |   claude plugin install              which needs teamlib (entry "teamlib" -> ./platforms/claude):
-    |   teamlib-capture --marketplace      both installed and enabled: capture runs from the install;
-    |   Teamlib-AI/teamlib-mcp             INSTALL.md gives this very line
+ [1] marketplace -----------------------> .claude-plugin/marketplace.json, name "teamlib",
+    |                                      passes claude plugin validate --strict
+    v
+ [2] one install line:  ---------------->  the one entry "teamlib" -> ./platforms/claude, installed and
+    |   claude plugin install teamlib      enabled: capture runs from the install;
+    |   --marketplace Teamlib-AI/...       INSTALL.md gives this very line, and asks nothing else
     v
  [3] Claude loads the plugin  ---------->  platforms/claude passes validate --strict
     |
@@ -38,17 +40,14 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 
 | Step | Test file                     | Test name                                                   |
 | ---- | ----------------------------- | ----------------------------------------------------------- |
+| 0    | `installGuide.spec.ts`        | opens with the paste line, and every section it names exists |
+| 0    | `installGuide.spec.ts`        | asks nothing and names no product concepts                  |
 | 1    | `marketplace.spec.ts`         | is named teamlib                                            |
 | 1    | `marketplace.spec.ts`         | passes claude plugin validate --strict                      |
-| 2    | `marketplace.spec.ts`         | lists teamlib and teamlib-capture, each from its platform folder |
-| 2    | `marketplace.spec.ts`         | makes the capture plugin need teamlib, so pausing capture keeps recall |
-| 2    | `marketplace.spec.ts`         | installs both plugins with one line, capturing from the install |
-| 2    | `installGuide.spec.ts`        | gives the one install line that installs both plugins       |
-| 2    | `installGuide.spec.ts`        | says the folder path is sent and only its last folder name is kept |
-| 2    | `installGuide.spec.ts`        | says that owners and admins can switch capture off           |
-| 2    | `installGuide.spec.ts`        | says capture is on from the install, and how to pause or remove it |
+| 1    | `marketplace.spec.ts`         | lists the one plugin, teamlib, from its platform folder     |
+| 2    | `marketplace.spec.ts`         | installs the one plugin, enabled, with one line             |
+| 2    | `installGuide.spec.ts`        | gives the Claude Code install line                          |
 | 2    | `installGuide.spec.ts`        | states no retention period or limit anywhere a member or agent reads |
-| 2    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict for the capture plugin |
 | 3    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict                      |
 | 4    | `claudePlugin.spec.ts`        | connects to https://api.teamlib.ai/mcp over http, with no headers |
 | 5    | `claudePlugin.spec.ts`        | ships the setup skill                                       |
@@ -107,10 +106,10 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
   variation B: a canonical tool of phase Later, `write_entries`   -> phase-not-reached
   variation C: the server lists a tool the plan does not name     -> mirrored as served: the server is the truth
                                                                      for what is live, the plan for what is to come
-  variation D: a skill names `pause_capture` before it is served   -> accepted: it is in the capture contract
+  variation D: a skill names `read_capture_status` before it is served -> accepted: it is in the capture contract
   variation E: a skill names `find_tools` and `run_tool`           -> accepted: shared/toolList.json names them
   variation F: a skill names a hidden tool, never says `run_tool`  -> hidden-without-run: the agent lacks it
-  variation G: a skill names `pause_capture`, no `run_tool`         -> hidden-without-run: capture tools stay hidden
+  variation G: a skill names `read_capture_status`, no `run_tool`   -> hidden-without-run: capture tools stay hidden
   variation H: the server adds `annotate_session`, hidden like the  -> the contract names it; only save_turn of
                other capture tools                                     the contract is listed, the ten stay hidden
   variation I: a skill names `write_facts` with `run_tool`          -> accepted: shared/toolList.json names it
@@ -215,24 +214,24 @@ How the pieces fit:
 
 ```text
  marketplace "teamlib"
-   teamlib            remote MCP server, skills (librarian, setup, search, status, help, pause, resume),
-                      session-start note, checkpoint, session end; no hook that sends conversation text
-   teamlib-capture    needs teamlib; two MCP-tool hooks that send the member's message and the final answer to
-                      the capture tool through teamlib's own sign-in, plus one session-start line
+   teamlib            the one plugin (TMLIB-146): remote MCP server, skills (librarian, working-with-entries,
+                      setup, search, status, help), session-start note, checkpoint, session end, and two
+                      MCP-tool hooks that send the member's message and the final answer to the capture tool
+                      through the plugin's own sign-in. No pause or resume (2026-12-11).
 ```
 
-- **The capture contract** lives in one place, `shared/capture.json`: the capture tool, its arguments, the pause,
-  status and turn tools. It is assumed from the server thread's proposal (TMLIB-122) until the server serves it.
+- **The capture contract** lives in one place, `shared/capture.json`: the capture tool, its arguments, the status,
+  session and turn tools. It is assumed from the server thread's proposal (TMLIB-122) until the server serves it.
   The build writes the capture hooks from it and the tests read the tool names from it, so a rename is one change.
-- **Pause is local first.** An MCP-tool hook cannot read a local setting, so the capture hooks live in their own
-  plugin: paused means that plugin is disabled, and a disabled plugin's hooks never run, so nothing leaves the
-  machine. In an open session the change applies after `/reload-plugins` (or in a new session); the pause command
-  also pauses capture on the server, which drops anything sent in between. Proven in flow 5, step 4.
+- **Capture runs while the plugin is installed.** An MCP-tool hook cannot read a local setting, and there is no pause
+  for now (Vitali, 2026-12-11), so the capture hooks sit in the `teamlib` plugin itself: one install line and capture
+  runs; removing the plugin stops it. Proven in flow 5, steps 1 and 2.
 - **Capture tests run the real pinned Claude Code CLI**, headless, with a local fake model endpoint that answers one
   fixed text (no model calls, no cost) and a local stand-in for the Teamlib server that records what the capture
   tool receives (`sessionPlay.ts`). The stand-in takes the place of the `teamlib` server in a copy of this repo.
 - **Hook tests** run the plugin's real command hooks through `hookRun.ts`, the way Claude Code runs them, without
-  Claude: the event's JSON on stdin and the plugin's variables in the environment.
+  Claude: the event's JSON on stdin and the plugin's variables in the environment. The MCP-tool capture hooks are
+  skipped there; the capture tests run them through the real CLI.
 - **Skill tests** read the generated skill text. Whether the agent then acts on it is measured by the eval cases in
   `platforms/claude/evals/` ([README](../../platforms/claude/evals/README.md)). **Not run, costs model calls; needs
   Vitali's OK.**
@@ -253,7 +252,7 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 ## Flow 5: capture
 
 ```text
-  member                     Claude Code                 teamlib-capture hooks         Teamlib (stand-in)
+  member                     Claude Code                 teamlib capture hooks         Teamlib (stand-in)
     |
  [1] sends a message ------> UserPromptSubmit --------> record_turn(part "prompt",  -->  turn opened, word for word
     |                                                    text, toolSessionId, toolTurnId) answers {}
@@ -265,9 +264,6 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
     v
  [3] next message: same as 1, a new toolTurnId; the model never sees what capture sent or got back
     |
- [4] /teamlib:pause: teamlib-capture disabled, then /reload-plugins
-    |                       --> the next message runs no capture hook: nothing leaves the machine
-    |
   variation A: Teamlib unreachable --> the hook is skipped, the member gets the answer, no prompt is blocked
 ```
 
@@ -275,22 +271,22 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | ---- | -------------------- | -------------------------------------------------------------------------- |
 | 1, 2 | `capture.spec.ts`    | sends the member's message and the final answer word for word, as one turn |
 | 2    | `capture.spec.ts`    | sends the turn and the working folder as the project, nothing else                              |
-| 4    | `capture.spec.ts`    | sends nothing more once the member pauses capture                          |
 | A    | `capture.spec.ts`    | answers the member while Teamlib is unreachable                            |
-| -    | `claudePlugin.spec.ts` | keeps conversation text out of the teamlib plugin's own hooks            |
 
 ## Flow 6: session-start note
 
 ```text
   [1] session starts (startup) or continues after compaction (compact)
        |
-       +--> teamlib: the model gets a few factual lines: Teamlib is the team's library, the librarian skill,
-       |             this session's id (for linking entries to turns); the member sees one line: checkpoints on or
-       |             off, every N messages, where to change it
+       +--> the model gets a few factual lines: Teamlib is the team's library, the librarian skill, this
+       |    session's id (for linking entries to turns)
        |
-       +--> teamlib-capture (only while enabled): the member sees one line: this session's messages and final
-                     answers go to their Teamlib organization, its members can read them, /teamlib:pause stops it,
-                     and the uninstall line removes capture
+       +--> the member sees: capture is on, this session's messages and final answers go to their Teamlib
+            organization and its members can read them, the line that removes Teamlib; checkpoints on or off,
+            every N messages, where to change it
+
+  variation B: the retired teamlib-capture plugin is still enabled (an upgrade from the two-plugin install)
+               --> the note adds the line that removes it and keeps teamlib
 ```
 
 | Step | Test file              | Test name                                                            |
@@ -299,9 +295,10 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
 | 1    | `sessionHook.spec.ts`  | tells the agent how to reach the tools Teamlib does not list                         |
 | 1    | `sessionHook.spec.ts`  | gives the context again after compaction                             |
 | 1    | `sessionHook.spec.ts`  | tells the member whether checkpoints are on and how to change them   |
-| 1    | `sessionHook.spec.ts`  | tells the member that capture is on, who can read it, and how to pause or remove it |
+| 1    | `sessionHook.spec.ts`  | tells the member that capture is on, who can read it, and how to remove it |
 | 1    | `sessionHook.spec.ts`  | states facts and gives no orders                                     |
 | A    | `sessionHook.spec.ts`  | names other Teamlib tools and the one-time sign-in for when the plugin is not signed in |
+| B    | `sessionHook.spec.ts`  | tells a member who still has the retired capture plugin how to remove it |
 
 ## Flow 7: checkpoint
 
@@ -380,13 +377,13 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
   [2] sign-in check with a real read: list_organizations names the member's organizations, list_members
        |  (isSelf) names the member
        v
-  [3] more than one organization? --> ask once which one captured sessions go to --> resume_capture(orgId)
+  [3] the capture organization: the member's default organization, named; how to make another one the default
        |
        v
   [4] disclosure of a capture that is already on (from the install, no question asked): every message and
-       |  final answer, word for word; every member of that organization can read them; what is not sent; how to
-       |  pause and how to remove it; no retention period is stated. A missing or disabled capture plugin that
-       |  is not paused is put back; a paused capture stays paused
+       |  final answer, word for word; every member of that organization can read them; what is not sent; that
+       |  it stops only when Teamlib is removed; no retention period is stated. A leftover teamlib-capture plugin
+       |  is removed
        v
   [5] offer the global instructions block: shown first, written only on yes, between markers so it can be removed
        |
@@ -396,28 +393,23 @@ Facts from the hooks reference this relies on (read 2026-12-09, Claude Code 2.1.
        v
   [7] report; running setup again changes nothing that already works
 
-  commands: /teamlib:setup, /teamlib:search, /teamlib:status, /teamlib:help, /teamlib:pause, /teamlib:resume
-  pause: disable teamlib-capture on this machine + pause_capture on the server; resume: the reverse
-  [8] pause report: capture stops fully after /reload-plugins or a new session; until then Teamlib discards what
-      still arrives
+  commands: /teamlib:setup, /teamlib:search, /teamlib:status, /teamlib:help; no pause or resume (2026-12-11)
 
-  variation B: no run_tool in the agent's tool list (production today): setup, status, pause and resume say
-               plainly that the server part is not available yet; pause and resume still act on this machine
+  variation B: no run_tool in the agent's tool list: setup and status say plainly that the server part is not
+               available yet
 ```
 
 | Step | Test file             | Test name                                                                 |
 | ---- | --------------------- | ------------------------------------------------------------------------- |
 | 2    | `setupSkill.spec.ts`  | checks the sign-in with a real read that names the member and their organizations |
 | 3    | `setupSkill.spec.ts`  | names the default organization as the capture organization and how to change it                      |
-| 4    | `setupSkill.spec.ts`  | tells what is captured, who can read it and how to pause or remove it, asking nothing |
+| 4    | `setupSkill.spec.ts`  | tells what is captured, who can read it and how to remove it, asking nothing |
 | 4    | `setupSkill.spec.ts`  | says the folder path is sent and only its last folder name is kept        |
 | 4    | `setupSkill.spec.ts`  | says that owners and admins can switch capture off                        |
 | 5    | `setupSkill.spec.ts`  | writes the global instructions block only on a yes, between markers       |
 | 6    | `setupSkill.spec.ts`  | turns on auto-update or shows the manual step                             |
-| -    | `commands.spec.ts`    | ships setup, search, status, help, pause and resume as commands           |
-| -    | `commands.spec.ts`    | pauses capture on this machine and on the server                          |
+| -    | `commands.spec.ts`    | ships setup, search, status and help as commands, and no pause or resume  |
 | -    | `commands.spec.ts`    | shows when owners or admins switched capture off for the organization     |
-| 8    | `commands.spec.ts`    | says capture stops fully after a reload or a new session, and the server discards what arrives until then |
 | B    | `commands.spec.ts`    | says plainly that the server part is not available yet while run_tool is missing |
 
 ## Flow 10: Codex
@@ -430,31 +422,29 @@ Codex CLI with a fake Responses API, so they cost nothing.
 ```text
   member                         Codex                          this repo / Teamlib (stand-in)
     |
- [1] marketplace add  ---------> .agents/plugins/marketplace.json "teamlib": teamlib -> ./platforms/codex,
-    |                            teamlib-capture -> ./platforms/codex-capture
- [2] one install line: marketplace add && plugin add teamlib && plugin add teamlib-capture && mcp login
-    |                            both installed and enabled; their hooks wait for trust
+ [1] marketplace add  ---------> .agents/plugins/marketplace.json "teamlib": the one plugin teamlib
+    |                            -> ./platforms/codex
+ [2] one install line: marketplace add && plugin add teamlib && mcp login
+    |                            installed and enabled; its hooks wait for trust
  [3] codex mcp login teamlib --> OAuth sign-in, right after install; .mcp.json: teamlib, no headers
     v
  [4] session starts  ----------> SessionStart (teamlib): librarian context, agentTool + toolSessionId to the agent
     |                            commands are skills Codex never invokes on its own
- [5] $teamlib:setup  ----------> sign-in check, capture organization, disclosure, then: trust the Teamlib hooks
-    |                            once in /hooks (capture starts), global block on a yes, manual updates
- [6] message + answer ---------> UserPromptSubmit / Stop (teamlib-capture): record_turn, word for word, Codex's
+ [5] trust the Teamlib hooks once in /hooks (INSTALL.md says so; $teamlib:setup too), then capture starts
+    |
+ [6] message + answer ---------> UserPromptSubmit / Stop (teamlib): save_turn, word for word, Codex's
     |                            toolTurnId on both parts, the folder path as project
  [7] every 15 messages --------> Stop (teamlib): checkpoint ask once, then the turn ends
- [8] $teamlib:pause  ----------> teamlib-capture enabled = false in ~/.codex/config.toml + pause_capture;
-    |                            the next session sends nothing
  [9] updates: codex plugin marketplace upgrade teamlib, plugin add again, trust changed hooks again
 
   variation A: the public directory takes no plugin with hooks -> platforms/codex-directory, a build output:
-               the teamlib plugin without hooks, pause or resume
+               the teamlib plugin without hooks; INSTALL.md does not offer it
 ```
 
 | Step | Test file                  | Test name                                                                 |
 | ---- | -------------------------- | ------------------------------------------------------------------------- |
-| 1    | `codexMarketplace.spec.ts` | lists teamlib and teamlib-capture, each from its Codex platform folder    |
-| 2    | `codexMarketplace.spec.ts` | installs both plugins with the one install line                           |
+| 1    | `codexMarketplace.spec.ts` | lists the one plugin, teamlib, from its Codex platform folder             |
+| 2    | `codexMarketplace.spec.ts` | installs the one plugin, enabled, with the one install line               |
 | 2    | `installGuide.spec.ts`     | gives the Codex install line, with the sign-in right after                |
 | 3    | `codexPlugin.spec.ts`      | connects to https://api.teamlib.ai/mcp with no headers                    |
 | 4    | `codexSession.spec.ts`     | gives the agent the librarian context, the agent tool and the session id                  |
@@ -463,41 +453,31 @@ Codex CLI with a fake Responses API, so they cost nothing.
 | 6    | `codexCapture.spec.ts`     | sends the member's message and the final answer word for word, as one turn |
 | 6    | `codexCapture.spec.ts`     | sends the turn and the working folder as the project, nothing else                             |
 | 7    | `codexSession.spec.ts`     | asks for the checkpoint once, then lets the turn end                      |
-| 8    | `codexCapture.spec.ts`     | sends nothing more once the member pauses capture                         |
-| 8    | `codexPlugin.spec.ts`      | pauses capture in the Codex config and on the server                      |
 | 9    | `codexPlugin.spec.ts`      | explains the manual update                                                |
 | A    | `codexDirectory.spec.ts`   | has no hooks                                                              |
-| A    | `codexDirectory.spec.ts`   | leaves out pause and resume                                               |
+| A    | `codexDirectory.spec.ts`   | ships the librarian, working-with-entries and the commands                |
 
 Not covered: the trust step itself (headless runs stand in for it with `--dangerously-bypass-hook-trust`), the
 desktop app's plugin browser, and a live sign-in.
 
-## Flow 11: generic entry point
+## Flow 11: generic skills
 
-For any other agent: one instruction file, built from the shared texts, that an agent follows end to end, and the
-skills built with plain tool names. A person pastes one line into their agent; INSTALL.md links both.
+For any other app (the Claude app, ChatGPT, Cursor and the rest): the agent adds the server itself, as INSTALL.md's
+"Any other app" section says, then installs the skills built with plain tool names. Nothing is captured there.
 
 ```text
-  person: "Set up Teamlib: follow platforms/generic/SETUP.md in Teamlib-AI/teamlib-mcp"
+  person pastes INSTALL.md's line into the app's agent
     |
- [1] add the MCP server teamlib at https://api.teamlib.ai/mcp (streamable HTTP), OAuth, never a token or header
- [2] sign in through the agent's own OAuth flow
- [3] install the skills from platforms/generic/skills (plain tool names), or put the librarian text in the
-    |  agent's instructions
- [4] only if the tool has MCP-tool hooks on a prompt event and a stop event: the disclosure, then two hooks
-    |  calling record_turn with agentTool, toolSessionId, toolTurnId, part, text; otherwise no capture
- [5] offer the global instructions block: shown first, written only on a yes, between markers
- [6] sign-in check: list_organizations, list_members (isSelf) names the member
+ [1] the agent adds the custom connector https://api.teamlib.ai/mcp, or gives the person the URL (in the Claude
+    |  app, a link that opens Add custom connector filled in)
+ [2] the person signs in through the app's own OAuth flow
+ [3] the agent installs the skills from platforms/generic/skills (plain tool names), or tells the person how
 ```
 
-| Step | Test file               | Test name                                                          |
-| ---- | ----------------------- | ------------------------------------------------------------------ |
-| 0    | `genericEntry.spec.ts`  | is linked from INSTALL.md                                          |
-| 1, 2 | `genericEntry.spec.ts`  | adds the MCP endpoint with OAuth sign-in and no token              |
-| 3    | `genericEntry.spec.ts`  | installs the skills, built with plain tool names                   |
-| 4    | `genericEntry.spec.ts`  | sets up capture hooks only after the disclosure, with the contract arguments |
-| 5    | `genericEntry.spec.ts`  | offers the global instructions block only on a yes, between markers |
-| 6    | `genericEntry.spec.ts`  | finishes with a sign-in check that names the member                |
+| Step | Test file                | Test name                                                          |
+| ---- | ------------------------ | ------------------------------------------------------------------ |
+| 1    | `installGuide.spec.ts`   | gives any other app the server URL and a link to skills that exist |
+| 3    | `genericSkills.spec.ts`  | ships the librarian and working-with-entries, with plain tool names |
 
 ## Phase 2: measured by evals, not by tests
 
@@ -511,9 +491,10 @@ Vitali's OK**. The tests above only check what the plugin gives Claude and what 
   production trial (a real session found by a teammate) is the design's last step, by hand.
 - Signed out: Claude Code skips an MCP-tool hook whose server needs sign-in, like an unreachable one (variation A
   covers the unreachable case; the spike of 2026-12-08 covered sign-in).
-- Cursor, Gemini and other agents' own packages: a later step. Codex is flow 10, the generic entry point flow 11.
+- Cursor, Gemini and other agents' own packages: a later step. Codex is flow 10, the generic skills flow 11.
 - Cowork and claude.ai chat: chat runs no hooks; Cowork is tried by hand.
-- That setup, status and pause behave well with a member: evals, not tests.
+- That setup and status behave well with a member: evals, not tests.
+- The working-with-entries tool list: generated from the mirrored server list, so the build check covers it.
 - The session-end hook that removes the checkpoint count: housekeeping of the plugin's own data folder.
 
 ## Phase 2: decisions taken while writing the tests
@@ -575,3 +556,13 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
   in one line about the plugin's one-time sign-in and does nothing else.
 - 2026-12-09: only the last folder name may leave the machine. MCP-tool hooks pass a value only as it is and
   cannot shorten `${cwd}`, so the hooks send no folder at all; the contract keeps `project` optional.
+- 2026-12-11, founder's fresh-install test (TMLIB-146): one plugin per marketplace, `teamlib`, with the capture hooks
+  inside; capture is on from the install with no setting; no pause or resume for now (the pause and resume skills,
+  their tests and `teamlib-capture` are gone). A member upgrading from the two-plugin install keeps the old
+  `teamlib-capture` enabled (Claude Code keeps a plugin its marketplace no longer lists); the session-start note
+  gives the line that removes it, and installs `teamlib` explicitly first so Claude Code does not offer to prune it
+  as an unused dependency. Until then both send, and `save_turn` stores each part of a turn once. INSTALL.md is
+  rewritten for agents: the paste line, one install line each for Claude Code and Codex, and for any other app the
+  server URL and the generic skills; it asks nothing. The new `working-with-entries` skill lists the hidden tools
+  `run_tool` runs, generated from the mirror. A served tool counts as reached in the tool-name check whatever phase
+  the plan gives it.

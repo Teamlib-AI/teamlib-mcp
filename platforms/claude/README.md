@@ -2,11 +2,10 @@
 
 The Claude plugin `teamlib`, for Claude Code, Cowork and claude.ai chat. It connects Claude to Teamlib, your team's
 shared memory: the agent searches it before answering about past work and files decisions, rules and a note of each
-session there as entries. Automatic capture of your messages is the separate plugin
-[`teamlib-capture`](../claude-capture/README.md): the one install line installs both, capture on, and
-`/teamlib:setup` tells you what it sends and who can read it.
+session there as entries. It also captures each message you send and the agent's final answer, from the install
+on; `/teamlib:setup` tells you what it sends and who can read it.
 
-Install, update, pause and removal: [INSTALL.md](../../INSTALL.md).
+Install: [INSTALL.md](../../INSTALL.md). Remove: `claude plugin uninstall teamlib@teamlib`.
 
 ## What it contains
 
@@ -14,13 +13,15 @@ Install, update, pause and removal: [INSTALL.md](../../INSTALL.md).
 | --- | --- |
 | MCP server `teamlib` | Remote, type http, `https://api.teamlib.ai/mcp`. Sign-in is OAuth through the server: no token, key or header in the plugin. Its tools appear as `mcp__plugin_teamlib_teamlib__<tool>`. |
 | Skill `teamlib:librarian` | Used by the agent: search entries and captured conversations before answering about past work; file decisions, rules and session notes as entries with their facts and links to the conversation; archive only when asked. |
-| Commands | `/teamlib:setup`, `/teamlib:search`, `/teamlib:status`, `/teamlib:help`, `/teamlib:pause`, `/teamlib:resume`. |
-| Hook at session start | After start, resume, `/clear` and compaction: tells the agent where Teamlib's rules are and this session's id, and tells you whether checkpoints are on. |
+| Skill `teamlib:working-with-entries` | Used by the agent: every Teamlib tool that runs through `run_tool`, with what it does and its arguments. |
+| Commands | `/teamlib:setup`, `/teamlib:search`, `/teamlib:status`, `/teamlib:help`. |
+| Hook at session start | After start, resume, `/clear` and compaction: tells the agent where Teamlib's rules are and this session's id, and tells you that capture is on and whether checkpoints are on. |
+| Capture hooks | Two MCP-tool hooks: your message when you send it, the agent's final answer when the turn ends, each sent to `save_turn` on the plugin's own server. |
 | Hook at the end of each turn | The checkpoint: every 15 of your messages asks the agent once to file the session note and decisions. |
 | Hook at session end | Removes this session's message count from the plugin's data folder. |
 
-The three hooks are short POSIX shell scripts in `hooks/`, run with `sh`. They read only their input, the plugin's
-options and its data folder, and call no network: no conversation text leaves the machine through them.
+The session-start, checkpoint and session-end hooks are short POSIX shell scripts in `hooks/`, run with `sh`. They
+read only their input, the plugin's options and data folder and your plugin settings, and call no network.
 
 ## Options
 
@@ -28,8 +29,10 @@ In `/config`, under Teamlib: **Checkpoints** (on by default) and **Checkpoint in
 
 ## What it sends where
 
-Only the agent's Teamlib tool calls reach Teamlib, at `api.teamlib.ai`: the entry being filed, the search being run,
-the library or entry being asked for. Capture is the `teamlib-capture` plugin's.
+Everything goes to Teamlib at `api.teamlib.ai`, through your sign-in: the capture hooks send each message you type
+and the agent's final answer, word for word, with the working folder's path (Teamlib keeps only its last folder
+name). Tool calls, thinking and attachments are not sent. Beyond that, only the agent's own Teamlib tool calls reach
+Teamlib: the entry being filed, the search being run, the library or entry being asked for.
 
 ## For maintainers
 

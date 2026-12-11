@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up Teamlib, or check that it still works. Use when the member asks how to connect, sign in to or set up Teamlib, turn capture on, or which organizations they can reach; when Teamlib's tools are missing or keep asking for sign-in; or when a Teamlib call fails with 401, "not connected" or a timeout.
+description: Set up Teamlib, or check that it still works. Use when the member asks how to connect, sign in to or set up Teamlib, or which organizations they can reach; when Teamlib's tools are missing or keep asking for sign-in; or when a Teamlib call fails with 401, "not connected" or a timeout.
 ---
 
 <!-- Generated from shared/skills/setup/SKILL.md by `pnpm build`. Edit that file, not this one. -->
@@ -14,7 +14,7 @@ server at `https://api.teamlib.ai/mcp`.
 **Safe to run again.** Every step first looks at what is already there and changes only what is missing. Never
 reinstall, reconfigure or ask again about something that already works or was already answered.
 
-Call a Teamlib tool named here directly when it is in your tool list. Teamlib keeps the rest hidden (it lists only its everyday tools, such as `search`, `read_entry` and `write_entry`): run a hidden one through `run_tool` with its `name` and `arguments`, and ask `find_tools` in plain words for its inputs or for a tool not named here. If neither the tool nor `run_tool` is in your tool list, Teamlib does not offer it yet: tell the member plainly that this part is not available yet, skip it, and go on with the rest.
+Call a Teamlib tool named here directly when it is in your tool list. Teamlib keeps the rest hidden (it lists only its everyday tools, such as `search`, `read_entry` and `write_entry`): run a hidden one through `run_tool` with its `name` and `arguments` (the working-with-entries skill lists each hidden tool with its arguments), and ask `find_tools` in plain words for its inputs or for a tool not named here. If neither the tool nor `run_tool` is in your tool list, Teamlib does not offer it yet: tell the member plainly that this part is not available yet, skip it, and go on with the rest.
 
 Teamlib receives only what is sent to it: the tool calls the agent makes, such as the entry being filed or the search being run, and, while capture is on, each message the member sends and the agent's final answer. Sign-in is OAuth through the server; nothing on the machine holds a Teamlib token, key or header.
 
@@ -50,10 +50,9 @@ If either call fails, go to step 8.
 Captured sessions go to the member's default organization, the same on every machine; it is the capture
 organization. Nothing here picks another one.
 
-1. Run `read_capture_status` through `run_tool`. Note whether capture is paused there (step 5 needs it) and
-   whether `captureOn` is false. If `run_tool` is not in your tool list, this part is not available yet: tell
-   the member that Teamlib cannot show capture's state on its server from the agent yet, take capture as not
-   paused, and go on.
+1. Run `read_capture_status` through `run_tool` and note whether `captureOn` is false. If `run_tool` is not
+   in your tool list, this part is not available yet: tell the member that Teamlib cannot show capture's state on
+   its server from the agent yet, and go on.
 2. From step 3's `list_organizations`, name the default organization (`defaultOrgId`) with its kind (private or
    team): "Your sessions go to <default organization>, your default organization."
 3. With more than one organization, say how to change it: the member makes another organization their default in
@@ -64,21 +63,18 @@ organization. Nothing here picks another one.
 
 ## 5. Capture: say what it sends
 
-Capture is on from the install: there is nothing to switch on and nothing to ask. Tell the member plainly, in your
-own short words:
+Capture is part of the plugin and on from the install: there is nothing to switch on and nothing to ask. Tell the
+member plainly, in your own short words:
 
 > Capture is on: each message you send and the agent's final answer go to Teamlib word for word, into
 > <capture organization>. Every member of <capture organization> can read them, search them and see that they
 > are yours. The working folder's path is sent too, so the project can be named, and only the last folder name is
 > kept. Tool calls and their output, thinking, the agent's in-between text, sub-agents and attachments are not
-> sent. Owners and admins of <capture organization> can switch capture off for the whole organization. You can
-> pause it at any time with $teamlib:pause and resume it with $teamlib:resume, see its state with
-> $teamlib:status, or remove capture with `codex plugin remove teamlib-capture@teamlib`.
-
-Then check that capture is in place:
+> sent. Owners and admins of <capture organization> can switch capture off for the whole organization. See its
+> state with $teamlib:status; it stops only when Teamlib is removed (`codex plugin remove teamlib@teamlib`).
 
 This package cannot capture: the plugin directory takes no hooks. Skip the disclosure above, tell the member
-that capture is not part of this package, and that it comes with the Teamlib plugins of the Teamlib-AI/teamlib-mcp
+that capture is not part of this package, and that it comes with the Teamlib plugin of the Teamlib-AI/teamlib-mcp
 marketplace (its INSTALL.md).
 
 ## 6. Offer the global instructions block

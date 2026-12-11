@@ -6,10 +6,10 @@ import { jsonRead } from './jsonRead.ts';
 import { fakeAnswer } from './sessionPlay.ts';
 import type { CaptureContract } from './types.ts';
 
-// Flow 10 (Codex), capture: TESTING.md#flow-10-codex. Each test plays real `codex exec` sessions with both plugins
-// installed, a fake model (no cost) and the Teamlib stand-in. `it.fails` until the Codex packages are built.
+// Flow 10 (Codex), capture: TESTING.md#flow-10-codex. Each test plays real `codex exec` sessions with the plugin
+// installed by the one install line, a fake model (no cost) and the Teamlib stand-in.
 
-/** Codex sessions, an install and up to two turns on the slowest runner. */
+/** A Codex session, an install and one turn on the slowest runner. */
 const sessionTimeoutMs = 300_000;
 
 /** The member's message in every test. */
@@ -61,23 +61,6 @@ describe('Codex capture', () => {
         ['agentTool', 'part', 'project', 'text', 'toolSessionId', 'toolTurnId'],
       ]);
       expect([projects.size, [...projects].every((project) => project.startsWith('/'))]).toEqual([1, true]);
-    },
-    sessionTimeoutMs,
-  );
-
-  /**
-   * Once the member pauses capture, the next session sends nothing: teamlib-capture is disabled in the Codex config.
-   * Simulates: flow 10, step 8 (a message, the pause, a message in a new session).
-   * @see build/test/TESTING.md#flow-10-codex
-   */
-  it(
-    'sends nothing more once the member pauses capture',
-    async () => {
-      const contract = await jsonRead<CaptureContract>(captureContractPath);
-      const { calls } = await codexSessionPlay([{ message: memberMessage }, { pause: true }, { message: 'A private aside.' }]);
-      const texts = calls.filter((call) => call.tool === contract.tool).map((call) => call.arguments.text);
-
-      expect(texts).toEqual([memberMessage, fakeAnswer]);
     },
     sessionTimeoutMs,
   );
