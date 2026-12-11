@@ -81,21 +81,17 @@ export const servedToolNames = [
   'write_facts',
 ];
 
-/** The capture plugin's folder, its manifest and its hooks, where Claude reads them. */
-export const capturePluginPath = 'platforms/claude-capture';
-
-export const captureManifestPath = 'platforms/claude-capture/.claude-plugin/plugin.json';
-
-export const captureHooksPath = 'platforms/claude-capture/hooks/hooks.json';
-
-/** The capture plugin's name: installed as teamlib-capture@teamlib, disabled to pause capture. */
-export const capturePluginName = 'teamlib-capture';
+/**
+ * The retired capture plugin's name (TMLIB-146: capture moved into `teamlib`); the session-start note tells a member
+ * who still has it enabled how to remove it.
+ */
+export const legacyCapturePluginName = 'teamlib-capture';
 
 /**
- * The member's one install line for Claude Code, as INSTALL.md gives it: installing the capture plugin installs
- * teamlib with it as its dependency. The tests swap the last word, the marketplace source, for a copy of this repo.
+ * The one install line for Claude Code, as INSTALL.md gives it: the marketplace and the one plugin, capture
+ * included. The tests swap the last word, the marketplace source, for a copy of this repo.
  */
-export const claudeInstallLine = 'claude plugin install teamlib-capture --marketplace Teamlib-AI/teamlib-mcp';
+export const claudeInstallLine = 'claude plugin install teamlib --marketplace Teamlib-AI/teamlib-mcp';
 
 /** The install guide, the only place with install steps. */
 export const installGuidePath = 'INSTALL.md';
@@ -109,14 +105,11 @@ export const claudeSignInSteps = ['/mcp', 'plugin:teamlib:teamlib', 'Authenticat
 /** Which Teamlib tools the server lists and which an agent reaches through run_tool. */
 export const toolListPath = 'shared/toolList.json';
 
-/** The Claude plugin's manifest key of the server the capture hooks call, as hooks name it. */
-export const captureServerName = 'plugin:teamlib:teamlib';
-
 /** The generated skills, by name; Claude shows each as teamlib:<name> and offers it as /teamlib:<name>. */
 export const skillPath = (name: string): string => `platforms/claude/skills/${name}/SKILL.md`;
 
-/** The commands the build brief asks for, each a skill the member runs as /teamlib:<name>. */
-export const commandNames = ['setup', 'search', 'status', 'help', 'pause', 'resume'];
+/** The member's commands, each a skill the member runs as /teamlib:<name>; no pause or resume (2026-12-11). */
+export const commandNames = ['setup', 'search', 'status', 'help'];
 
 /** The generated Claude librarian skill. */
 export const librarianSkillPath = 'platforms/claude/skills/librarian/SKILL.md';
@@ -142,11 +135,8 @@ export const hookContextLimit = 10_000;
 /** The Codex marketplace file: Codex reads a repo marketplace from here. */
 export const codexMarketplacePath = '.agents/plugins/marketplace.json';
 
-/** The Codex plugin `teamlib`: MCP server, skills, session-start note, checkpoint. */
+/** The Codex plugin `teamlib`: MCP server, skills, capture, session-start note, checkpoint. */
 export const codexPluginPath = 'platforms/codex';
-
-/** The Codex plugin `teamlib-capture`: the capture hooks only. */
-export const codexCapturePath = 'platforms/codex-capture';
 
 /** The hook-free variant of the Codex plugin for the public directory: a build output, never edited. */
 export const codexDirectoryPath = 'platforms/codex-directory';
@@ -158,14 +148,11 @@ export const codexMcpConfigPath = 'platforms/codex/.mcp.json';
 export const codexSkillPath = (name: string): string => `platforms/codex/skills/${name}/SKILL.md`;
 
 /**
- * The member's one install line for Codex, as INSTALL.md gives it: the marketplace, both plugins, and the sign-in
- * right after. The tests run all but the sign-in, with the marketplace source swapped for a copy of this repo.
+ * The one install line for Codex, as INSTALL.md gives it: the marketplace, the one plugin, and the sign-in right
+ * after. The tests run all but the sign-in, with the marketplace source swapped for a copy of this repo.
  */
 export const codexInstallLine =
-  'codex plugin marketplace add Teamlib-AI/teamlib-mcp && codex plugin add teamlib@teamlib && codex plugin add teamlib-capture@teamlib && codex mcp login teamlib';
+  'codex plugin marketplace add Teamlib-AI/teamlib-mcp && codex plugin add teamlib@teamlib && codex mcp login teamlib';
 
-/** The generic entry point: one instruction file any other agent can follow end to end. */
-export const genericSetupPath = 'platforms/generic/SETUP.md';
-
-/** The generic skills, with plain tool names, for agents that read Agent Skills folders. */
+/** The skills for any other app, with plain tool names; INSTALL.md links them. */
 export const genericSkillsPath = 'platforms/generic/skills';

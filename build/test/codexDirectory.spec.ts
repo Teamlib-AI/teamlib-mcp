@@ -24,13 +24,13 @@ describe('Codex directory variant', () => {
   });
 
   /**
-   * Without capture there is nothing to pause: the variant ships the librarian, setup, search, status and help.
+   * The variant ships the same skills as the Codex plugin: the librarian, working with entries, and the commands.
    * Simulates: flow 10, variation A.
    * @see build/test/TESTING.md#flow-10-codex
    */
-  it('leaves out pause and resume', async () => {
+  it('ships the librarian, working-with-entries and the commands', async () => {
     const skills = await readdir(join(repoRoot, codexDirectoryPath, 'skills'));
 
-    expect(skills.toSorted()).toEqual(['help', 'librarian', 'search', 'setup', 'status']);
+    expect(skills.toSorted()).toEqual(['help', 'librarian', 'search', 'setup', 'status', 'working-with-entries']);
   });
 });

@@ -1,6 +1,9 @@
 {
   "teamlib": {
     "type": "http",
-    "url": "https://api.teamlib.ai/mcp"
+    "url": "https://api.teamlib.ai/mcp",
+    "headers": {
+      "X-Teamlib-Client": "plugin"
+    }
   }
 }

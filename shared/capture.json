@@ -1,5 +1,5 @@
 {
-  "about": "The capture contract with the Teamlib server: the one place that names the capture tool, its arguments and the pause and turn tools. The build writes the capture hooks from it and the skills name its tools through it, so a rename on the server is a change here plus `pnpm build`. Status: assumed, from Teamlib-AI/teamlib PRs 268 and 271 (TMLIB-122), pending final approval; not served yet.",
+  "about": "The capture contract with the Teamlib server: the one place that names the capture tool, its arguments and the status, session and turn tools. The build writes the teamlib plugin's capture hooks from it and the skills name its tools through it, so a rename on the server is a change here plus `pnpm build`. Capture runs whenever the plugin is installed: the plugin offers no pause (Vitali, 2026-12-11: no pause or resume in the MVP). Status: assumed, from Teamlib-AI/teamlib PRs 268 and 271 (TMLIB-122), pending final approval; not served yet.",
   "status": "assumed",
   "tool": "save_turn",
   "arguments": {
@@ -12,12 +12,10 @@
     "project": "The working folder's path as the hook gets it (cwd). The server keeps only its last folder name as the project, never the path. A hook cannot shorten a value, so it sends the whole path (Vitali, 2026-12-09).",
     "saidAt": "Optional. When it was said, ISO 8601; the server's time is used without it. The hooks leave it out."
   },
-  "result": "Always {}: stored, a resend, paused, capture off, malformed or timed out. A hook's tool result can reach the model, so it carries nothing; read_capture_status counts the drops by reason.",
+  "result": "Always {}: stored, a resend, capture off, malformed or timed out. A hook's tool result can reach the model, so it carries nothing; read_capture_status counts the drops by reason.",
   "idempotency": "toolTurnId is the join and idempotency key, sent on both parts. The same part of the same turn twice stores once; a second answer on a completed turn is ignored and returns {}.",
-  "member": "Member and capture organization come from the sign-in: captured sessions go to the member's default organization, where each belongs to its member and sits in no library, so making another organization the default moves capture there from the next new session. A turn found by search has libraryId and libraryName null. save_turn and resume_capture carry no organization.",
+  "member": "Member and capture organization come from the sign-in: captured sessions go to the member's default organization, where each belongs to its member and sits in no library, so making another organization the default moves capture there from the next new session. A turn found by search has libraryId and libraryName null. save_turn carries no organization.",
   "tools": {
-    "pause": "pause_capture",
-    "resume": "resume_capture",
     "status": "read_capture_status",
     "sessionList": "list_sessions",
     "sessionRead": "read_session",
@@ -28,9 +26,7 @@
     "entryTurns": "list_entry_turns"
   },
   "toolArguments": {
-    "pause_capture": "No arguments ({}). Teamlib then drops anything sent until resume_capture.",
-    "resume_capture": "No arguments ({}). Captured sessions go to the member's default organization.",
-    "read_capture_status": "No arguments ({}). Returns paused, captureOrgId (the member's default organization), captureOn (false when owners or admins switched capture off for it, null without a default organization), lastCaptureAt and drops by reason.",
+    "read_capture_status": "No arguments ({}). Returns captureOrgId (the member's default organization), captureOn (false when owners or admins switched capture off for it, null without a default organization), lastCaptureAt and drops by reason.",
     "list_sessions": "Optional mine, project, label, toolSessionId, limit, cursor. Returns sessions newest first, each with its id, agent tool, project, labels and number of turns.",
     "annotate_session": "sessionId and project (a string, or null to clear it), labels (the whole new set, [] clears them) or both. Owner only: another member's session is refused. REST twin: PATCH /v1/sessions/{sessionId}.",
     "read_session": "sessionId, or agentTool and toolSessionId as the hooks send them (the session-start note names both); optional fromOrdinal, limit, cursor. Returns the session (its id is the sessionId annotate_session takes) and its turns in order, each with the id that link_entry_to_turns and write_entry's turnIds take.",
@@ -97,7 +93,6 @@
       "timeoutSeconds": 5
     }
   },
-  "paused": "While paused, save_turn stores nothing and returns {}.",
   "retention": "No stated expiry: raw turns are kept with no retention period, and no plan limit applies for now (Vitali, 2026-12-10: no frictions, no limits; the server drops its limits in a separate PR). No masking or blanking of passages in stored turns (moved to a separate content intake design).",
   "orgSwitch": "Owners and admins of an organization can switch capture off for the whole organization (REST and web app only); read_capture_status then answers captureOn false, and sends to it are dropped."
 }

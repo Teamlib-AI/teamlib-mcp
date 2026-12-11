@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { capturePluginPath, claudeSignInSteps, librarianSkillName } from './constants.ts';
-import { hookRun } from './hookRun.ts';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { claudeSignInSteps, legacyCapturePluginName, librarianSkillName } from './constants.ts';
+import { hookPlaceMake, hookRun } from './hookRun.ts';
 import { ordersFind } from './ordersFind.ts';
 
 // Flow 6 (session-start note): TESTING.md#flow-6-session-start-note. At the start of a session and after compaction
-// the agent gets a few factual lines (the librarian, this session's id) and the member sees one line per plugin:
-// checkpoints and how to change them, capture and how to pause it. The session hooks are built.
+// the agent gets a few factual lines (the librarian, this session's id) and the member sees that capture is on and
+// whether checkpoints are on, and, while the retired capture plugin is still enabled, how to remove it.
 
 /** The session id Claude Code gives the hooks of the session the tests play. */
 const sessionId = 'test-session';
@@ -62,16 +65,30 @@ describe('session-start note', () => {
   });
 
   /**
-   * While the capture plugin is enabled, the member sees one line saying that this session's messages and final
-   * answers go to Teamlib, who can read them, and how to pause or remove capture.
-   * Simulates: flow 6, step 1 (the capture plugin's own session-start hook).
+   * The member sees that this session's messages and final answers go to Teamlib, who can read them, and how to
+   * remove Teamlib, the only way to stop capture (no pause, 2026-12-11).
+   * Simulates: flow 6, step 1 (a member starts a session right after the install).
    * @see build/test/TESTING.md#flow-6-session-start-note
    */
-  it('tells the member that capture is on, who can read it, and how to pause or remove it', async () => {
-    const { notice } = await hookRun('SessionStart', { source: 'startup' }, {}, undefined, capturePluginPath);
-    const said = [/every member/i.test(notice ?? ''), notice?.includes('/teamlib:pause'), notice?.includes('claude plugin uninstall teamlib-capture@teamlib')];
+  it('tells the member that capture is on, who can read it, and how to remove it', async () => {
+    const { notice } = await hookRun('SessionStart', { source: 'startup' });
+    const said = [/capture is on/i.test(notice ?? ''), /every member/i.test(notice ?? ''), notice?.includes('claude plugin uninstall teamlib@teamlib')];
 
     expect(said).toEqual([true, true, true]);
+  });
+
+  /**
+   * A member upgrading from the two-plugin install still has teamlib-capture enabled, so every message would be sent
+   * twice (Teamlib keeps it once). The note gives them the line that removes the old plugin.
+   * Simulates: flow 6, variation B (the retired capture plugin is still enabled in the user settings).
+   * @see build/test/TESTING.md#flow-6-session-start-note
+   */
+  it('tells a member who still has the retired capture plugin how to remove it', async () => {
+    const place = await hookPlaceMake();
+    await writeFile(join(place.dataDir, 'settings.json'), JSON.stringify({ enabledPlugins: { 'teamlib@teamlib': true, [`${legacyCapturePluginName}@teamlib`]: true } }));
+    const { notice } = await hookRun('SessionStart', { source: 'startup' }, {}, place);
+
+    expect(notice).toContain(`claude plugin uninstall ${legacyCapturePluginName}@teamlib`);
   });
 
   /**

@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { claudeInstallPlay } from './claudeInstallPlay.ts';
 import { claudeValidate } from './claudeValidate.ts';
-import { captureManifestPath, capturePluginName, capturePluginPath, claudePluginPath, marketplacePath } from './constants.ts';
+import { claudePluginPath, marketplacePath } from './constants.ts';
 import { jsonRead } from './jsonRead.ts';
-import type { Marketplace, PluginManifest } from './types.ts';
+import type { Marketplace } from './types.ts';
 
 // Flow 1 (install, Claude), steps 1 and 2: TESTING.md#flow-1-install-claude. A member adds the marketplace from
-// this repo and installs teamlib@teamlib. `it.fails` until the marketplace file exists.
+// this repo and installs teamlib@teamlib, the one plugin.
 
 describe('Claude marketplace', () => {
   /**
@@ -23,49 +23,31 @@ describe('Claude marketplace', () => {
   });
 
   /**
-   * The marketplace lists two plugins: `teamlib` (server, skills, reminders) and `teamlib-capture` (the capture
-   * hooks), each from its own platform folder, so capture can be switched off without switching off recall.
-   * Simulates: flow 1, step 2 (install teamlib@teamlib, and setup's install of teamlib-capture@teamlib).
+   * The marketplace lists one plugin, `teamlib` (connector, skills, capture and session hooks), from its platform
+   * folder: one install gives a member everything, with nothing to choose (TMLIB-146).
+   * Simulates: flow 1, step 1 (Claude reads the marketplace).
    * @see build/test/TESTING.md#flow-1-install-claude
    */
-  it('lists teamlib and teamlib-capture, each from its platform folder', async () => {
+  it('lists the one plugin, teamlib, from its platform folder', async () => {
     const marketplace = await jsonRead<Marketplace>(marketplacePath);
     const entries = marketplace.plugins.map(({ name, source }) => ({ name, source }));
 
-    expect(entries).toEqual([
-      { name: 'teamlib', source: `./${claudePluginPath}` },
-      { name: capturePluginName, source: `./${capturePluginPath}` },
-    ]);
+    expect(entries).toEqual([{ name: 'teamlib', source: `./${claudePluginPath}` }]);
   });
 
   /**
-   * The capture plugin needs teamlib (it calls teamlib's server), and nothing needs the capture plugin, so Claude
-   * Code lets a member disable it on its own: pausing capture keeps recall and filing.
-   * Simulates: flow 1, step 2 (Claude resolves the capture plugin's dependency on install).
-   * @see build/test/TESTING.md#flow-1-install-claude
-   */
-  it('makes the capture plugin need teamlib, so pausing capture keeps recall', async () => {
-    const manifest = await jsonRead<PluginManifest>(captureManifestPath);
-
-    expect(manifest.dependencies).toEqual(['teamlib']);
-  });
-
-  /**
-   * One line installs everything: the line names the capture plugin, whose dependency brings teamlib along. Both
-   * are enabled, so capture runs from the install on, with no setup step (Vitali, 2026-12-10: no frictions).
-   * Simulates: flow 1, step 2 (the member runs the install line from INSTALL.md).
+   * The install line leaves exactly one Teamlib plugin installed and enabled, so capture runs from the install on,
+   * with no setup step (Vitali, 2026-12-10: no frictions).
+   * Simulates: flow 1, step 2 (the member, or their agent, runs the install line from INSTALL.md).
    * @see build/test/TESTING.md#flow-1-install-claude
    * @see https://code.claude.com/docs/en/plugins/manifest-reference
    */
   it(
-    'installs both plugins with one line, capturing from the install',
+    'installs the one plugin, enabled, with one line',
     async () => {
       const installed = await claudeInstallPlay();
 
-      expect(installed.toSorted((a, b) => a.id.localeCompare(b.id))).toEqual([
-        { id: 'teamlib-capture@teamlib', enabled: true },
-        { id: 'teamlib@teamlib', enabled: true },
-      ]);
+      expect(installed).toEqual([{ id: 'teamlib@teamlib', enabled: true }]);
     },
     120_000,
   );

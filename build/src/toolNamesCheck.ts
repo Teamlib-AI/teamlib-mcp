@@ -11,8 +11,8 @@ import type { ToolNameProblem } from './types.ts';
 
 /**
  * Checks every Markdown text in `shared/` and `platforms/` against the mirrored canonical list: a named tool must be
- * in the list (else `unknown`, such as an old `memory_item_*` name) and ship no later than the phase the plugin
- * targets (else `phase-not-reached`, such as `write_entries` while the plugin targets Next). Returns the problems,
+ * in the list (else `unknown`, such as an old `memory_item_*` name) and be served or ship no later than the phase the
+ * plugin targets (else `phase-not-reached`, such as `write_entries` while the plugin targets Next). Returns the problems,
  * sorted by file and tool; empty means every text names only tools the plugin can call. The tools of the capture
  * contract (shared/capture.json) and the find, run and hidden tools of shared/toolList.json count as reached before
  * the server serves them: those files are where they are named. A tool Teamlib does not list (only `loaded` is
@@ -23,7 +23,8 @@ import type { ToolNameProblem } from './types.ts';
  * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#5-versioning-and-release-per-platform
  */
 export async function toolNamesCheck(repoRoot: string): Promise<ToolNameProblem[]> {
-  const phaseOf = new Map((await toolMirrorRead(repoRoot)).map((tool) => [tool.name, tool.phase]));
+  // A tool the server serves (the mirror has its description) is reached whatever phase the plan gives it.
+  const phaseOf = new Map((await toolMirrorRead(repoRoot)).map((tool) => [tool.name, tool.description === undefined ? tool.phase : 'served']));
   const contract = await captureContractRead(repoRoot);
   const toolList = await toolListRead(repoRoot);
   const listed = toolList.loaded;
@@ -46,10 +47,10 @@ export async function toolNamesCheck(repoRoot: string): Promise<ToolNameProblem[
 }
 
 /**
- * Whether the agent reads this text as instructions: a built skill or the generic SETUP.md. Sources in `shared/`
+ * Whether the agent reads this text as instructions: a built skill. Sources in `shared/`
  * hold the run tool as a placeholder, and eval graders and READMEs name tools for people.
  * Used by: toolNamesCheck.
  */
 function agentReads(file: string): boolean {
-  return file.startsWith('platforms/') && (/\/skills\/.+\/SKILL\.md$/.test(file) || file.endsWith('/SETUP.md'));
+  return file.startsWith('platforms/') && /\/skills\/.+\/SKILL\.md$/.test(file);
 }

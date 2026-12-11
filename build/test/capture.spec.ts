@@ -5,11 +5,11 @@ import { jsonRead } from './jsonRead.ts';
 import { fakeAnswer, sessionPlay } from './sessionPlay.ts';
 import type { CaptureContract } from './types.ts';
 
-// Flow 5 (capture): TESTING.md#flow-5-capture. Each test plays a real headless Claude Code session with both plugins
-// installed, a fake model (no cost) and a local stand-in for the Teamlib server, then reads what the stand-in got.
-// The capture plugin is built (platforms/claude-capture).
+// Flow 5 (capture): TESTING.md#flow-5-capture. Each test plays a real headless Claude Code session with the plugin
+// installed by the one install line and nothing else, a fake model (no cost) and a local stand-in for the Teamlib
+// server, then reads what the stand-in got. Capture runs from the install on, with no setup step and no pause.
 
-/** A session start, two plugin installs and up to three turns on the slowest runner. */
+/** A session start, the plugin install and one turn on the slowest runner. */
 const sessionTimeoutMs = 240_000;
 
 /** The member's message in every test: a decision, as a member would type it. */
@@ -17,9 +17,9 @@ const memberMessage = 'We decided: the deploy script runs on Tuesdays at 09:00. 
 
 describe('capture', () => {
   /**
-   * One exchange reaches Teamlib as one turn: the member's message and the final answer, each word for word, sent
-   * to the capture tool with the same session and turn id. Member and organization are not sent: the server takes
-   * them from the sign-in.
+   * Right after the install, one exchange reaches Teamlib as one turn: the member's message and the final answer,
+   * each word for word, sent to the capture tool with the same session and turn id. Member and organization are not
+   * sent: the server takes them from the sign-in.
    * Simulates: flow 5, steps 1 and 2 (a member sends a message and gets an answer).
    * @see build/test/TESTING.md#flow-5-capture
    * @see https://github.com/Teamlib-AI/teamlib/pull/250
@@ -63,24 +63,6 @@ describe('capture', () => {
         ['agentTool', 'part', 'project', 'text', 'toolSessionId', 'toolTurnId'],
       ]);
       expect([projects.size, [...projects].every((project) => project.startsWith('/'))]).toEqual([1, true]);
-    },
-    sessionTimeoutMs,
-  );
-
-  /**
-   * Once the member pauses capture, the next message and its answer never leave the machine: the capture plugin is
-   * disabled and its hooks no longer run. Only the turn before the pause reaches Teamlib.
-   * Simulates: flow 5, step 4 (a message, /teamlib:pause with /reload-plugins, another message).
-   * @see build/test/TESTING.md#flow-5-capture
-   */
-  it(
-    'sends nothing more once the member pauses capture',
-    async () => {
-      const contract = await jsonRead<CaptureContract>(captureContractPath);
-      const { calls } = await sessionPlay([{ message: memberMessage }, { pause: true }, { message: 'A private aside.' }]);
-      const texts = calls.filter((call) => call.tool === contract.tool).map((call) => call.arguments.text);
-
-      expect(texts).toEqual([memberMessage, fakeAnswer]);
     },
     sessionTimeoutMs,
   );

@@ -30,8 +30,8 @@ export async function hookPlaceMake(): Promise<HookRunPlace> {
  * `hooks/hooks.json` (`platforms/claude` unless another plugin folder is given), picks the matcher groups that match
  * (SessionStart on `source`), runs each command handler with the event's JSON on stdin and the plugin's variables
  * (`CLAUDE_PLUGIN_ROOT`, `CLAUDE_PLUGIN_DATA`, `CLAUDE_PLUGIN_OPTION_<KEY>`), and reads what the output gives Claude.
- * Only command hooks are run: prompt and agent hooks would call a model, which costs money, and MCP-tool hooks need
- * a connected server (the capture spec runs those through the real CLI), so they fail here.
+ * Only command hooks are run: prompt and agent hooks would call a model, which costs money, and MCP-tool hooks (the
+ * capture hooks) need a connected server, so they are skipped here; the capture spec runs them through the real CLI.
  * Fails with ENOENT while the hooks are not built.
  * @see build/test/TESTING.md#phase-2-behaviour
  * @see https://code.claude.com/docs/en/hooks
@@ -48,7 +48,8 @@ export async function hookRun(
   const matchValue = event === 'SessionStart' ? input.source : undefined;
   const handlers = (config.hooks[event] ?? [])
     .filter((group) => matcherMatches(group.matcher, typeof matchValue === 'string' ? matchValue : ''))
-    .flatMap((group) => group.hooks);
+    .flatMap((group) => group.hooks)
+    .filter((handler) => handler.type !== 'mcp_tool');
   const stdin = JSON.stringify({
     session_id: 'test-session',
     transcript_path: transcriptPath,
@@ -82,7 +83,8 @@ function matcherMatches(matcher: string | undefined, value: string): boolean {
 }
 
 /**
- * The environment Claude Code gives a plugin's hook process, with each option as `CLAUDE_PLUGIN_OPTION_<KEY>`.
+ * The environment Claude Code gives a plugin's hook process, with each option as `CLAUDE_PLUGIN_OPTION_<KEY>`. The
+ * Claude config folder is the run's data folder, so the machine's own plugin settings never leak into a test.
  * Used by: hookRun.
  * @see https://code.claude.com/docs/en/plugins-reference
  */
@@ -92,6 +94,7 @@ function pluginEnv(dataDir: string, options: Record<string, string>, pluginPath:
     CLAUDE_PLUGIN_ROOT: join(repoRoot, pluginPath),
     CLAUDE_PLUGIN_DATA: dataDir,
     CLAUDE_PROJECT_DIR: dataDir,
+    CLAUDE_CONFIG_DIR: dataDir,
   };
   for (const [key, value] of Object.entries(options)) env[`CLAUDE_PLUGIN_OPTION_${key.toUpperCase()}`] = value;
   return env;
@@ -116,7 +119,7 @@ async function handlerRun(handler: HookHandler, stdin: string, env: NodeJS.Proce
       const code = (error as { code?: unknown } | null)?.code;
       resolve({ exitCode: typeof code === 'number' ? code : error === null ? 0 : 1, stdout, stderr });
     });
-    // A hook that never reads its input (the capture plugin's `cat` of a file) may exit before the write ends.
+    // A hook that never reads its input may exit before the write ends.
     child.stdin?.on('error', () => {});
     child.stdin?.end(stdin);
   });

@@ -1,6 +1,6 @@
 ---
 name: {{skill.setup}}
-description: Set up {{connector.displayName}}, or check that it still works. Use when the member asks how to connect, sign in to or set up Teamlib, turn capture on, or which organizations they can reach; when Teamlib's tools are missing or keep asking for sign-in; or when a Teamlib call fails with 401, "not connected" or a timeout.
+description: Set up {{connector.displayName}}, or check that it still works. Use when the member asks how to connect, sign in to or set up Teamlib, or which organizations they can reach; when Teamlib's tools are missing or keep asking for sign-in; or when a Teamlib call fails with 401, "not connected" or a timeout.
 ---
 
 # Set up Teamlib
@@ -46,10 +46,9 @@ If either call fails, go to step 8.
 Captured sessions go to the member's default organization, the same on every machine; it is the capture
 organization. Nothing here picks another one.
 
-1. Run `{{tools.status}}` through `{{tools.run}}`. Note whether capture is paused there (step 5 needs it) and
-   whether `captureOn` is false. If `{{tools.run}}` is not in your tool list, this part is not available yet: tell
-   the member that Teamlib cannot show capture's state on its server from the agent yet, take capture as not
-   paused, and go on.
+1. Run `{{tools.status}}` through `{{tools.run}}` and note whether `captureOn` is false. If `{{tools.run}}` is not
+   in your tool list, this part is not available yet: tell the member that Teamlib cannot show capture's state on
+   its server from the agent yet, and go on.
 2. From step 3's `list_organizations`, name the default organization (`defaultOrgId`) with its kind (private or
    team): "Your sessions go to <default organization>, your default organization."
 3. With more than one organization, say how to change it: the member makes another organization their default in
@@ -60,18 +59,15 @@ organization. Nothing here picks another one.
 
 ## 5. Capture: say what it sends
 
-Capture is on from the install: there is nothing to switch on and nothing to ask. Tell the member plainly, in your
-own short words:
+Capture is part of the plugin and on from the install: there is nothing to switch on and nothing to ask. Tell the
+member plainly, in your own short words:
 
 > Capture is on: each message you send and the agent's final answer go to Teamlib word for word, into
 > <capture organization>. Every member of <capture organization> can read them, search them and see that they
 > are yours. The working folder's path is sent too, so the project can be named, and only the last folder name is
 > kept. Tool calls and their output, thinking, the agent's in-between text, sub-agents and attachments are not
-> sent. Owners and admins of <capture organization> can switch capture off for the whole organization. You can
-> pause it at any time with {{command.pause}} and resume it with {{command.resume}}, see its state with
-> {{command.status}}, or remove capture with `{{command.captureRemove}}`.
-
-Then check that capture is in place:
+> sent. Owners and admins of <capture organization> can switch capture off for the whole organization. See its
+> state with {{command.status}}; it stops only when Teamlib is removed (`{{command.remove}}`).
 
 {{fragment.capture}}
 

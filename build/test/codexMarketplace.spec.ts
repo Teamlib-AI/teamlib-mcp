@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { codexInstallPlay } from './codexInstallPlay.ts';
-import { codexCapturePath, codexMarketplacePath, codexPluginPath } from './constants.ts';
+import { codexMarketplacePath, codexPluginPath } from './constants.ts';
 import { jsonRead } from './jsonRead.ts';
 
 // Flow 10 (Codex), install: TESTING.md#flow-10-codex. Codex reads this repo's own marketplace file; the member's one
-// install line adds it, installs both plugins and signs in. `it.fails` until the Codex packages are built.
+// install line adds it, installs the one plugin and signs in.
 
 /** One plugin entry of a Codex marketplace file. */
 interface CodexMarketplaceEntry {
@@ -15,40 +15,35 @@ interface CodexMarketplaceEntry {
 
 describe('Codex marketplace', () => {
   /**
-   * The repo is a Codex marketplace named teamlib with two plugins: teamlib (recall, filing, commands) and
-   * teamlib-capture (the capture hooks), each from its own platform folder.
+   * The repo is a Codex marketplace named teamlib with one plugin, teamlib (recall, filing, commands, capture), from
+   * its platform folder.
    * Simulates: flow 10, step 1 (Codex reads the marketplace).
    * @see build/test/TESTING.md#flow-10-codex
    * @see https://developers.openai.com/codex/plugins/build
    */
-  it('lists teamlib and teamlib-capture, each from its Codex platform folder', async () => {
+  it('lists the one plugin, teamlib, from its Codex platform folder', async () => {
     const marketplace = await jsonRead<{ name: string; plugins: CodexMarketplaceEntry[] }>(codexMarketplacePath);
     const entries = marketplace.plugins.map(({ name, source }) => ({ name, path: source.path }));
 
     expect({ name: marketplace.name, entries }).toEqual({
       name: 'teamlib',
-      entries: [
-        { name: 'teamlib', path: `./${codexPluginPath}` },
-        { name: 'teamlib-capture', path: `./${codexCapturePath}` },
-      ],
+      entries: [{ name: 'teamlib', path: `./${codexPluginPath}` }],
     });
   });
 
   /**
-   * The install line from INSTALL.md, run by the pinned Codex CLI, leaves both plugins installed and enabled. Their
-   * hooks still wait for the member to trust them once, after setup's disclosure.
+   * The install line from INSTALL.md, run by the pinned Codex CLI, leaves the plugin installed and enabled, and no
+   * other Teamlib plugin. Its hooks still wait for the member to trust them once in /hooks.
    * Simulates: flow 10, step 2 (the member runs the install line).
    * @see build/test/TESTING.md#flow-10-codex
    */
   it(
-    'installs both plugins with the one install line',
+    'installs the one plugin, enabled, with the one install line',
     async () => {
       const config = await codexInstallPlay();
-      const enabled = ['teamlib@teamlib', 'teamlib-capture@teamlib'].filter((id) =>
-        new RegExp(`\\[plugins\\."${id}"\\]\\s*\\nenabled = true`).test(config),
-      );
+      const plugins = [...config.matchAll(/\[plugins\."([^"]+@teamlib)"\]\s*\nenabled = true/g)].map((match) => match[1]);
 
-      expect(enabled).toEqual(['teamlib@teamlib', 'teamlib-capture@teamlib']);
+      expect(plugins).toEqual(['teamlib@teamlib']);
     },
     240_000,
   );

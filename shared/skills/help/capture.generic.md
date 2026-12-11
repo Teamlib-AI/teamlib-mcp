@@ -1,5 +1,2 @@
-- **What is captured** while the capture hooks of the Teamlib setup file are set up: each message the member sends
-  and the agent's final answer, word for word, sent to the member's capture organization, where every member of
-  that organization can read them. Not sent: tool calls and their output, thinking, the agent's in-between text,
-  sub-agents, attachments. The working folder's path is sent so the project can be named; only its last folder
-  name is kept.
+- **Capture:** nothing is captured here: this app runs no hooks. The agent's own Teamlib calls, such as an entry it
+  files or a search it runs, are all Teamlib receives.

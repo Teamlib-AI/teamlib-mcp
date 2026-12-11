@@ -3,24 +3,24 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { captureContractPath, codexMcpConfigPath, codexPluginPath, codexSkillPath, commandNames, mcpUrl, repoRoot } from './constants.ts';
+import { codexMcpConfigPath, codexPluginPath, codexSkillPath, commandNames, mcpUrl, repoRoot } from './constants.ts';
 import { jsonRead } from './jsonRead.ts';
 import { skillRead } from './skillRead.ts';
-import type { CaptureContract } from './types.ts';
 
 // Flow 10 (Codex), the teamlib plugin: TESTING.md#flow-10-codex. The shared skill text, built for Codex, with the
 // steps Codex needs: sign in right after install, trust the hooks once, update by hand. `it.fails` until built.
 
 describe('Codex plugin', () => {
   /**
-   * The plugin's server is Teamlib's remote endpoint with no header, so Codex signs the member in with OAuth.
+   * The plugin's server is Teamlib's remote endpoint, so Codex signs the member in with OAuth, with one plain header
+   * that names the plugin as the client, so the server offers it the capture tools.
    * Simulates: flow 10, step 3 (sign-in).
    * @see build/test/TESTING.md#flow-10-codex
    */
-  it('connects to https://api.teamlib.ai/mcp with no headers', async () => {
+  it('connects to https://api.teamlib.ai/mcp as the plugin client', async () => {
     const config = await jsonRead<{ mcpServers: Record<string, Record<string, unknown>> }>(codexMcpConfigPath);
 
-    expect(config.mcpServers).toEqual({ teamlib: { url: mcpUrl } });
+    expect(config.mcpServers).toEqual({ teamlib: { url: mcpUrl, http_headers: { 'X-Teamlib-Client': 'plugin' } } });
   });
 
   /**
@@ -61,18 +61,5 @@ describe('Codex plugin', () => {
     const { body } = await skillRead(codexSkillPath('setup'));
 
     expect(body).toContain('codex plugin marketplace upgrade teamlib');
-  });
-
-  /**
-   * Pause turns teamlib-capture off in the Codex config and pauses capture on the server.
-   * Simulates: flow 10, step 8 (the pause command).
-   * @see build/test/TESTING.md#flow-10-codex
-   */
-  it('pauses capture in the Codex config and on the server', async () => {
-    const contract = await jsonRead<CaptureContract>(captureContractPath);
-    const { body } = await skillRead(codexSkillPath('pause'));
-    const steps = ['[plugins."teamlib-capture@teamlib"]', 'enabled = false', `\`${contract.tools.pause}\``];
-
-    expect(steps.filter((step) => !body.includes(step))).toEqual([]);
   });
 });

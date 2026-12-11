@@ -31,10 +31,9 @@ const providerArgs = (baseUrl: string): string[] => [
 ];
 
 /**
- * Plays Codex sessions with this repo's Codex plugins installed by the member's install line, at no cost: the pinned
+ * Plays Codex sessions with this repo's Codex plugin installed by the member's install line, at no cost: the pinned
  * CLI, a throwaway home, a local fake Responses API and the Teamlib stand-in in place of the `teamlib` server of a
- * copy of this repo. Each message is one new `codex exec` session; a pause step disables teamlib-capture in the
- * Codex config, as the pause command does, so the next session runs without it. Hooks run with
+ * copy of this repo. Each message is one new `codex exec` session. Hooks run with
  * `--dangerously-bypass-hook-trust`, the headless stand-in for the member trusting them once in /hooks. `env` adds
  * variables the hooks see, such as a checkpoint interval.
  * Used by: the Codex specs.
@@ -49,16 +48,16 @@ export async function codexSessionPlay(steps: SessionStep[], env: NodeJS.Process
   const runEnv = codexEnv(homeDir, env);
   const answers: string[] = [];
   try {
-    await writeFile(join(copyRoot, codexMcpConfigPath), JSON.stringify({ mcpServers: { teamlib: { url: standIn.url } } }));
+    // Only the URL changes: the built headers stay, so the stand-in sees what the server would.
+    const mcpConfigPath = join(copyRoot, codexMcpConfigPath);
+    const mcpConfig = JSON.parse(await readFile(mcpConfigPath, 'utf8')) as { mcpServers: { teamlib: { url: string } } };
+    mcpConfig.mcpServers.teamlib.url = standIn.url;
+    await writeFile(mcpConfigPath, JSON.stringify(mcpConfig));
     for (const command of codexInstallLine.split(' && ').filter((line) => !line.includes(' mcp login '))) {
       const args = command.split(' ').slice(1);
       await codexCliRun(args.map((arg) => (arg === 'Teamlib-AI/teamlib-mcp' ? copyRoot : arg)), runEnv);
     }
     for (const step of steps) {
-      if ('pause' in step) {
-        await capturePluginDisable(join(homeDir, '.codex', 'config.toml'));
-        continue;
-      }
       const args = ['exec', '--skip-git-repo-check', '--dangerously-bypass-hook-trust', '--json', ...providerArgs(model.baseUrl), step.message];
       const out = await codexCliRun(args, runEnv, homeDir);
       answers.push(...agentMessages(out));
@@ -70,20 +69,6 @@ export async function codexSessionPlay(steps: SessionStep[], env: NodeJS.Process
     await rm(copyRoot, { recursive: true, force: true });
     await rm(homeDir, { recursive: true, force: true });
   }
-}
-
-/**
- * Sets teamlib-capture to disabled in the Codex config, the way the pause command does.
- * Used by: codexSessionPlay.
- */
-async function capturePluginDisable(configPath: string): Promise<void> {
-  const config = await readFile(configPath, 'utf8');
-  const section = '[plugins."teamlib-capture@teamlib"]';
-  const start = config.indexOf(section);
-  if (start === -1) throw new Error(`${section} is not in the Codex config`);
-  const end = config.indexOf('\n[', start + section.length);
-  const rest = end === -1 ? '' : config.slice(end);
-  await writeFile(configPath, `${config.slice(0, start)}${section}\nenabled = false\n${rest}`);
 }
 
 /**

@@ -1,1 +1,1 @@
-- **Switches:** none beyond the capture hooks.
+- **Switches:** none.

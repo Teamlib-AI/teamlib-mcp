@@ -4,6 +4,8 @@
 export interface Connector {
   server: string;
   url: string;
+  /** The plain headers the plugins send, which name the plugin as the client so the server offers capture tools. */
+  pluginHeaders: Record<string, string>;
   displayName: string;
   description: string;
   privacy: string;
@@ -85,9 +87,7 @@ export interface ToolNameProblem {
 /** A platform with a folder in `platforms/`. */
 export type Platform =
   | 'claude'
-  | 'claude-capture'
   | 'codex'
-  | 'codex-capture'
   | 'codex-directory'
   | 'generic'
   | 'cursor'

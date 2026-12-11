@@ -8,7 +8,7 @@ description: Teamlib is the team's shared memory. Use it before answering about 
 Teamlib keeps two kinds of record for the member's organizations:
 
 - **Turns:** each member's message and the agent's final answer, word for word, captured by the
-  `{{capturePlugin}}` plugin while it is on. Raw, never edited, named by member, session and date. A session and its
+  Teamlib plugin's capture hooks where they run (Claude Code and Codex). Raw, never edited, named by member, session and date. A session and its
   turns belong to the member and sit in their default organization, in no library; the owner can give a session a
   project and labels.
 - **Entries:** the readable digest of the turns: named, versioned pieces of knowledge in libraries, such as a
@@ -80,5 +80,3 @@ Every few messages (15 unless the member changed it) a "Teamlib checkpoint" asks
 
 - Never store secrets, tokens or passwords in an entry; leave them out and say so.
 - Never copy anything from a private organization into a team organization unless the member confirms it.
-- Never call `{{tools.pause}}` or `{{tools.resume}}` on your own: pausing capture is the member's choice
-  ({{command.pause}}, {{command.resume}}).

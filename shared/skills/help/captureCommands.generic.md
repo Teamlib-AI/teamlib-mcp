@@ -1,1 +1,0 @@
-  - {{command.pause}} and {{command.resume}}: stop or restart capture.
