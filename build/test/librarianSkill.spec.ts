@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   captureContractPath,
+  claudeSignInSteps,
   codexSkillPath,
   genericSkillsPath,
   librarianSkillPath,
@@ -175,5 +176,28 @@ describe('librarian skill', () => {
     const named = [`\`${contract.tools.sessionAnnotate}\``, `\`${contract.tools.sessionList}\``, '`project`', '`label`'];
 
     expect(named.filter((part) => body.includes(part))).toEqual(named);
+  });
+
+  /**
+   * When the plugin's own tools are missing or not signed in, the librarian works with whichever Teamlib tools are
+   * present under their real names, such as a claude.ai Teamlib connector; with none at all it tells the member in
+   * one line how to sign in once, and does nothing else. The Codex and generic librarians say the same, each with
+   * its own sign-in (dogfood, 2026-12-10).
+   * Simulates: flow 8, variation A (the plugin's server is not signed in).
+   * @see build/test/TESTING.md#flow-8-librarian-skill
+   */
+  it('works with any Teamlib tools present, else asks for the one-time sign-in', async () => {
+    const read = async (path: string): Promise<string> => (await skillRead(path)).body;
+    const claude = await read(librarianSkillPath);
+    const codex = await read(codexSkillPath('librarian'));
+    const generic = await read(`${genericSkillsPath}/librarian/SKILL.md`);
+    const said = [
+      /whichever Teamlib tools[^.]*claude\.ai/i.test(claude),
+      claudeSignInSteps.every((step) => claude.includes(step)),
+      codex.includes('codex mcp login teamlib'),
+      [claude, codex, generic].every((body) => /no Teamlib tools[^.]*one line[^.]*sign-in[^.]*nothing else/i.test(body)),
+    ];
+
+    expect(said).toEqual([true, true, true, true]);
   });
 });

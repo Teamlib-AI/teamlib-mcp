@@ -1,6 +1,6 @@
 {
   "name": "teamlib",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Connects Codex to Teamlib, your team's shared library: recall before answering about past work, decisions and rules filed as entries, session notes at checkpoints, and setup, search, status and help commands.",
   "author": {
     "name": "Teamlib",

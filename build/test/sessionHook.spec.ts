@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { capturePluginPath, librarianSkillName } from './constants.ts';
+import { capturePluginPath, claudeSignInSteps, librarianSkillName } from './constants.ts';
 import { hookRun } from './hookRun.ts';
 import { ordersFind } from './ordersFind.ts';
 
@@ -84,5 +84,19 @@ describe('session-start note', () => {
     const { context } = await hookRun('SessionStart', { source: 'startup' });
 
     expect(ordersFind(context ?? 'Always fail while there is no context.')).toEqual([]);
+  });
+
+  /**
+   * Without the plugin's sign-in its tools do nothing, yet the member may have Teamlib another way, such as a
+   * claude.ai Teamlib connector: the context says those serve under their own names, and that with no Teamlib tools
+   * at all the one step is a line to the member about the plugin's one-time sign-in (dogfood, 2026-12-10).
+   * Simulates: flow 6, variation A (the plugin's server is not signed in, a claude.ai connector is).
+   * @see build/test/TESTING.md#flow-6-session-start-note
+   */
+  it('names other Teamlib tools and the one-time sign-in for when the plugin is not signed in', async () => {
+    const { context } = await hookRun('SessionStart', { source: 'startup' });
+    const said = [/claude\.ai/i.test(context ?? ''), /no Teamlib tools/i.test(context ?? ''), ...claudeSignInSteps.map((step) => context?.includes(step))];
+
+    expect(said).toEqual([true, true, ...claudeSignInSteps.map(() => true)]);
   });
 });

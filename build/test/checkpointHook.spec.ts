@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { captureContractPath, claudeManifestPath, toolListPath } from './constants.ts';
+import { captureContractPath, claudeManifestPath, claudeSignInSteps, toolListPath } from './constants.ts';
 import { hookPlaceMake, hookRun } from './hookRun.ts';
 import { jsonRead } from './jsonRead.ts';
 import type { CaptureContract, PluginManifest, ToolListSplit } from './types.ts';
@@ -101,5 +101,19 @@ describe('checkpoint hook', () => {
     const { stopAsk } = await hookRun('Stop', firstStop, { checkpoint: 'true', checkpoint_interval: '2' }, place);
 
     expect(stopAsk).toBeNull();
+  });
+
+  /**
+   * The checkpoint's ask works with whichever Teamlib tools the session has: a claude.ai Teamlib connector under its
+   * own names when the plugin's server is not signed in, and with none at all one line to the member about the
+   * plugin's one-time sign-in (dogfood, 2026-12-10: the ask named only the plugin's tools).
+   * Simulates: flow 7, variation B (the Nth Stop while the plugin's server is not signed in).
+   * @see build/test/TESTING.md#flow-7-checkpoint
+   */
+  it('works with other Teamlib tools, else asks for the one-time sign-in', async () => {
+    const { stopAsk } = await hookRun('Stop', firstStop, { checkpoint: 'true', checkpoint_interval: '1' });
+    const said = [/claude\.ai/i.test(stopAsk ?? ''), /no Teamlib tools/i.test(stopAsk ?? ''), ...claudeSignInSteps.map((step) => stopAsk?.includes(step))];
+
+    expect(said).toEqual([true, true, ...claudeSignInSteps.map(() => true)]);
   });
 });
