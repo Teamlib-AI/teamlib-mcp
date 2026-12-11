@@ -23,16 +23,17 @@ describe('Claude plugin', () => {
   });
 
   /**
-   * The plugin declares one remote MCP server, `teamlib`, of type http at the fixed public URL, with no headers:
-   * an Authorization header would switch OAuth off, and the plugin holds no secrets.
+   * The plugin declares one remote MCP server, `teamlib`, of type http at the fixed public URL, with one plain
+   * header that names the plugin as the client, so the server offers it the capture tools. No Authorization header:
+   * one would switch OAuth off, and the plugin holds no secrets.
    * Simulates: flow 1, step 4 (the first tool call goes to api.teamlib.ai and starts the OAuth sign-in).
    * @see build/test/TESTING.md#flow-1-install-claude
    * @see https://github.com/Teamlib-AI/teamlib/blob/main/docs/plans/2026-11-27-agent-plugin/PLAN.md#4-install-and-update-flow-claude
    */
-  it('connects to https://api.teamlib.ai/mcp over http, with no headers', async () => {
+  it('connects to https://api.teamlib.ai/mcp over http, as the plugin client', async () => {
     const mcpConfig = await jsonRead<Record<string, unknown>>(claudeMcpConfigPath);
 
-    expect(mcpConfig).toEqual({ teamlib: { type: 'http', url: mcpUrl } });
+    expect(mcpConfig).toEqual({ teamlib: { type: 'http', url: mcpUrl, headers: { 'X-Teamlib-Client': 'plugin' } } });
   });
 
   /**

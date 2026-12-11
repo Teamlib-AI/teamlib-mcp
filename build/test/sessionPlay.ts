@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -52,7 +52,11 @@ export async function sessionPlay(steps: SessionStep[], teamlibUp = true): Promi
   const env = claudeEnv(configDir, model.baseUrl);
 
   try {
-    await writeFile(join(copyRoot, 'platforms/claude/.mcp.json'), JSON.stringify({ teamlib: { type: 'http', url: standIn.url } }));
+    // Only the URL changes: the built headers stay, so the stand-in sees what the server would.
+    const mcpConfigPath = join(copyRoot, 'platforms/claude/.mcp.json');
+    const mcpConfig = JSON.parse(await readFile(mcpConfigPath, 'utf8')) as { teamlib: { url: string } };
+    mcpConfig.teamlib.url = standIn.url;
+    await writeFile(mcpConfigPath, JSON.stringify(mcpConfig));
     // The member's one install line, from the copy, and nothing else: capture runs from the install.
     await claudeCliRun([...claudeInstallLine.split(' ').slice(1, -1), copyRoot], env);
     const answers = await stepsPlay(steps, env, configDir);

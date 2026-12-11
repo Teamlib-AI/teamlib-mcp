@@ -1,7 +1,10 @@
 {
   "mcpServers": {
     "teamlib": {
-      "url": "https://api.teamlib.ai/mcp"
+      "url": "https://api.teamlib.ai/mcp",
+      "http_headers": {
+        "X-Teamlib-Client": "plugin"
+      }
     }
   }
 }

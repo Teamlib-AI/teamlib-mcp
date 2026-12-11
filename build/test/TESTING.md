@@ -29,7 +29,7 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
     |
     v
  [4] first tool call  ------------------>  .mcp.json: server "teamlib", type http,
-    |                                      https://api.teamlib.ai/mcp, no headers
+    |                                      https://api.teamlib.ai/mcp, X-Teamlib-Client: plugin
     |                                      -> 401, OAuth sign-in by the server
     v
  [5] "how do I connect Teamlib?"  ------>  skill teamlib:setup
@@ -49,7 +49,7 @@ design is Teamlib-AI/teamlib PR 250 (TMLIB-117), with the decisions of 2026-12-0
 | 2    | `installGuide.spec.ts`        | gives the Claude Code install line                          |
 | 2    | `installGuide.spec.ts`        | states no retention period or limit anywhere a member or agent reads |
 | 3    | `claudePlugin.spec.ts`        | passes claude plugin validate --strict                      |
-| 4    | `claudePlugin.spec.ts`        | connects to https://api.teamlib.ai/mcp over http, with no headers |
+| 4    | `claudePlugin.spec.ts`        | connects to https://api.teamlib.ai/mcp over http, as the plugin client |
 | 5    | `claudePlugin.spec.ts`        | ships the setup skill                                       |
 | A    | `secretsFind.spec.ts`         | finds no secret in the repo                                 |
 | A    | `secretsFind.spec.ts`         | finds an Authorization header in the MCP config             |
@@ -426,7 +426,7 @@ Codex CLI with a fake Responses API, so they cost nothing.
     |                            -> ./platforms/codex
  [2] one install line: marketplace add && plugin add teamlib && mcp login
     |                            installed and enabled; its hooks wait for trust
- [3] codex mcp login teamlib --> OAuth sign-in, right after install; .mcp.json: teamlib, no headers
+ [3] codex mcp login teamlib --> OAuth sign-in, right after install; .mcp.json: teamlib, X-Teamlib-Client: plugin
     v
  [4] session starts  ----------> SessionStart (teamlib): librarian context, agentTool + toolSessionId to the agent
     |                            commands are skills Codex never invokes on its own
@@ -446,7 +446,7 @@ Codex CLI with a fake Responses API, so they cost nothing.
 | 1    | `codexMarketplace.spec.ts` | lists the one plugin, teamlib, from its Codex platform folder             |
 | 2    | `codexMarketplace.spec.ts` | installs the one plugin, enabled, with the one install line               |
 | 2    | `installGuide.spec.ts`     | gives the Codex install line, with the sign-in right after                |
-| 3    | `codexPlugin.spec.ts`      | connects to https://api.teamlib.ai/mcp with no headers                    |
+| 3    | `codexPlugin.spec.ts`      | connects to https://api.teamlib.ai/mcp as the plugin client               |
 | 4    | `codexSession.spec.ts`     | gives the agent the librarian context, the agent tool and the session id                  |
 | 4    | `codexPlugin.spec.ts`      | keeps every command but setup out of implicit invocation                  |
 | 3, 5 | `codexPlugin.spec.ts`      | tells the member to sign in right after install and to trust the hooks once |
@@ -566,3 +566,12 @@ Engineering decisions (Vitali, 2026-12-08: test lists are ours), recorded here a
   server URL and the generic skills; it asks nothing. The new `working-with-entries` skill lists the hidden tools
   `run_tool` runs, generated from the mirror. A served tool counts as reached in the tool-name check whatever phase
   the plan gives it.
+- 2026-12-11, coordinator (Teamlib-AI/teamlib PR 292): the server offers `save_turn` and the other capture tools only
+  to requests with the header `X-Teamlib-Client: plugin`. Both plugins send it (`shared/connector.json`,
+  `pluginHeaders`; Claude `headers`, Codex `http_headers`); it is plain, not a credential, and OAuth is unchanged.
+  `platforms/codex-directory` has no hooks, so it sends none. The session tests keep the built headers and swap only
+  the URL, so the stand-in sees what the server would.
+- 2026-12-11, flaky Codex capture test (TMLIB-146): every Codex start syncs OpenAI's curated plugins in the
+  background with `git`, and `codex exec` exits without waiting for it. The orphaned `git` went on writing into the
+  throwaway Codex home while the test removed it (`ENOTEMPTY`), about one full run in eight. `codexCliRun` now runs
+  Codex in its own process group and ends the group before it returns; no retry.

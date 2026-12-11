@@ -12,6 +12,8 @@ Claude versions only, in the words members see. Released as `claude-vX.Y.Z` tags
   removed (`claude plugin uninstall teamlib@teamlib`).
 - The `teamlib:working-with-entries` skill lists every Teamlib tool that runs through `run_tool`, with what it does
   and its arguments, so the agent runs it straight away instead of searching for it first.
+- The plugin tells Teamlib it is the plugin (header `X-Teamlib-Client: plugin`, no credential), so Teamlib offers it
+  the tools that save each turn. Sign-in is unchanged.
 
 ## 0.4.1 (not released)
 

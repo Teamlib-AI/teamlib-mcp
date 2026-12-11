@@ -19,7 +19,7 @@ import type { Host, PlatformBuild } from './types.ts';
 export async function pluginBuild(repoRoot: string, host: Host): Promise<PlatformBuild> {
   const { folder, generatedRoots } = hosts[host];
   const connector = await connectorRead(repoRoot);
-  const files = new Map<string, string>([[`${folder}/.mcp.json`, mcpConfig(host, connector.server, connector.url)]]);
+  const files = new Map<string, string>([[`${folder}/.mcp.json`, mcpConfig(host, connector.server, connector.url, connector.pluginHeaders)]]);
   for (const [path, content] of await skillsBuild(repoRoot, host, await skillValues(repoRoot, host))) {
     files.set(`${folder}/skills/${path}`, content);
     if (host === 'codex' && /^disable-model-invocation: true$/m.test(content)) {

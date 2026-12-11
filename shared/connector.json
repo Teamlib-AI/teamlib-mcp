@@ -1,7 +1,10 @@
 {
   "server": "teamlib",
   "url": "https://api.teamlib.ai/mcp",
+  "pluginHeaders": {
+    "X-Teamlib-Client": "plugin"
+  },
   "displayName": "Teamlib",
   "description": "Teamlib keeps your team's decisions, rules, preferences and how-tos as entries in shared libraries, so every member's agent can find them and file new ones.",
-  "privacy": "Teamlib receives only what is sent to it: the tool calls the agent makes, such as the entry being filed or the search being run, and, while capture is on, each message the member sends and the agent's final answer. Sign-in is OAuth through the server; nothing on the machine holds a Teamlib token, key or header."
+  "privacy": "Teamlib receives only what is sent to it: the tool calls the agent makes, such as the entry being filed or the search being run, and, while capture is on, each message the member sends and the agent's final answer. Sign-in is OAuth through the server; nothing on the machine holds a Teamlib token or key."
 }

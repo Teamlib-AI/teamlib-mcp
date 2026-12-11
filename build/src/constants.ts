@@ -3,7 +3,7 @@
 /** Where the hand-written shared sources live, repo-relative. */
 export const sharedPath = 'shared';
 
-/** The shared connector: server name, URL, display name, description, privacy line. */
+/** The shared connector: server name, URL, plugin headers, display name, description, privacy line. */
 export const connectorPath = 'shared/connector.json';
 
 /** The shared skills, one folder per skill, each with a platform-neutral `SKILL.md`. */
@@ -153,8 +153,11 @@ export const secretPatterns = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
 ];
 
-/** JSON keys that carry credentials. A plugin's MCP config has no `headers` at all: one would switch OAuth off. */
-export const secretJsonKeys = /^(?:headers|authorization|api[-_]?key|x-api-key|access[-_]?token|token|secret|password)$/i;
+/**
+ * JSON keys that carry credentials. An MCP config may send plain headers, such as the one naming the plugin as the
+ * client, but never an Authorization header: one would switch OAuth off.
+ */
+export const secretJsonKeys = /^(?:authorization|api[-_]?key|x-api-key|access[-_]?token|token|secret|password)$/i;
 
 /** Every platform with a folder in `platforms/`. */
 export const platforms = ['claude', 'codex', 'codex-directory', 'generic', 'cursor', 'chatgpt', 'gemini'] as const;

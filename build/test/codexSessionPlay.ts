@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -48,7 +48,11 @@ export async function codexSessionPlay(steps: SessionStep[], env: NodeJS.Process
   const runEnv = codexEnv(homeDir, env);
   const answers: string[] = [];
   try {
-    await writeFile(join(copyRoot, codexMcpConfigPath), JSON.stringify({ mcpServers: { teamlib: { url: standIn.url } } }));
+    // Only the URL changes: the built headers stay, so the stand-in sees what the server would.
+    const mcpConfigPath = join(copyRoot, codexMcpConfigPath);
+    const mcpConfig = JSON.parse(await readFile(mcpConfigPath, 'utf8')) as { mcpServers: { teamlib: { url: string } } };
+    mcpConfig.mcpServers.teamlib.url = standIn.url;
+    await writeFile(mcpConfigPath, JSON.stringify(mcpConfig));
     for (const command of codexInstallLine.split(' && ').filter((line) => !line.includes(' mcp login '))) {
       const args = command.split(' ').slice(1);
       await codexCliRun(args.map((arg) => (arg === 'Teamlib-AI/teamlib-mcp' ? copyRoot : arg)), runEnv);

@@ -12,14 +12,15 @@ import { skillRead } from './skillRead.ts';
 
 describe('Codex plugin', () => {
   /**
-   * The plugin's server is Teamlib's remote endpoint with no header, so Codex signs the member in with OAuth.
+   * The plugin's server is Teamlib's remote endpoint, so Codex signs the member in with OAuth, with one plain header
+   * that names the plugin as the client, so the server offers it the capture tools.
    * Simulates: flow 10, step 3 (sign-in).
    * @see build/test/TESTING.md#flow-10-codex
    */
-  it('connects to https://api.teamlib.ai/mcp with no headers', async () => {
+  it('connects to https://api.teamlib.ai/mcp as the plugin client', async () => {
     const config = await jsonRead<{ mcpServers: Record<string, Record<string, unknown>> }>(codexMcpConfigPath);
 
-    expect(config.mcpServers).toEqual({ teamlib: { url: mcpUrl } });
+    expect(config.mcpServers).toEqual({ teamlib: { url: mcpUrl, http_headers: { 'X-Teamlib-Client': 'plugin' } } });
   });
 
   /**
