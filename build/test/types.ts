@@ -26,7 +26,7 @@ export interface CanonicalTool {
   inputSchema?: JsonSchema;
   outputSchema?: JsonSchema;
   annotations?: Record<string, unknown>;
-  /** Left out of tools/list; still run by its name through `run_tool`. */
+  /** Left out of tools/list; still run by its name through `exec_read_tool` or `exec_write_tool`. */
   hidden?: true;
 }
 
@@ -44,7 +44,7 @@ export interface ServedTool {
   inputSchema: JsonSchema;
   outputSchema?: JsonSchema;
   annotations?: Record<string, unknown>;
-  /** Left out of tools/list; still run by its name through `run_tool`. */
+  /** Left out of tools/list; still run by its name through `exec_read_tool` or `exec_write_tool`. */
   hidden?: true;
 }
 
@@ -61,7 +61,7 @@ export interface ToolNameProblem {
   tool: string;
   /**
    * `unknown`: not in the canonical list. `phase-not-reached`: in it, but after the phase the plugin targets.
-   * `hidden-without-run`: a tool Teamlib does not list, named in a text that never says `run_tool`.
+   * `hidden-without-run`: a tool Teamlib does not list, named in a text that never names its runner.
    */
   problem: 'unknown' | 'phase-not-reached' | 'hidden-without-run';
 }
@@ -211,7 +211,7 @@ export interface CaptureContract {
     turnRead: string;
     link: string;
   };
-  /** What each hidden capture tool takes, for the skills that run it through `run_tool`. */
+  /** What each hidden capture tool takes, for the skills that run it through a runner. */
   toolArguments: Record<string, string>;
   searchKinds: string[];
 }
@@ -219,7 +219,8 @@ export interface CaptureContract {
 /** The split of Teamlib's tools in shared/toolList.json, as far as the tests read it. */
 export interface ToolListSplit {
   loaded: string[];
-  run: string;
+  runRead: string;
+  runWrite: string;
   facts: string;
 }
 

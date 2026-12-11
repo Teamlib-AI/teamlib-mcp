@@ -39,15 +39,17 @@ export const liveToolNames = [
 export const claudeHooksPath = 'platforms/claude/hooks/hooks.json';
 
 /**
- * The thirty-four tools Teamlib-AI/teamlib serves at `/mcp` once the lean MCP stack is in (PR 291's head,
- * 2026-12-10), sorted: the six it lists (`search`, `read_entry`, `write_entry`, `save_turn`, `find_tools`,
- * `run_tool`) and the twenty-eight it hides, which still run by name through `run_tool`: the capture tools,
- * `write_facts` and every other tool.
+ * The thirty-five tools Teamlib-AI/teamlib serves the plugin at `/mcp` once PR 292 is in (2026-12-11), sorted: the
+ * seven it lists (`search`, `read_entry`, `write_entry`, `save_turn`, `find_tools`, `exec_read_tool`,
+ * `exec_write_tool`) and the twenty-eight it hides, which still run by name through `exec_read_tool` (those that only
+ * read) or `exec_write_tool`: the capture tools, `write_facts` and every other tool.
  */
 export const servedToolNames = [
   'annotate_session',
   'archive_entry',
   'create_library',
+  'exec_read_tool',
+  'exec_write_tool',
   'find_tools',
   'link_entries',
   'link_entry_to_turns',
@@ -72,7 +74,6 @@ export const servedToolNames = [
   'rename_library',
   'restore_entry_version',
   'resume_capture',
-  'run_tool',
   'save_turn',
   'search',
   'unlink_entries',
@@ -102,7 +103,7 @@ export const captureContractPath = 'shared/capture.json';
 /** How a Claude Code member signs the plugin's server in, once: the steps the texts name when no Teamlib tool works. */
 export const claudeSignInSteps = ['/mcp', 'plugin:teamlib:teamlib', 'Authenticate'];
 
-/** Which Teamlib tools the server lists and which an agent reaches through run_tool. */
+/** Which Teamlib tools the server lists and which an agent reaches through the two runners. */
 export const toolListPath = 'shared/toolList.json';
 
 /** The generated skills, by name; Claude shows each as teamlib:<name> and offers it as /teamlib:<name>. */

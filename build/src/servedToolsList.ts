@@ -18,7 +18,7 @@ interface McpClient {
 interface ServerModules {
   Client: new (info: { name: string; version: string }) => McpClient;
   InMemoryTransport: { createLinkedPair: () => [unknown, unknown] };
-  apiServerCreate: (context: { pool: undefined; userId: string }) => ListableServer;
+  apiServerCreate: (context: { pool: undefined; userId: string }, client: 'plugin') => ListableServer;
 }
 
 // The SDK is loaded from the checkout's own dependencies, so the client speaks the server's SDK version.
@@ -45,7 +45,9 @@ async function serverModulesLoad(checkoutRoot: string): Promise<ServerModules> {
  */
 export async function servedToolsList(checkoutRoot: string): Promise<ServedToolList> {
   const modules = await serverModulesLoad(checkoutRoot);
-  const listed = await toolsListRead(modules, modules.apiServerCreate({ pool: undefined, userId: '' }));
+  // The plugin's own view: the server shows save_turn and the capture tools only to the plugin client (an older
+  // server ignores the argument).
+  const listed = await toolsListRead(modules, modules.apiServerCreate({ pool: undefined, userId: '' }, 'plugin'));
   const all = await allToolsServerCreate(checkoutRoot);
   if (all === null) return listed;
   // Teamlib hides most tools from tools/list (tool discovery); they still run by name through run_tool. The same
@@ -54,7 +56,22 @@ export async function servedToolsList(checkoutRoot: string): Promise<ServedToolL
   const hidden = (await toolsListRead(modules, all)).tools
     .filter((tool) => !listedNames.has(tool.name))
     .map((tool): ServedTool => ({ ...tool, hidden: true }));
-  return { instructions: listed.instructions, tools: [...listed.tools, ...hidden] };
+  const directory = await directoryToolNamesRead(checkoutRoot);
+  const tools = [...listed.tools, ...hidden].map((tool): ServedTool =>
+    directory === null || directory.has(tool.name) ? tool : { ...tool, pluginOnly: true },
+  );
+  return { instructions: listed.instructions, tools };
+}
+
+/**
+ * The names of the tools a connection without the plugin's client header gets, or null for a checkout that serves
+ * every connection the same tools.
+ */
+async function directoryToolNamesRead(checkoutRoot: string): Promise<Set<string> | null> {
+  const path = join(checkoutRoot, toolListSource.directoryToolsModulePath);
+  if (!(await access(path).then(() => true, () => false))) return null;
+  const module = (await import(pathToFileURL(path).href)) as { apiToolsDirectory: readonly { name: string }[] };
+  return new Set(module.apiToolsDirectory.map((tool) => tool.name));
 }
 
 /** A server, as the listing connects to it. */

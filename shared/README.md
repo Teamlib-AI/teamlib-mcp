@@ -11,9 +11,9 @@ the live MCP server's own tool list. After a change, run `pnpm build` and commit
 | `skills/setup/` | the `setup` skill: sign in, check with a real read, capture organization, capture disclosure, global block, updates; `*.claude.md` fragments hold Claude-only wording | written |
 | `skills/librarian/` | the librarian: recall over entries and turns, filing with facts and links to turns, checkpoints, archive only when asked | written |
 | `skills/search`, `status`, `help` | the member's commands | written |
-| `skills/working-with-entries/` | every tool `run_tool` runs, with its arguments; the list is built from `tools.json` | written |
+| `skills/working-with-entries/` | every tool the two runners run, with its runner and arguments; the list is built from `tools.json` (without the capture tools where there is no plugin header) | written |
 | `hooks/` | hook texts (`texts.json`) and the POSIX shell hook scripts: session-start note, checkpoint, session end; the capture hooks are built from `capture.json` | written |
-| `toolList.json` | which tools Teamlib lists (the rest are hidden) and `find_tools` / `run_tool`, which reach the hidden ones; skills and hook texts say to use them | written, assumed until the server serves it (PR 273) |
+| `toolList.json` | which tools Teamlib lists (the rest are hidden) and `find_tools` / `exec_read_tool` / `exec_write_tool`, which reach the hidden ones; skills and hook texts say to use them | written, from Teamlib-AI/teamlib PR 292, not deployed yet |
 | `tools.json` | the mirrored tool list: name, phase, when-to-call sentence; for served tools also the server's title, description, schemas and annotations, and the server's instructions; never edited by hand | mirrored |
 
 Design: [TMLIB-80 plan, section 2](https://github.com/Teamlib-AI/teamlib/pull/44).

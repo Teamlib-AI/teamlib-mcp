@@ -56,7 +56,7 @@ describe('librarian skill', () => {
    * For every listed tool it names, the skill says when to call it in the server's own words (the first sentence of
    * the description the mirror took from tools/list), so the agent hears one message from both. A hidden tool's
    * description reaches the agent only through find_tools, so the skill's own words carry it (lean MCP design), as
-   * do the shared note's words for `find_tools` and `run_tool` themselves.
+   * do the shared note's words for `find_tools` and the runners themselves.
    * Simulates: flow 8, step 2 (tool descriptions and skill agree).
    * @see build/test/TESTING.md#flow-8-librarian-skill
    */
@@ -65,7 +65,7 @@ describe('librarian skill', () => {
     const mirror = JSON.parse(await readFile(join(repoRoot, toolMirrorPath), 'utf8')) as { tools: CanonicalTool[] };
     const toolList = await jsonRead<ToolListSplit & { find: string }>(toolListPath);
     const quoted = (tool: CanonicalTool): boolean =>
-      tool.description !== undefined && tool.hidden !== true && ![toolList.find, toolList.run].includes(tool.name);
+      tool.description !== undefined && tool.hidden !== true && ![toolList.find, toolList.runRead, toolList.runWrite].includes(tool.name);
     const named = mirror.tools.filter((tool) => quoted(tool) && body.includes(`\`${tool.name}\``));
     const missing = named.filter((tool) => !body.includes(tool.when)).map((tool) => tool.name);
 
@@ -110,8 +110,8 @@ describe('librarian skill', () => {
 
   /**
    * The agent sends the dated facts an entry states, so the server's own extraction only fills gaps (Vitali,
-   * 2026-12-09): first `write_entry`, then the hidden `write_facts` for that entry through `run_tool` (lean MCP
-   * design, PR 273). A Teamlib without `write_facts` still takes them as `facts` on `write_entry`. The Claude, Codex
+   * 2026-12-09): first `write_entry`, then the hidden `write_facts` for that entry through `exec_write_tool` (lean MCP
+   * design, PRs 273 and 292). A Teamlib without `write_facts` still takes them as `facts` on `write_entry`. The Claude, Codex
    * and generic librarians say the same.
    * Simulates: flow 8, step 3 (the librarian files "we deploy on Tuesdays from now on").
    * @see build/test/TESTING.md#flow-8-librarian-skill
@@ -120,7 +120,7 @@ describe('librarian skill', () => {
     const toolList = await jsonRead<ToolListSplit>(toolListPath);
     const paths = [librarianSkillPath, codexSkillPath('librarian'), `${genericSkillsPath}/librarian/SKILL.md`];
     const bodies = await Promise.all(paths.map(async (path) => (await skillRead(path)).body));
-    const thenFacts = new RegExp(`\`write_entry\`[^.]*\`${toolList.facts}\`[^.]*\`${toolList.run}\``);
+    const thenFacts = new RegExp(`\`write_entry\`[^.]*\`${toolList.facts}\`[^.]*\`${toolList.runWrite}\``);
     const fallback = new RegExp(`without \`${toolList.facts}\`[^.]*\`facts\`[^.]*\`write_entry\``);
 
     expect(bodies.map((body) => [thenFacts.test(body), fallback.test(body)])).toEqual(paths.map(() => [true, true]));

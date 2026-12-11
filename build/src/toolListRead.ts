@@ -5,7 +5,7 @@ import { toolListPath } from './constants.ts';
 import type { ToolList } from './types.ts';
 
 /**
- * Reads which tools Teamlib lists and the find and run tools that reach the hidden rest.
+ * Reads which tools Teamlib lists and the find tool and two runners that reach the hidden rest.
  * Used by: toolNamesCheck and hookValues (flows 3 and 6).
  * @see build/test/TESTING.md#flow-3-tool-names
  */

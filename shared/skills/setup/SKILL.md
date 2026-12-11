@@ -46,9 +46,9 @@ If either call fails, go to step 8.
 Captured sessions go to the member's default organization, the same on every machine; it is the capture
 organization. Nothing here picks another one.
 
-1. Run `{{tools.status}}` through `{{tools.run}}` and note whether `captureOn` is false. If `{{tools.run}}` is not
-   in your tool list, this part is not available yet: tell the member that Teamlib cannot show capture's state on
-   its server from the agent yet, and go on.
+1. Run `{{tools.status}}` through `{{tools.runRead}}` and note whether `captureOn` is false. When there is no
+   `{{tools.runRead}}` in your tool list, or it does not know the tool, this part is not available yet: tell the
+   member that Teamlib cannot show capture's state on its server from the agent yet, and go on.
 2. From step 3's `list_organizations`, name the default organization (`defaultOrgId`) with its kind (private or
    team): "Your sessions go to <default organization>, your default organization."
 3. With more than one organization, say how to change it: the member makes another organization their default in

@@ -13,7 +13,7 @@ Install: [INSTALL.md](../../INSTALL.md). Remove: `claude plugin uninstall teamli
 | --- | --- |
 | MCP server `teamlib` | Remote, type http, `https://api.teamlib.ai/mcp`. Sign-in is OAuth through the server: no token, key or header in the plugin. Its tools appear as `mcp__plugin_teamlib_teamlib__<tool>`. |
 | Skill `teamlib:librarian` | Used by the agent: search entries and captured conversations before answering about past work; file decisions, rules and session notes as entries with their facts and links to the conversation; archive only when asked. |
-| Skill `teamlib:working-with-entries` | Used by the agent: every Teamlib tool that runs through `run_tool`, with what it does and its arguments. |
+| Skill `teamlib:working-with-entries` | Used by the agent: every Teamlib tool that runs through `exec_read_tool` or `exec_write_tool`, with its runner, what it does and its arguments. |
 | Commands | `/teamlib:setup`, `/teamlib:search`, `/teamlib:status`, `/teamlib:help`. |
 | Hook at session start | After start, resume, `/clear` and compaction: tells the agent where Teamlib's rules are and this session's id, and tells you that capture is on and whether checkpoints are on. |
 | Capture hooks | Two MCP-tool hooks: your message when you send it, the agent's final answer when the turn ends, each sent to `save_turn` on the plugin's own server. |
