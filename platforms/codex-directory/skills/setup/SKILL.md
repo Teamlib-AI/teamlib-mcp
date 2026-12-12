@@ -7,8 +7,8 @@ description: Set up Teamlib, or check that it still works. Use when the member a
 
 # Set up Teamlib
 
-Teamlib keeps your team's decisions, rules, preferences and how-tos as entries in shared libraries, so every member's agent can find them and file new ones. This skill signs the member in, checks the sign-in, names the organization their sessions
-go to, says what capture sends (it is on from the install), and offers two small extras. Teamlib itself is a remote MCP
+Teamlib keeps your team's decisions, rules, preferences and how-tos as entries in shared libraries, so every member's agent can find them and file new ones. This skill signs the member in, checks the sign-in, names the organization new entries
+go to, and offers two small extras. Teamlib itself is a remote MCP
 server at `https://api.teamlib.ai/mcp`.
 
 **Safe to run again.** Every step first looks at what is already there and changes only what is missing. Never
@@ -16,7 +16,8 @@ reinstall, reconfigure or ask again about something that already works or was al
 
 Call a Teamlib tool named here directly when it is in your tool list. Teamlib keeps the rest hidden (it lists only its everyday tools, such as `search`, `read_entry` and `write_entry`): run a hidden one with its `name` and `arguments` through `exec_read_tool` when it only reads or `exec_write_tool` when it changes data (the working-with-entries skill lists each hidden tool with its arguments and runner), and ask `find_tools` in plain words for its inputs or for a tool not named here; its answer names the runner as `runWith`. If neither the tool nor its runner is in your tool list, or the runner does not know the tool, Teamlib does not offer it here yet: tell the member plainly that this part is not available yet, skip it, and go on with the rest.
 
-Teamlib receives only what is sent to it: the tool calls the agent makes, such as the entry being filed or the search being run, and, while capture is on, each message the member sends and the agent's final answer. Sign-in is OAuth through the server; nothing on the machine holds a Teamlib token or key.
+Teamlib receives only what is sent to it: the tool calls the agent makes, such as the entry being filed or the search
+being run. Sign-in is OAuth through the server; nothing on the machine holds a Teamlib token or key.
 
 ## 1. Look before changing anything
 
@@ -45,37 +46,16 @@ A working connection is an answer from Teamlib, not an installed plugin.
 
 If either call fails, go to step 8.
 
-## 4. The capture organization
+## 4. Where entries go
 
-Captured sessions go to the member's default organization, the same on every machine; it is the capture
-organization. Nothing here picks another one.
+From step 3's `list_organizations`, name the default organization (`defaultOrgId`) with its kind (private or team):
+"New entries go to <default organization>, your default organization." With more than one organization, say that
+the member makes another one their default in the Teamlib web app. There is no tool for it in the agent yet.
 
-1. Run `read_capture_status` through `exec_read_tool` and note whether `captureOn` is false. When there is no
-   `exec_read_tool` in your tool list, or it does not know the tool, this part is not available yet: tell the
-   member that Teamlib cannot show capture's state on its server from the agent yet, and go on.
-2. From step 3's `list_organizations`, name the default organization (`defaultOrgId`) with its kind (private or
-   team): "Your sessions go to <default organization>, your default organization."
-3. With more than one organization, say how to change it: the member makes another organization their default in
-   the Teamlib web app; capture follows from their next new session. There is no tool for it in the agent yet.
-4. If `captureOn` is false, owners or admins of that organization switched capture off for all of it: say so, and
-   that nothing is kept there until they switch it back on or the member makes another organization their
-   default.
+## 5. What Teamlib receives
 
-## 5. Capture: say what it sends
-
-Capture is part of the plugin and on from the install: there is nothing to switch on and nothing to ask. Tell the
-member plainly, in your own short words:
-
-> Capture is on: each message you send and the agent's final answer go to Teamlib word for word, into
-> <capture organization>. Every member of <capture organization> can read them, search them and see that they
-> are yours. The working folder's path is sent too, so the project can be named, and only the last folder name is
-> kept. Tool calls and their output, thinking, the agent's in-between text, sub-agents and attachments are not
-> sent. Owners and admins of <capture organization> can switch capture off for the whole organization. See its
-> state with $teamlib:status; it stops only when Teamlib is removed (`codex plugin remove teamlib@teamlib`).
-
-This package cannot capture: the plugin directory takes no hooks. Skip the disclosure above, tell the member
-that capture is not part of this package, and that it comes with the Teamlib plugin of the Teamlib-AI/teamlib-mcp
-marketplace (its INSTALL.md).
+Teamlib receives only the tool calls the agent makes, such as the entry being filed or the search being run: tell the
+member so in one line. Nothing else from the conversation is sent.
 
 ## 6. Offer the global instructions block
 
@@ -117,11 +97,9 @@ In Codex:
 
 - **Tools missing after install:** check `codex plugin list`, then start a new session.
 - **Sign-in again and again:** run `codex mcp logout teamlib`, then `codex mcp login teamlib`.
-- **Hooks that never run:** Codex runs a plugin hook only after the member trusts it in `/hooks` (Settings, Hooks
-  in the desktop app), and again after an update changes it.
 
 ## 9. Report
 
-Tell the member in a few lines: signed in as whom, the capture organization, whether capture is on, whether the
+Tell the member in a few lines: signed in as whom, where new entries go, whether the
 global block and auto-update are on, and anything still to fix. Never print a token, a cookie or a sign-in link that
 carries one.

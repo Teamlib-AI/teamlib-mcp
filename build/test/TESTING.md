@@ -486,7 +486,7 @@ For any other app (the Claude app, ChatGPT, Cursor and the rest): the agent adds
 | 3    | `genericSkills.spec.ts`  | ships the librarian and working-with-entries, with plain tool names |
 | 1, 3 | `installGuide.spec.ts`   | tells a chat agent that personal plans work and the install is done without the skills |
 | 4    | `genericSkills.spec.ts`  | lists the hidden tools without the capture tools, each with its runner |
-| 4    | `genericSkills.spec.ts`  | says nothing of capture, checkpoints or hooks, and names no plugin-only tool |
+| 4    | `genericSkills.spec.ts`  | says nothing of capture, checkpoints or hooks, and names no plugin-only tool (generic and Codex directory) |
 | 5    | `genericSkills.spec.ts`  | keeps each skill uploadable: a name and a short description, nothing else |
 | 5    | `genericSkills.spec.ts`  | zips each skill in its own folder, and bundles the zips |
 | 5    | `installGuide.spec.ts`   | links the skills download that the skills workflow publishes |

@@ -11,11 +11,14 @@ import { jsonRead } from './jsonRead.ts';
 // Flow 11 (generic skills): TESTING.md#flow-11-generic-skills. Any other app (the Claude app, ChatGPT, Cursor and
 // the rest) adds the server itself and then these skills, which INSTALL.md links. They are built.
 
-/** Each generic skill's name and its SKILL.md, as the agent or the person installs them. */
-const genericSkillsRead = async (): Promise<[string, string][]> => {
-  const names = (await readdir(join(repoRoot, genericSkillsPath))).toSorted();
-  return Promise.all(names.map(async (name) => [name, await readFile(join(repoRoot, genericSkillsPath, name, 'SKILL.md'), 'utf8')] as [string, string]));
+/** Each skill's name and its SKILL.md in a built skills folder, as the agent or the person installs them. */
+const skillsRead = async (skillsPath: string): Promise<[string, string][]> => {
+  const names = (await readdir(join(repoRoot, skillsPath))).toSorted();
+  return Promise.all(names.map(async (name) => [name, await readFile(join(repoRoot, skillsPath, name, 'SKILL.md'), 'utf8')] as [string, string]));
 };
+
+/** The generic skills, as a chat app's agent or the person installs them. */
+const genericSkillsRead = (): Promise<[string, string][]> => skillsRead(genericSkillsPath);
 
 describe('generic skills', () => {
   /**
@@ -49,17 +52,18 @@ describe('generic skills', () => {
   });
 
   /**
-   * A chat app runs no hooks and Teamlib serves it no capture tools (server PR 292), so its skills say nothing of
-   * capture, checkpoints or hooks and name no tool only the plugin is served: a chat agent never reports them as
-   * missing (founder's ChatGPT test, 2026-12-11, TMLIB-146).
-   * Simulates: flow 11, step 4 (the member asks the status or help skill in a chat app).
+   * A chat app and the Codex plugin directory package run no hooks, and Teamlib serves them no capture tools (server
+   * PR 292: no plugin client header), so their skills say nothing of capture, checkpoints or hooks and name no tool
+   * only the plugin is served: the agent never reports them as missing (founder's ChatGPT test, 2026-12-11,
+   * TMLIB-146). The Claude and Codex plugins keep theirs.
+   * Simulates: flow 11, step 4 (the member asks the status or help skill in a chat app or the directory package).
    * @see build/test/TESTING.md#flow-11-generic-skills
    */
-  it('says nothing of capture, checkpoints or hooks, and names no plugin-only tool', async () => {
+  it.each([genericSkillsPath, 'platforms/codex-directory/skills'])('%s says nothing of capture, checkpoints or hooks, and names no plugin-only tool', async (skillsPath) => {
     const pluginOnly = (await jsonRead<{ tools: { name: string; pluginOnly?: boolean }[] }>(toolMirrorPath)).tools
       .filter((tool) => tool.pluginOnly === true)
       .map((tool) => tool.name);
-    const mentions = (await genericSkillsRead()).flatMap(([name, text]) =>
+    const mentions = (await skillsRead(skillsPath)).flatMap(([name, text]) =>
       [...text.matchAll(/captur\w*|checkpoints?|hooks?/gi)].map((match) => `${name}: ${match[0]}`).concat(pluginOnly.filter((tool) => text.includes(tool)).map((tool) => `${name}: ${tool}`)),
     );
 
