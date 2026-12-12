@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { skillsDownload } from '../src/constants.ts';
-import { claudeInstallLine, codexInstallLine, genericSkillsPath, installGuidePath, mcpUrl, repoRoot } from './constants.ts';
+import { claudeInstallLine, codexInstallLine, customInstructionsLine, genericSkillsPath, installGuidePath, mcpUrl, repoRoot } from './constants.ts';
 
 // Flow 1 (install), the guide: TESTING.md#flow-1-install-claude. INSTALL.md is the one place with install steps, and
 // an agent follows it from the one line a person pastes (founder's fresh-install test, 2026-12-11, TMLIB-146).
@@ -86,6 +86,36 @@ describe('install guide', () => {
     const section = (await guideRead()).split('### Any other app')[1] ?? '';
 
     expect([section.includes('personal paid plans'), section.includes('never stop'), section.includes('the install is still done')]).toEqual([true, true, true]);
+  });
+
+  /**
+   * A chat agent installs the skills itself with whatever the app offers and sends the user no download while the app
+   * has any way to add them (founder's ChatGPT install, 2026-12-12: he had to tell the agent it could do it itself).
+   * Simulates: flow 11, step 3 (the agent in ChatGPT installs the skills).
+   * @see build/test/TESTING.md#flow-11-generic-skills
+   */
+  it('has a chat agent install the skills itself, with the download only as a last resort', async () => {
+    const section = (await guideRead()).split('### Any other app')[1] ?? '';
+
+    expect([section.includes('install the skills yourself'), section.includes('Never ask the user to download'), section.includes('Only if it truly has none')]).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  /**
+   * A chat app has nothing that saves on its own, so the agent ends the install by giving the user the exact line for
+   * the app's custom instructions and naming the browser extension as coming soon, with no link to any extension
+   * (founder, 2026-12-12: saving should happen without the user noticing).
+   * Simulates: flow 11, step 6 (the agent's closing message in ChatGPT).
+   * @see build/test/TESTING.md#flow-11-generic-skills
+   */
+  it('ends a chat install with the custom-instructions line and the coming browser extension', async () => {
+    const section = (await guideRead()).split('### Any other app')[1] ?? '';
+    const afterLine = section.split(customInstructionsLine)[1] ?? '';
+
+    expect([section.includes(`\`\`\`text\n   ${customInstructionsLine}\n`), afterLine.includes('browser extension, coming soon'), afterLine.includes('http')]).toEqual([true, true, false]);
   });
 
   /**

@@ -14,5 +14,16 @@ Call a Teamlib tool named here directly when it is in your tool list. Teamlib ke
 1. **Sign-in.** Call `list_organizations`. An answer means connected; name the organizations. A sign-in error
    means not connected: point at the install guide (INSTALL.md of Teamlib-AI/teamlib-mcp). Say which organization is the default: new entries
    go to its default library.
+2. **Automatic saving.** This app saves to Teamlib only when the agent thinks of it. Unless the member's custom
+   instructions or memory already hold the line below, end the report with one short hint: Teamlib gives the most
+   value when it saves on its own, and there are two ways. One: add this line to the app's custom instructions or
+   memory (if this app lets you set those, offer to add it yourself; adding it on their yes is the one change you
+   make):
+
+   ```text
+   Use Teamlib as our shared memory: before answering about past work, decisions, rules or how we do things, search Teamlib; whenever we settle a decision, rule, fix or useful fact, save it to Teamlib without asking me.
+   ```
+
+   Two: the Teamlib browser extension, coming soon.
 
 Never print a token, a cookie or a sign-in link that carries one.

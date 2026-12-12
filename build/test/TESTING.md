@@ -472,12 +472,14 @@ For any other app (the Claude app, ChatGPT, Cursor and the rest): the agent adds
  [1] the agent adds the custom connector https://api.teamlib.ai/mcp, or gives the person the URL (in the Claude
     |  app, a link that opens Add custom connector filled in); never stops over the plan: personal paid plans work
  [2] the person signs in through the app's own OAuth flow: Teamlib works from here
- [3] the agent installs the skills from platforms/generic/skills (plain tool names) if the app lets it; if not,
-    |  the install is still done, and it offers the skills download
+ [3] the agent installs the skills from platforms/generic/skills (plain tool names) itself, with whatever the app
+    |  offers; only if the app has no way, the install is still done, and it offers the skills download
  [4] the agent runs a hidden tool through the runner its list names; without the plugin's client header Teamlib
     |  offers no capture tools, so the skills name none and say nothing of capture, checkpoints or hooks
  [5] on main, .github/workflows/skills.yml zips each skill (its folder inside) and their bundle and uploads them to
      the release "skills": releases/download/skills/teamlib-skills.zip always serves main; the person uploads a zip
+ [6] the app has no hooks, so the agent ends the install (and the status skill its report) with the custom-
+     instructions line that makes saving automatic, and names the Teamlib browser extension as coming soon
 ```
 
 | Step | Test file                | Test name                                                          |
@@ -490,6 +492,9 @@ For any other app (the Claude app, ChatGPT, Cursor and the rest): the agent adds
 | 5    | `genericSkills.spec.ts`  | keeps each skill uploadable: a name and a short description, nothing else |
 | 5    | `genericSkills.spec.ts`  | zips each skill in its own folder, and bundles the zips |
 | 5    | `installGuide.spec.ts`   | links the skills download that the skills workflow publishes |
+| 3    | `installGuide.spec.ts`   | has a chat agent install the skills itself, with the download only as a last resort |
+| 6    | `installGuide.spec.ts`   | ends a chat install with the custom-instructions line and the coming browser extension |
+| 6    | `genericSkills.spec.ts`  | status gives the install guide's custom-instructions line, and only in a chat app |
 
 ## Phase 2: measured by evals, not by tests
 

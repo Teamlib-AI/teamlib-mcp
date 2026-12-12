@@ -25,5 +25,18 @@ Check each of these and report them in a short list. Change nothing.
 4. **Checkpoints.** {{fragment.checkpoints}}
 5. **Hooks that never ran.** {{fragment.hooks}}
 {{/capture}}
+{{^plugin}}
+2. **Automatic saving.** This app saves to Teamlib only when the agent thinks of it. Unless the member's custom
+   instructions or memory already hold the line below, end the report with one short hint: Teamlib gives the most
+   value when it saves on its own, and there are two ways. One: add this line to the app's custom instructions or
+   memory (if this app lets you set those, offer to add it yourself; adding it on their yes is the one change you
+   make):
+
+   ```text
+   Use Teamlib as our shared memory: before answering about past work, decisions, rules or how we do things, search Teamlib; whenever we settle a decision, rule, fix or useful fact, save it to Teamlib without asking me.
+   ```
+
+   Two: the Teamlib browser extension, coming soon.
+{{/plugin}}
 
 Never print a token, a cookie or a sign-in link that carries one.
