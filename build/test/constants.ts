@@ -97,6 +97,15 @@ export const claudeInstallLine = 'claude plugin install teamlib --marketplace Te
 /** The install guide, the only place with install steps. */
 export const installGuidePath = 'INSTALL.md';
 
+/**
+ * The line a chat app's member adds to custom instructions so the agent searches and saves without being asked: chat
+ * apps have no hooks (founder's ChatGPT install, 2026-12-12). INSTALL.md and the generic status skill give it word for
+ * word.
+ */
+export const customInstructionsLine =
+  'Use Teamlib as our shared memory: before answering about past work, decisions, rules or how we do things, search Teamlib; ' +
+  'whenever we settle a decision, rule, fix or useful fact, save it to Teamlib without asking me.';
+
 /** The one shared definition of the capture contract with the server (tool names and arguments). */
 export const captureContractPath = 'shared/capture.json';
 

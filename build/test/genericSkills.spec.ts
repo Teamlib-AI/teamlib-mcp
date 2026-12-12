@@ -5,7 +5,7 @@ import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 
 import { skillsZip } from '../src/skillsZip.ts';
-import { genericSkillsPath, repoRoot, toolMirrorPath } from './constants.ts';
+import { customInstructionsLine, genericSkillsPath, repoRoot, toolMirrorPath } from './constants.ts';
 import { jsonRead } from './jsonRead.ts';
 
 // Flow 11 (generic skills): TESTING.md#flow-11-generic-skills. Any other app (the Claude app, ChatGPT, Cursor and
@@ -68,6 +68,20 @@ describe('generic skills', () => {
     );
 
     expect(mentions).toEqual([]);
+  });
+
+  /**
+   * The status skill in a chat app gives the same custom-instructions line as the install guide and names the coming
+   * browser extension, so a member who skipped it at install still learns how to make saving automatic; the plugins
+   * save through their hooks and get no such hint.
+   * Simulates: flow 11, step 6 (the member asks the status skill in ChatGPT).
+   * @see build/test/TESTING.md#flow-11-generic-skills
+   */
+  it("status gives the install guide's custom-instructions line, and only in a chat app", async () => {
+    const generic = await readFile(join(repoRoot, genericSkillsPath, 'status', 'SKILL.md'), 'utf8');
+    const plugin = await readFile(join(repoRoot, 'platforms/claude/skills/status/SKILL.md'), 'utf8');
+
+    expect([generic.includes(customInstructionsLine), generic.includes('browser extension, coming soon'), plugin.includes(customInstructionsLine)]).toEqual([true, true, false]);
   });
 
   /**
