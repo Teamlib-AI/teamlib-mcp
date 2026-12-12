@@ -1,0 +1,52 @@
+# Keeps the skills download current. On every push to main that changes the generic skills (and on demand), zips
+# each skill and uploads the zips and their bundle to the release "skills", replacing the old ones, so
+# https://github.com/Teamlib-AI/teamlib-mcp/releases/download/skills/teamlib-skills.zip always serves main's skills
+# (INSTALL.md links it). The release is never marked latest, which stays with the platform releases, and its tag
+# `skills` names no platform, so release.yml never runs for it.
+#
+# GitHub-hosted for the same reason as pr.yml: the teamlib-ci runners serve Teamlib-AI/teamlib only.
+name: Skills download
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'platforms/generic/skills/**'
+      - 'build/src/skillsZip*.ts'
+      - '.github/workflows/skills.yml'
+  workflow_dispatch:
+
+# Uploads one at a time, in push order.
+concurrency:
+  group: skills-download
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node build/src/skillsZipCli.ts "$RUNNER_TEMP/skills"
+      - name: Upload to the release "skills"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view skills > /dev/null 2>&1 || gh release create skills --target "$GITHUB_SHA" --latest=false \
+            --title "Teamlib skills" \
+            --notes "Teamlib's skills for chat apps, one zip per skill to upload as is, and all of them in teamlib-skills.zip. Rebuilt from main on every change."
+          gh release upload skills "$RUNNER_TEMP"/skills/*.zip --clobber

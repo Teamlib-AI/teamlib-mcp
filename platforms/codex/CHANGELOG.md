@@ -2,6 +2,11 @@
 
 Codex versions only, in the words members see. Released as `codex-vX.Y.Z` tags.
 
+## 0.2.2 (not released)
+
+- Plugin directory package only: its skills no longer talk about capture, checkpoints or hooks, which that package
+  does not have. Setup and status say where new entries go instead.
+
 ## 0.2.1 (not released)
 
 - Teamlib runs a hidden tool through one of two runners: `exec_read_tool` for a tool that only reads,

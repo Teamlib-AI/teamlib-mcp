@@ -1,6 +1,6 @@
 ---
 name: help
-description: Explain what Teamlib does in this session, what it captures, and its commands and switches.
+description: Explain what Teamlib does and its skills. Use when the member asks what Teamlib is or how to use it.
 disable-model-invocation: true
 ---
 
@@ -13,13 +13,10 @@ Call a Teamlib tool named here directly when it is in your tool list. Teamlib ke
 Tell the member, in plain words and under twenty lines:
 
 - **What Teamlib is:** the team's shared memory. The agent searches it before answering about past work and files
-  decisions, rules and a note of each session there as entries.
-- **Capture:** not part of this package, since the plugin directory takes no hooks. It comes with the Teamlib
-  plugin of the Teamlib-AI/teamlib-mcp marketplace.
+  decisions and rules there as entries.
 - **Commands:**
-  - $teamlib:setup: sign in, check the organization and capture; safe to run again.
-  - $teamlib:search `<words>`: search entries and captured conversations.
-  - $teamlib:status: connection, capture, checkpoints.
+  - $teamlib:setup: sign in and check the organization; safe to run again.
+  - $teamlib:search `<words>`: search entries and answer with sources.
+  - $teamlib:status: connection, and where new entries go.
   - $teamlib:help: this.
-- **Switches:** none in this package.
 - **Install and update:** the INSTALL.md file of the Teamlib-AI/teamlib-mcp repository. **Remove:** codex plugin remove teamlib@teamlib.

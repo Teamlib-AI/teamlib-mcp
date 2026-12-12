@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { skillsDownload } from '../src/constants.ts';
 import { claudeInstallLine, codexInstallLine, genericSkillsPath, installGuidePath, mcpUrl, repoRoot } from './constants.ts';
 
 // Flow 1 (install), the guide: TESTING.md#flow-1-install-claude. INSTALL.md is the one place with install steps, and
@@ -60,6 +61,31 @@ describe('install guide', () => {
     const present = await access(join(repoRoot, genericSkillsPath, 'librarian', 'SKILL.md')).then(() => true, () => false);
 
     expect([guide.includes(mcpUrl), guide.includes(skillsLink), present]).toEqual([true, true, true]);
+  });
+
+  /**
+   * Any other app is pointed at the skills download, and the skills workflow is what publishes it: it zips the skills
+   * on main and uploads them to the release whose download the guide links, so the link always serves main.
+   * Simulates: flow 11, step 5 (the agent offers the download; the workflow ran on main).
+   * @see build/test/TESTING.md#flow-11-generic-skills
+   */
+  it('links the skills download that the skills workflow publishes', async () => {
+    const workflow = await readFile(join(repoRoot, '.github/workflows/skills.yml'), 'utf8');
+    const url = `https://github.com/Teamlib-AI/teamlib-mcp/releases/download/${skillsDownload.tag}/${skillsDownload.bundle}`;
+
+    expect([(await guideRead()).includes(url), workflow.includes('skillsZipCli.ts'), workflow.includes(`gh release upload ${skillsDownload.tag} `)]).toEqual([true, true, true]);
+  });
+
+  /**
+   * A chat agent neither stops over the user's plan nor reports the install as unfinished without the skills: custom
+   * connectors work on personal paid plans, and Teamlib works once signed in (founder's ChatGPT test, 2026-12-11).
+   * Simulates: flow 11, steps 1 and 3 (the agent in ChatGPT reads "Any other app").
+   * @see build/test/TESTING.md#flow-11-generic-skills
+   */
+  it('tells a chat agent that personal plans work and the install is done without the skills', async () => {
+    const section = (await guideRead()).split('### Any other app')[1] ?? '';
+
+    expect([section.includes('personal paid plans'), section.includes('never stop'), section.includes('the install is still done')]).toEqual([true, true, true]);
   });
 
   /**

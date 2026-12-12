@@ -22,9 +22,14 @@ Do the one section below that matches the app you are running in.
 
 ### Any other app
 
-1. Add the custom connector (remote MCP server) `https://api.teamlib.ai/mcp`; the user is asked to sign in.
-2. If you can't add it yourself, give the user that URL and tell them how to add it as a custom connector in this
-   app. In the Claude app, give them this link, which opens Add custom connector already filled in:
+1. Add the custom connector (remote MCP server) `https://api.teamlib.ai/mcp`; the user is asked to sign in. Custom
+   connectors work on personal paid plans too, not only on business ones: never stop, or call the install blocked,
+   over the user's plan.
+2. If you can't add it yourself, give the user that URL and ask them to add it as a custom connector in this app. In
+   the Claude app, give them this link, which opens Add custom connector already filled in:
    https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Teamlib&connectorUrl=https%3A%2F%2Fapi.teamlib.ai%2Fmcp
-3. Install the skills in https://github.com/Teamlib-AI/teamlib-mcp/tree/main/platforms/generic/skills (one folder per
-   skill), the way this app adds skills; if you can't, tell the user how.
+3. Teamlib works as soon as the user has signed in. The skills only help you use it: install the ones in
+   https://github.com/Teamlib-AI/teamlib-mcp/tree/main/platforms/generic/skills (one folder per skill) if this app
+   lets you. If it doesn't, the install is still done: tell the user Teamlib already works, and offer them the skills
+   download https://github.com/Teamlib-AI/teamlib-mcp/releases/download/skills/teamlib-skills.zip, which holds one
+   zip per skill to upload as is wherever this app adds skills.

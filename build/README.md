@@ -23,6 +23,14 @@ them with the change to `shared/`.
   as `{{connector.url}}` or `{{toolPrefix}}`), and a fragment next to it, `<name>.<platform>.md`, fills
   `{{fragment.<name>}}`, so platform-only wording stays in `shared/` too. A placeholder without a value fails the
   build.
+- Sections: `{{#name}}...{{/name}}` keeps its text where the value is `yes`, `{{^name}}...{{/name}}` where it is
+  `no`. `capture` is yes only for the Claude and Codex plugins, the packages served the capture tools (plugin client
+  header): the Codex directory package and the generic skills leave out capture, checkpoints, hooks and the capture
+  tools. `plugin` is no only for the generic skills: no slash-command frontmatter, descriptions under the Claude
+  app's 200 characters.
+- The skills download: on every change to main's generic skills, `.github/workflows/skills.yml` runs
+  `skillsZipCli.ts` (one zip per skill, its folder inside, plus the bundle `teamlib-skills.zip`) and uploads them
+  to the release `skills`, never marked latest, so `releases/download/skills/teamlib-skills.zip` serves main.
 - The build check (`buildCheck`) builds in memory and names each generated file that differs from the committed one,
   including files left over in a generated folder.
 

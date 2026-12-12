@@ -5,8 +5,9 @@ description: Set up {{connector.displayName}}, or check that it still works. Use
 
 # Set up Teamlib
 
-{{connector.description}} This skill signs the member in, checks the sign-in, names the organization their sessions
-go to, says what capture sends (it is on from the install), and offers two small extras. Teamlib itself is a remote MCP
+{{connector.description}} This skill signs the member in, checks the sign-in, {{#capture}}names the organization their sessions
+go to, says what capture sends (it is on from the install),{{/capture}}{{^capture}}names the organization new entries
+go to,{{/capture}} and offers two small extras. Teamlib itself is a remote MCP
 server at `{{connector.url}}`.
 
 **Safe to run again.** Every step first looks at what is already there and changes only what is missing. Never
@@ -14,7 +15,13 @@ reinstall, reconfigure or ask again about something that already works or was al
 
 {{note.hiddenTools}}
 
+{{#capture}}
 {{connector.privacy}}
+{{/capture}}
+{{^capture}}
+Teamlib receives only what is sent to it: the tool calls the agent makes, such as the entry being filed or the search
+being run. Sign-in is OAuth through the server; nothing on the machine holds a Teamlib token or key.
+{{/capture}}
 
 ## 1. Look before changing anything
 
@@ -41,6 +48,7 @@ A working connection is an answer from Teamlib, not an installed plugin.
 
 If either call fails, go to step 8.
 
+{{#capture}}
 ## 4. The capture organization
 
 Captured sessions go to the member's default organization, the same on every machine; it is the capture
@@ -71,6 +79,20 @@ member plainly, in your own short words:
 
 {{fragment.capture}}
 
+{{/capture}}
+{{^capture}}
+## 4. Where entries go
+
+From step 3's `list_organizations`, name the default organization (`defaultOrgId`) with its kind (private or team):
+"New entries go to <default organization>, your default organization." With more than one organization, say that
+the member makes another one their default in the Teamlib web app. There is no tool for it in the agent yet.
+
+## 5. What Teamlib receives
+
+Teamlib receives only the tool calls the agent makes, such as the entry being filed or the search being run: tell the
+member so in one line. Nothing else from the conversation is sent.
+
+{{/capture}}
 ## 6. Offer the global instructions block
 
 Some members want every session, including ones in other folders, to know Teamlib is there. Offer this block, show
@@ -111,6 +133,6 @@ search it; file decisions and rules there as entries (the {{skill.librarian}} sk
 
 ## 9. Report
 
-Tell the member in a few lines: signed in as whom, the capture organization, whether capture is on, whether the
+Tell the member in a few lines: signed in as whom, {{#capture}}the capture organization, whether capture is on{{/capture}}{{^capture}}where new entries go{{/capture}}, whether the
 global block and auto-update are on, and anything still to fix. Never print a token, a cookie or a sign-in link that
 carries one.

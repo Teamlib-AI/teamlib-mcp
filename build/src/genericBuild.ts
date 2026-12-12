@@ -6,7 +6,8 @@ import type { PlatformBuild, TemplateValues } from './types.ts';
 /**
  * Builds the skills for any agent or chat app without a Teamlib package (the Claude app, ChatGPT, Cursor and the
  * rest), with plain tool names: INSTALL.md has the agent add the server and then these skills. There are no hooks
- * there, so nothing is captured, and setup is left out.
+ * there, so nothing is captured: the `{{#capture}}` and `{{#plugin}}` parts (capture, checkpoints, slash commands) are left out, and so
+ * is setup. The skills are also what the skills download zips (skillsZip).
  * Used by: platformsBuild (flow 11).
  * @see build/test/TESTING.md#flow-11-generic-skills
  */
@@ -14,6 +15,8 @@ export async function genericBuild(repoRoot: string): Promise<PlatformBuild> {
   const skillsPath = `${genericFolder}/skills`;
   const values: TemplateValues = {
     ...(await skillValues(repoRoot, 'codex', false)),
+    // Not a plugin: no slash commands, and frontmatter a chat app uploads (TMLIB-146). Capture is off by the connection.
+    plugin: 'no',
     'command.setup': 'the install guide (INSTALL.md of Teamlib-AI/teamlib-mcp)',
     'command.search': 'the `search` skill',
     'command.status': 'the `status` skill',
