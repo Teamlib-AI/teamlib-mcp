@@ -1,7 +1,6 @@
 ---
 name: help
-description: Explain what Teamlib does in this session, what it captures, and its commands and switches.
-disable-model-invocation: true
+description: Explain what Teamlib does and its skills. Use when the member asks what Teamlib is or how to use it.
 ---
 
 <!-- Generated from shared/skills/help/SKILL.md by `pnpm build`. Edit that file, not this one. -->
@@ -13,13 +12,9 @@ Call a Teamlib tool named here directly when it is in your tool list. Teamlib ke
 Tell the member, in plain words and under twenty lines:
 
 - **What Teamlib is:** the team's shared memory. The agent searches it before answering about past work and files
-  decisions, rules and a note of each session there as entries.
-- **Capture:** nothing is captured here: this app runs no hooks. The agent's own Teamlib calls, such as an entry it
-  files or a search it runs, are all Teamlib receives.
-- **Commands:**
-  - the install guide (INSTALL.md of Teamlib-AI/teamlib-mcp): sign in, check the organization and capture; safe to run again.
-  - the `search` skill `<words>`: search entries and captured conversations.
-  - the `status` skill: connection, capture, checkpoints.
+  decisions and rules there as entries.
+- **Skills:**
+  - the `search` skill: search entries and answer with sources.
+  - the `status` skill: connection, and where new entries go.
   - the `help` skill: this.
-- **Switches:** none.
 - **Install and update:** the INSTALL.md file of the Teamlib-AI/teamlib-mcp repository. **Remove:** removing the Teamlib server from this app's MCP or connector settings.

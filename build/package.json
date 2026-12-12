@@ -13,6 +13,7 @@
     "@anthropic-ai/claude-code": "2.1.341",
     "@openai/codex": "0.177.1",
     "@types/node": "^26.6.11",
+    "fflate": "^0.8.4",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

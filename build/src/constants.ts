@@ -84,6 +84,17 @@ export const genericFolder = 'platforms/generic';
 export const genericSkippedSkills = ['setup'];
 
 /**
+ * The skills download: one zip per generic skill (`teamlib-<skill>.zip`, its folder named as the skill, which is
+ * what the Claude app and ChatGPT upload), plus this bundle of them. `.github/workflows/skills.yml` uploads them to
+ * the release with this tag on every change to main, so the URL below always serves main's skills.
+ */
+export const skillsDownload = {
+  tag: 'skills',
+  bundle: 'teamlib-skills.zip',
+  url: 'https://github.com/Teamlib-AI/teamlib-mcp/releases/download/skills/teamlib-skills.zip',
+};
+
+/**
  * The skill that lists the hidden tools the runners run, generated from the tool mirror. Capture can't be paused for
  * now (Vitali, 2026-12-11: no pause or resume in the MVP), so the list leaves out the server's pause and resume tools.
  */

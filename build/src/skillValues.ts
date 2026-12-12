@@ -24,6 +24,8 @@ export async function skillValues(repoRoot: string, host: Host, pluginConnection
     'connector.description': connector.description,
     'connector.privacy': connector.privacy,
     'skill.setup': 'setup',
+    // A plugin package: capture, checkpoints and slash commands. The chat-app skills (genericBuild) set it to no.
+    plugin: 'yes',
     ...(await hookValues(repoRoot, host)),
     ...Object.fromEntries(served.map((tool) => [`when.${tool.name}`, tool.when])),
     'tools.hiddenList': hiddenToolsList(mirror, await toolListRead(repoRoot), pluginConnection),
